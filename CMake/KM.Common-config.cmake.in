@@ -1,0 +1,5 @@
+# Package config file for KM.Common.
+
+@PACKAGE_INIT@
+
+check_required_components(KM.Common)
