@@ -1,47 +1,59 @@
+//!
+//! @file   IArchive.h
+//! @author KanjiMachine
+//! @brief  Serialization archive interface.
+//!
+
 #pragma once
 
+#include "../BitMask.h"
 #include "../TypeId.h"
 #include "Traits.h"
 
 // C++
-#include <stdexcept>
-#include <type_traits>
+#include <cstdint>
 
-#define KM_SECTION(archive, name) if (::km::serialization::SectionScope((archive), (name)))
 #define KM_REQUIRED(step) if (!(step)) return false
 
 namespace km::serialization
 {
-
-class SectionScope
-{
-public:
-  SectionScope(IArchive& t_archive, const char* t_szName);
-  ~SectionScope();
-
-  operator bool() const { return m_pArchive != nullptr; }
-
-private:
-  IArchive* m_pArchive;
-};
 
 //! Interface for serialization archives.
 struct IArchive
 {
   friend class SectionScope;
 
+protected:
+  //! Enum describing the capabilities of an archive.
+  enum class ECapability : uint32_t
+  {
+    Input  = bit32(0), //!< The archive is an input archive (it can modify the serialized value).
+    Stream = bit32(1), //!< The archive is a stream archive (the order in which fields are serialized matters).
+    Raw    = bit32(2)  //!< The archive ignores EnterSection() and ExitSection().
+  };
+  KM_DEFINE_INNER_BITMASK_TYPE(Capabilities, ECapability)
+
 public:
   virtual ~IArchive() {}
 
   //! Return true if this archive is an input archive (it can modify the serialized value), false otherwise.
-  virtual bool IsInput() const = 0;
+  inline bool IsInput() const { return GetCapabilities() & ECapability::Input; }
 
-  //! Serialize t_value. If t_szKey is valid, it will be serialized in a dedicated section.
-  //! Always specify t_szKey if you're serializing more than one value in the same serialize function, otherwise the behaviour is undefined.
+  //! Return true if this archive is a stream archive (order of serialized fields matters), false otherwise.
+  inline bool IsStream() const { return GetCapabilities() & (ECapability::Stream | ECapability::Raw); }
+
+  //! Return true if this archive is a raw archive, false otherwise.
+  //! Raw archives don't use names and sections.
+  //! It implies IsStream().
+  inline bool IsRaw() const { return GetCapabilities() & ECapability::Raw; }
+
+  //! Serialize t_value. If t_szKey is valid (not nullptr), it will be serialized in a dedicated section named t_szKey.
+  //! It's possible to have multiple sub-sections with the same name inside a section.
+  //! For non-raw archives, serializing more than 1 value in the same section without t_szKey results in undefined behaviour.
   template<typename T>
   bool operator()(T& t_value, const char* t_szKey = nullptr);
 
-  //! Overload of operator() for serializing const objects. It works only with output archives (they don't modify the serialized values).
+  //! Overload of operator() for serializing const objects. It works only with non-input archives (they don't modify the serialized values).
   template<typename T>
   bool operator()(const T& t_value, const char* t_szKey = nullptr);
 
@@ -50,6 +62,9 @@ public:
   bool operator()(T&& t_value, const char* t_szKey = nullptr);
 
 protected:
+  //! Return the capabilities for this archive.
+  virtual Capabilities GetCapabilities() const = 0;
+
   //! Process a fundamental value.
   //! Return true if the value was processed.
   //! If the value's type is not supported, return false and do nothing.
@@ -67,25 +82,8 @@ private:
   bool SerializeValue(T& t_value);
 };
 
-inline SectionScope::SectionScope(IArchive& t_archive, const char* t_szName) :
-  m_pArchive(nullptr)
-{
-  if (t_archive.EnterSection(t_szName))
-  {
-    m_pArchive = &t_archive;
-  }
-}
-
-inline SectionScope::~SectionScope()
-{
-  if (m_pArchive)
-  {
-    m_pArchive->ExitSection();
-  }
-}
-
 template<typename T>
-bool IArchive::operator()(T& t_value, const char* t_szKey)
+inline bool IArchive::operator()(T& t_value, const char* t_szKey)
 {
   // Enter a new section if key is valid.
   const bool hasValidKey = t_szKey && t_szKey[0];
@@ -105,7 +103,7 @@ bool IArchive::operator()(T& t_value, const char* t_szKey)
 }
 
 template<typename T>
-bool IArchive::operator()(const T& t_value, const char* t_szKey)
+inline bool IArchive::operator()(const T& t_value, const char* t_szKey)
 {
   if (IsInput())
   {
@@ -117,13 +115,13 @@ bool IArchive::operator()(const T& t_value, const char* t_szKey)
 }
 
 template<typename T>
-bool IArchive::operator()(T&& t_value, const char* t_szKey)
+inline bool IArchive::operator()(T&& t_value, const char* t_szKey)
 {
   return operator()(t_value, t_szKey);
 }
 
 template<typename T>
-bool IArchive::SerializeValue(T& t_value)
+inline bool IArchive::SerializeValue(T& t_value)
 {
   // Try to process the value immediately.
   constexpr TypeId typeId = TypeId::Of<T>();
@@ -136,7 +134,6 @@ bool IArchive::SerializeValue(T& t_value)
   if constexpr (traits::kHasSerialize<T>)
   {
     static_assert(traits::kHasUnambiguousSerialize<T>, "Type cannot have both member Serialize() function and free serialize() function.");
-
     if constexpr (traits::kHasMemberSerialize<T>)
     {
       return t_value.Serialize(*this);
@@ -147,9 +144,8 @@ bool IArchive::SerializeValue(T& t_value)
     }
   }
 
-  // Serialization of this value is not supported. This is an error and should be notified somehow.
+  // Serialization of this value is not supported.
   return false;
 }
 
 }
-// namespace km::serialization

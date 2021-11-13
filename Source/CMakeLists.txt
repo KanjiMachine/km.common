@@ -11,10 +11,14 @@ km_target_sources(
 	km_common
 	# Basic stuff.
 	INCLUDE_PREFIX "KM"
+		"BitMask.h" PUBLIC_HEADER
 		"TypeId.h" PUBLIC_HEADER
 	# Serialization framework.
 	INCLUDE_PREFIX "KM/Serialization"
+		"Serialization/Decorators.h" PUBLIC_HEADER
 		"Serialization/IArchive.h" PUBLIC_HEADER
+		"Serialization/SectionScope.h" PUBLIC_HEADER
+		"Serialization/Size.h" PUBLIC_HEADER
 		"Serialization/Stl.h" PUBLIC_HEADER
 		"Serialization/Traits.h" PUBLIC_HEADER
 )

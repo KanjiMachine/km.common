@@ -1,8 +1,8 @@
-/**
- * @file TypeId.h
- * @author KanjiMachine
- * @brief Type identifier.
- */
+//!
+//! @file   TypeId.h
+//! @author KanjiMachine
+//! @brief  Type identifier.
+//!
 
 #pragma once
 
