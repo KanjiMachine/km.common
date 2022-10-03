@@ -38,18 +38,5 @@ set(KM_CMAKE_INSTALL_PREFIX "lib/cmake/${PROJECT_NAME}")
 # It will create a custom target that collects all the CMake scripts in that directory.
 add_subdirectory(CMake)
 
-# Add the Source subdirectory
+# Add the Source subdirectory.
 add_subdirectory(Source)
-
-# Configure and install package config files.
-include(CMakePackageConfigHelpers)
-configure_package_config_file(
-	"CMake/${PROJECT_NAME}-config.cmake.in"
-	"${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}-config.cmake"
-	INSTALL_DESTINATION "${KM_CMAKE_INSTALL_PREFIX}"
-)
-install(
-	FILES
-		"${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}-config.cmake"
-	DESTINATION "${KM_CMAKE_INSTALL_PREFIX}"
-)

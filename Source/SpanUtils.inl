@@ -1,0 +1,46 @@
+//!
+//! @file   SpanUtils.inl
+//! @author KanjiMachine
+//! @brief  Utility functions for inter-operation with STL containers.
+//!
+
+#pragma once
+
+#include "SpanUtils.h"
+
+namespace km
+{
+template<typename TElement, typename TAllocator>
+Span<TElement> ToSpan(std::vector<TElement, TAllocator>& t_vector)
+{
+  if (t_vector.empty())
+  {
+    return {};
+  }
+
+  return { &t_vector.front(), t_vector.size() };
+}
+
+template<typename TElement, typename TAllocator>
+Span<TElement const> ToSpan(const std::vector<TElement, TAllocator>& t_vector)
+{
+  if (t_vector.empty())
+  {
+    return {};
+  }
+
+  return { &t_vector.front(), t_vector.size() };
+}
+
+template<typename TElement, std::size_t KSize>
+Span<TElement> ToSpan(std::array<TElement, KSize>& t_array)
+{
+  return { &t_array.front(), KSize };
+}
+
+template<typename TElement, std::size_t KSize>
+Span<TElement const> ToSpan(const std::array<TElement, KSize>& t_array)
+{
+  return { &t_array.front(), KSize };
+}
+}

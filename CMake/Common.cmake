@@ -10,6 +10,31 @@ option(
 	ON
 )
 
+# Define a CMake option variable that is tied to a specific install component.
+# When this project is integrated as external project, all the component options are
+# enabled by default, and only the targets that are used by the dependent projects will
+# be built by default. If this project is the main project, then the option is treated
+# as a normal user-configurable option with the specified default value.
+function(km_component_option OPTION_VARIABLE OPTION_DESCRIPTION OPTION_DEFAULT_VALUE)
+	if(NOT "${PROJECT_NAME}" STREQUAL "${CMAKE_PROJECT_NAME}")
+		# Define as internal variable. It cannot be configured by the user.
+		set(
+			"${OPTION_VARIABLE}"
+			ON
+			CACHE INTERNAL
+			"${OPTION_DESCRIPTION}"
+			FORCE
+		)
+	else()
+		# Define as option. It can be configured by the user.
+		option(
+			"${OPTION_VARIABLE}"
+			"${OPTION_DESCRIPTION}"
+			"${OPTION_DEFAULT_VALUE}"
+		)
+	endif()
+endfunction()
+
 # Wrapper around importing dependencies.
 # It allows to either import the dependencies as a collection of imported targets through
 # find_package(), or include them as part of the current project (they will be built together,
@@ -26,9 +51,11 @@ function(km_find_package PACKAGE_NAME)
 		if(NOT PACKAGE_IMPORTED)
 			# Remember that PACKAGE_NAME was already imported.
 			set_property(GLOBAL PROPERTY "KM_DEPENDENCY_${PACKAGE_NAME}" ON)
-			# Integrate PACKAGE_NAME as part of this project.
+			# Integrate PACKAGE_NAME as part of this project. All the targets defined by the project won't
+			# be built by default unless they're an actual dependency of at least one target in the main
+			# project.
 			message(STATUS "Integrating external dependency '${PACKAGE_NAME}' into the current project.")
-			add_subdirectory("${KM_DEPENDENCY_${PACKAGE_NAME}_PATH}" "${CMAKE_BINARY_DIR}/Dependencies/${PACKAGE_NAME}")
+			add_subdirectory("${KM_DEPENDENCY_${PACKAGE_NAME}_PATH}" "${CMAKE_BINARY_DIR}/Dependencies/${PACKAGE_NAME}" EXCLUDE_FROM_ALL)
 		endif()
 	else()
 		# Import PACKAGE_NAME as an external dependency, the normal way.
@@ -279,17 +306,31 @@ function(km_install_target TARGET)
 		endif()
 	endif()
 
-	install(
-		TARGETS "${TARGET}"
-		EXPORT "${PROJECT_NAME}.${MODULE_NAME}"
-		RUNTIME_DEPENDENCY_SET "${PROJECT_NAME}.${MODULE_NAME}"
-		ARCHIVE
-			COMPONENT "Development"
-		LIBRARY
-			COMPONENT "Runtime"
-		RUNTIME
-			COMPONENT "Runtime"
-	)
+	# Some systems (e.g. Cygwin) don't support RUNTIME_DEPENDENCY_SET in the install() command, so we need to leave that out.
+	if(NOT CMAKE_SYSTEM_NAME STREQUAL "CYGWIN")
+		install(
+			TARGETS "${TARGET}"
+			EXPORT "${PROJECT_NAME}.${MODULE_NAME}"
+			RUNTIME_DEPENDENCY_SET "${PROJECT_NAME}.${MODULE_NAME}"
+			ARCHIVE
+				COMPONENT "Development"
+			LIBRARY
+				COMPONENT "Runtime"
+			RUNTIME
+				COMPONENT "Runtime"
+		)
+	else()
+		install(
+			TARGETS "${TARGET}"
+			EXPORT "${PROJECT_NAME}.${MODULE_NAME}"
+			ARCHIVE
+				COMPONENT "Development"
+			LIBRARY
+				COMPONENT "Runtime"
+			RUNTIME
+				COMPONENT "Runtime"
+		)
+	endif()
 
 	# Added public headers path to the interface include directories.
 	get_target_property(
@@ -392,14 +433,16 @@ function(km_install_target TARGET)
 			)
 		endif()
 
-		install(
-			RUNTIME_DEPENDENCY_SET "${PROJECT_NAME}.${MODULE_NAME}"
-			${PER_TARGET_ENVIRONMENT_PARAMS}
-			LIBRARY
-				COMPONENT "Runtime"
-			RUNTIME
-				COMPONENT "Runtime"
-		)
+		if(NOT CMAKE_SYSTEM_NAME STREQUAL "CYGWIN")
+			install(
+				RUNTIME_DEPENDENCY_SET "${PROJECT_NAME}.${MODULE_NAME}"
+				${PER_TARGET_ENVIRONMENT_PARAMS}
+				LIBRARY
+					COMPONENT "Runtime"
+				RUNTIME
+					COMPONENT "Runtime"
+			)
+		endif()
 	endif()
 endfunction()
 
@@ -432,6 +475,7 @@ function(km_deploy_qt5_for_target TARGET)
 			--no-compiler-runtime
 			--no-webkit2
 			--no-angle
+			--no-translations
 		)
 
 		# Custom post-build step. It allows to run the target without explicitly adding the path to the Qt
@@ -444,6 +488,7 @@ function(km_deploy_qt5_for_target TARGET)
 				env PATH="${QT_DIR}"
 				"${WINDEPLOYQT_COMMAND}"
 					${WINDEPLOYQT_COMMON_OPTIONS}
+					"$<$<CONFIG:Debug>:--pdb>" # Deploy PDBs for debug builds.
 					"$<TARGET_FILE:${TARGET}>"
 			COMMENT "Deploying Qt5 runtime into target output directory."
 		)

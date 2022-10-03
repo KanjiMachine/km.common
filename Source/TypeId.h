@@ -72,6 +72,10 @@ public:
   constexpr bool IsRValueReference() const { return m_isRValueReference; } // m_isRValueReference implies m_isReference.
   constexpr bool IsCvrQualified() const;
   constexpr bool IsPure() const { return !IsCvrQualified(); }
+  //! @return true if this is the same as cvrTypeId without cvr qualifiers and can be converted to cvrTypeId without the need of const_cast<>, false otherwise.
+  constexpr bool IsCvrConvertibleTo(CvrTypeId cvrTypeId) const;
+  template<typename T>
+  constexpr bool IsCvrConvertibleTo() const;
 
   constexpr CvrTypeId AddConst() const;
   constexpr CvrTypeId RemoveConst() const;
@@ -171,6 +175,36 @@ inline constexpr CvrTypeId CvrTypeId::From(TypeId typeId)
 inline constexpr bool CvrTypeId::IsCvrQualified() const
 {
   return m_isConst || m_isVolatile || m_isReference;
+}
+
+inline constexpr bool CvrTypeId::IsCvrConvertibleTo(CvrTypeId cvrTypeId) const
+{
+  if (m_typeId != cvrTypeId.m_typeId)
+  {
+    // Different types.
+    return false;
+  }
+
+  if (m_isConst && !cvrTypeId.m_isConst)
+  {
+    // const_cast<> required.
+    return false;
+  }
+
+  if (m_isVolatile && !cvrTypeId.m_isVolatile)
+  {
+    // const_cast<> required.
+    return false;
+  }
+
+  return true;
+}
+
+template<typename T>
+inline constexpr bool CvrTypeId::IsCvrConvertibleTo() const
+{
+  constexpr CvrTypeId cvrTypeId = Of<T>();
+  return IsCvrConvertibleTo(cvrTypeId);
 }
 
 inline constexpr CvrTypeId CvrTypeId::AddConst() const
