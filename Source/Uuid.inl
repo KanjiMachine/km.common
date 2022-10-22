@@ -275,7 +275,7 @@ constexpr Uuid::Time Uuid::GetTime() const noexcept
     const uint64_t timeHi = highPartNoVersion & 0xFFFF;
     // time is actually a signed 60-bit value, so we need to transform it into a proper 64-bit signed integer.
     const int64_t time = fromSignedWithBits<60>(int64_t(timeLow | (timeMid << 32) | (timeHi << 48)));
-    // @todo Adjust time to consider the epoch. UUID times are counted since midnight 1582/10/15.
+    // UUID times are counted since midnight 1582/10/15.
     constexpr Time uuidEpoch(1582, 10, 15);
     return Time::FromUnits(time) + uuidEpoch;
   }

@@ -318,4 +318,56 @@ struct HasClassSpecificOperatorDelete<T, TypeList<Args...>, std::enable_if_t<std
 
 template<typename T, typename ...Args>
 constexpr bool kHasClassSpecificOperatorDelete = HasClassSpecificOperatorDelete<T, TypeList<Args...>>::value;
+
+//! @brief Get the address of an overloaded function by specifying its arguments types.
+template<typename ...TArgs, typename TReturnType>
+constexpr auto getOverloadedFunction(TReturnType(*t_pFunction)(TArgs...)) { return t_pFunction; }
+
+//! @brief Get the address of an overloaded member function by specifying its arguments types.
+template<typename ...TArgs, typename TObject, typename TReturnType>
+constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs...)) { return t_pFunction; }
+
+//! @brief Get the address of an overloaded member function by specifying its arguments types.
+template<typename ...TArgs, typename TObject, typename TReturnType>
+constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs...) const) { return t_pFunction; }
+
+//! @brief Get the address of an overloaded member function by specifying its arguments types.
+template<typename ...TArgs, typename TObject, typename TReturnType>
+constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs...) volatile) { return t_pFunction; }
+
+//! @brief Get the address of an overloaded member function by specifying its arguments types.
+template<typename ...TArgs, typename TObject, typename TReturnType>
+constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs...) const volatile) { return t_pFunction; }
+
+//! @brief Get the address of an overloaded member function by specifying its arguments types.
+template<typename ...TArgs, typename TObject, typename TReturnType>
+constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs...)&) { return t_pFunction; }
+
+//! @brief Get the address of an overloaded member function by specifying its arguments types.
+template<typename ...TArgs, typename TObject, typename TReturnType>
+constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs...) const&) { return t_pFunction; }
+
+//! @brief Get the address of an overloaded member function by specifying its arguments types.
+template<typename ...TArgs, typename TObject, typename TReturnType>
+constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs...) volatile&) { return t_pFunction; }
+
+//! @brief Get the address of an overloaded member function by specifying its arguments types.
+template<typename ...TArgs, typename TObject, typename TReturnType>
+constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs...) const volatile&) { return t_pFunction; }
+
+//! @brief Get the address of an overloaded member function by specifying its arguments types.
+template<typename ...TArgs, typename TObject, typename TReturnType>
+constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs...)&&) { return t_pFunction; }
+
+//! @brief Get the address of an overloaded member function by specifying its arguments types.
+template<typename ...TArgs, typename TObject, typename TReturnType>
+constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs...) const&&) { return t_pFunction; }
+
+//! @brief Get the address of an overloaded member function by specifying its arguments types.
+template<typename ...TArgs, typename TObject, typename TReturnType>
+constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs...) volatile&&) { return t_pFunction; }
+
+//! @brief Get the address of an overloaded member function by specifying its arguments types.
+template<typename ...TArgs, typename TObject, typename TReturnType>
+constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs...) const volatile&&) { return t_pFunction; }
 }

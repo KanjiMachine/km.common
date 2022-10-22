@@ -35,12 +35,26 @@ Span<TElement const> ToSpan(const std::vector<TElement, TAllocator>& t_vector)
 template<typename TElement, std::size_t KSize>
 Span<TElement> ToSpan(std::array<TElement, KSize>& t_array)
 {
-  return { &t_array.front(), KSize };
+  if constexpr (KSize > 0)
+  {
+    return { &t_array.front(), KSize };
+  }
+  else
+  {
+    return { nullptr, 0 };
+  }
 }
 
 template<typename TElement, std::size_t KSize>
 Span<TElement const> ToSpan(const std::array<TElement, KSize>& t_array)
 {
-  return { &t_array.front(), KSize };
+  if constexpr (KSize > 0)
+  {
+    return { &t_array.front(), KSize };
+  }
+  else
+  {
+    return { nullptr, 0 };
+  }
 }
 }
