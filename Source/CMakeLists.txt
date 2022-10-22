@@ -48,6 +48,11 @@ km_target_sources(
 	"TypeId.h" PUBLIC_HEADER
 	"Uuid.h" PUBLIC_HEADER
 	"Uuid.inl" PUBLIC_HEADER
+	INCLUDE_PREFIX "KM/CommandLine"
+	"CommandLine/Option.h" PUBLIC_HEADER
+	"CommandLine/Option.inl" PUBLIC_HEADER
+	"CommandLine/Parser.h" PUBLIC_HEADER
+	"CommandLine/Parser.inl" PUBLIC_HEADER
 )
 
 # We don't have a per-target export file, as KM.Common defines only one target.
