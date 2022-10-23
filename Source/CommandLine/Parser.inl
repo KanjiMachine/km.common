@@ -21,6 +21,26 @@
 namespace km::command_line
 {
 template<typename TParameters>
+struct Parser<TParameters>::IArgumentHandler
+{
+  virtual ~IArgumentHandler() {}
+  virtual bool Handle(HandlerContext& t_context, std::string_view t_value) = 0;
+};
+
+//! @brief Data structure passed to IArgumentHandler::Handle().
+template<typename TParameters>
+struct Parser<TParameters>::HandlerContext
+{
+  //! @brief The output parameters.
+  TParameters& out;
+  //! @brief The stream where to output error messages.
+  std::ostream& errorStream;
+  //! @brief Whether the help screen has been requested or not.
+  //! The help handler sets this flag to true when invoked.
+  bool helpRequested = false;
+};
+
+template<typename TParameters>
 class Parser<TParameters>::FlagVariableHandler : public Parser<TParameters>::IArgumentHandler
 {
 public:
@@ -29,15 +49,15 @@ public:
   {
   }
 
-  virtual bool Handle(std::ostream& t_errorStream, TParameters& t_out, std::string_view /*t_argument*/) override
+  virtual bool Handle(HandlerContext& t_context, std::string_view /*t_argument*/) override
   {
     if (m_pArgumentVariable == nullptr)
     {
-      t_errorStream << "Internal error: Argument variable is invalid." << std::endl;
+      t_context.errorStream << "Internal error: Argument variable is invalid." << std::endl;
       return false;
     }
 
-    (t_out.*m_pArgumentVariable) = true;
+    (t_context.out.*m_pArgumentVariable) = true;
     return true;
   }
 
@@ -54,15 +74,15 @@ public:
   {
   }
 
-  virtual bool Handle(std::ostream& t_errorStream, TParameters& t_out, std::string_view /*t_argument*/) override
+  virtual bool Handle(HandlerContext& t_context, std::string_view /*t_argument*/) override
   {
     if (m_pArgumentVariable == nullptr)
     {
-      t_errorStream << "Internal error: Argument variable is invalid." << std::endl;
+      t_context.errorStream << "Internal error: Argument variable is invalid." << std::endl;
       return false;
     }
 
-    ++(t_out.*m_pArgumentVariable);
+    ++(t_context.out.*m_pArgumentVariable);
     return true;
   }
 
@@ -79,16 +99,15 @@ public:
   {
   }
 
-  virtual bool Handle(std::ostream& t_errorStream, TParameters& t_out, std::string_view /*t_argument*/) override
+  virtual bool Handle(HandlerContext& t_context, std::string_view /*t_argument*/) override
   {
     if (m_fnArgumentSetter == nullptr)
     {
-      t_errorStream << "Internal error: Argument setter is invalid." << std::endl;
+      t_context.errorStream << "Internal error: Argument setter is invalid." << std::endl;
       return false;
     }
 
-    (t_out.*m_fnArgumentSetter)(t_errorStream);
-    return true;
+    return (t_context.out.*m_fnArgumentSetter)(t_context.errorStream);
   }
 
 private:
@@ -104,15 +123,15 @@ public:
   {
   }
 
-  virtual bool Handle(std::ostream& t_errorStream, TParameters& t_out, std::string_view t_argument) override
+  virtual bool Handle(HandlerContext& t_context, std::string_view t_argument) override
   {
     if (m_pArgumentVariable == nullptr)
     {
-      t_errorStream << "Internal error: Argument variable is invalid." << std::endl;
+      t_context.errorStream << "Internal error: Argument variable is invalid." << std::endl;
       return false;
     }
 
-    (t_out.*m_pArgumentVariable) = t_argument;
+    (t_context.out.*m_pArgumentVariable) = t_argument;
     return true;
   }
 
@@ -129,15 +148,15 @@ public:
   {
   }
 
-  virtual bool Handle(std::ostream& t_errorStream, TParameters& t_out, std::string_view t_argument) override
+  virtual bool Handle(HandlerContext& t_context, std::string_view t_argument) override
   {
     if (m_pArgumentVariable == nullptr)
     {
-      t_errorStream << "Internal error: Argument variable is invalid." << std::endl;
+      t_context.errorStream << "Internal error: Argument variable is invalid." << std::endl;
       return false;
     }
 
-    (t_out.*m_pArgumentVariable).push_back(t_argument);
+    (t_context.out.*m_pArgumentVariable).push_back(t_argument);
     return true;
   }
 
@@ -154,16 +173,15 @@ public:
   {
   }
 
-  virtual bool Handle(std::ostream& t_errorStream, TParameters& t_out, std::string_view t_argument) override
+  virtual bool Handle(HandlerContext& t_context, std::string_view t_argument) override
   {
     if (m_fnArgumentSetter == nullptr)
     {
-      t_errorStream << "Internal error: Argument setter is invalid." << std::endl;
+      t_context.errorStream << "Internal error: Argument setter is invalid." << std::endl;
       return false;
     }
 
-    (t_out.*m_fnArgumentSetter)(t_errorStream, t_argument);
-    return true;
+    return (t_context.out.*m_fnArgumentSetter)(t_context.errorStream, t_argument);
   }
 
 private:
@@ -171,21 +189,472 @@ private:
 };
 
 template<typename TParameters>
-Parser<TParameters>::Parser(std::ostream& t_errorStream) :
+class Parser<TParameters>::HelpHandler : public Parser<TParameters>::IArgumentHandler
+{
+public:
+  virtual bool Handle(HandlerContext& t_context, std::string_view /*t_argument*/) override
+  {
+    t_context.helpRequested = true;
+    return true;
+  }
+};
+
+template<typename TParameters>
+Parser<TParameters>::Parser(std::string_view t_programName, std::ostream& t_errorStream) :
   m_errorStream(t_errorStream),
+  m_pHelpOutputStream(&t_errorStream),
+  m_showHelpOnParseFailure(false),
+  m_programName(t_programName),
   m_positionalArguments(),
-  m_shortOptions(),
-  m_longOptions()
+  m_optionalArguments(),
+  m_optionalArgumentsByShortOption(),
+  m_optionalArgumentsByLongOption()
 {
 }
 
 template<typename TParameters>
-std::optional<TParameters> Parser<TParameters>::Parse(km::Span<std::string_view const> t_commandLineArguments) const
+EParseResult Parser<TParameters>::Parse(TParameters& t_outParameters, km::Span<std::string_view const> t_commandLineArguments) const
+{
+  EParseResult const result = ParseInternal(t_outParameters, t_commandLineArguments);
+
+  // Print the help screen if explicitly requested or in case of failure (if enabled).
+  if (m_pHelpOutputStream && ((result == EParseResult::Help) || ((result == EParseResult::Failure) && m_showHelpOnParseFailure)))
+  {
+    PrintHelp(*m_pHelpOutputStream);
+  }
+
+  return result;
+}
+
+template<typename TParameters>
+EParseResult Parser<TParameters>::Parse(TParameters& t_outParameters, char const* const* t_argv) const
+{
+  // Convert the command line arguments in argv format to a span of string view.
+  std::size_t count = 0;
+  for (char const* const* pszCommandLineArgument = t_argv; *pszCommandLineArgument != nullptr; ++pszCommandLineArgument)
+  {
+    ++count;
+  }
+
+  std::vector<std::string_view> commandLineArguments;
+  commandLineArguments.reserve(count);
+
+  for (char const* const* pszCommandLineArgument = t_argv; *pszCommandLineArgument != nullptr; ++pszCommandLineArgument)
+  {
+    commandLineArguments.emplace_back(*pszCommandLineArgument, km::strlen(*pszCommandLineArgument));
+  }
+
+  return Parse(t_outParameters, ToSpan(commandLineArguments));
+}
+
+template<typename TParameters>
+Option<TParameters> Parser<TParameters>::AddHelpOption(HelpOptionSettings t_settings)
 {
   using namespace std::string_view_literals;
 
-  auto out = std::make_optional<TParameters>();
-  
+  OptionInfo info;
+  info.pHandler = std::make_unique<HelpHandler>();
+  m_optionalArguments.push_back(std::move(info));
+
+  Option option{ *this, m_optionalArguments.size() - 1 };
+  option.WithDescription("Show this help message."sv);
+  if (t_settings & EHelpOptionSetting::UseDefaultShortLongOption)
+  {
+    // Add the default short and long options for the help message.
+    option.WithShortOption('h');
+    option.WithLongOption("help"sv);
+  }
+
+  return option;
+}
+
+template<typename TParameters>
+Option<TParameters> Parser<TParameters>::AddOptionalFlag(PFlagVariable t_pOptionVariable)
+{
+  OptionInfo info;
+  info.pHandler = std::make_unique<FlagVariableHandler>(t_pOptionVariable);
+  m_optionalArguments.push_back(std::move(info));
+  return Option{ *this, m_optionalArguments.size() - 1 };
+}
+
+template<typename TParameters>
+Option<TParameters> Parser<TParameters>::AddOptionalFlag(PMultiFlagVariable t_pOptionVariable)
+{
+  OptionInfo info;
+  info.pHandler = std::make_unique<MultiFlagVariableHandler>(t_pOptionVariable);
+  m_optionalArguments.push_back(std::move(info));
+  return Option{ *this, m_optionalArguments.size() - 1 };
+}
+
+template<typename TParameters>
+Option<TParameters> Parser<TParameters>::AddOptionalFlag(FnFlagSetter t_fnOptionSetter)
+{
+  OptionInfo info;
+  info.pHandler = std::make_unique<FlagSetterHandler>(t_fnOptionSetter);
+  m_optionalArguments.push_back(std::move(info));
+  return Option{ *this, m_optionalArguments.size() - 1 };
+}
+
+template<typename TParameters>
+Option<TParameters> Parser<TParameters>::AddOptionalArgument(PArgumentVariable t_pOptionVariable, std::string_view t_argumentName)
+{
+  OptionInfo info;
+  info.hasArgument = true;
+  info.argumentName = t_argumentName;
+  info.pHandler = std::make_unique<ArgumentVariableHandler>(t_pOptionVariable);
+  m_optionalArguments.push_back(std::move(info));
+  return Option{ *this, m_optionalArguments.size() - 1 };
+}
+
+template<typename TParameters>
+Option<TParameters> Parser<TParameters>::AddOptionalArgument(PMultiArgumentVariable t_pOptionVariable, std::string_view t_argumentName)
+{
+  OptionInfo info;
+  info.hasArgument = true;
+  info.argumentName = t_argumentName;
+  info.pHandler = std::make_unique<MultiArgumentVariableHandler>(t_pOptionVariable);
+  m_optionalArguments.push_back(std::move(info));
+  return Option{ *this, m_optionalArguments.size() - 1 };
+}
+
+template<typename TParameters>
+Option<TParameters> Parser<TParameters>::AddOptionalArgument(FnArgumentSetter t_fnOptionSetter, std::string_view t_argumentName)
+{
+  OptionInfo info;
+  info.hasArgument = true;
+  info.argumentName = t_argumentName;
+  info.pHandler = std::make_unique<ArgumentSetterHandler>(t_fnOptionSetter);
+  m_optionalArguments.push_back(std::move(info));
+  return Option{ *this, m_optionalArguments.size() - 1 };
+}
+
+template<typename TParameters>
+void Parser<TParameters>::AddPositionalArgument(PArgumentVariable t_pArgumentVariable, std::string_view t_argumentName)
+{
+  if (!CanAddPositionalArgument())
+  {
+    m_errorStream << "Internal error: Cannot add any more positional arguments." << std::endl;
+    return;
+  }
+
+  PositionalArgumentInfo info;
+  info.argumentName = t_argumentName;
+  info.pHandler = std::make_unique<ArgumentVariableHandler>(t_pArgumentVariable);
+  m_positionalArguments.push_back(std::move(info));
+}
+
+template<typename TParameters>
+void Parser<TParameters>::AddPositionalArgument(PMultiArgumentVariable t_pArgumentVariable, std::string_view t_argumentName)
+{
+  if (!CanAddPositionalArgument())
+  {
+    m_errorStream << "Internal error: Cannot add any more positional arguments." << std::endl;
+    return;
+  }
+
+  PositionalArgumentInfo info;
+  info.argumentName = t_argumentName;
+  info.isMultiArgument = true;
+  info.pHandler = std::make_unique<MultiArgumentVariableHandler>(t_pArgumentVariable);
+  m_positionalArguments.push_back(std::move(info));
+}
+
+template<typename TParameters>
+void Parser<TParameters>::AddPositionalArgument(FnArgumentSetter t_fnArgumentSetter, std::string_view t_argumentName, bool t_isMultiArgument)
+{
+  if (!CanAddPositionalArgument())
+  {
+    m_errorStream << "Internal error: Cannot add any more positional arguments." << std::endl;
+    return;
+  }
+
+  PositionalArgumentInfo info;
+  info.argumentName = t_argumentName;
+  info.isMultiArgument = t_isMultiArgument;
+  info.pHandler = std::make_unique<ArgumentSetterHandler>(t_fnArgumentSetter);
+  m_positionalArguments.push_back(std::move(info));
+}
+
+namespace detail_Parser
+{
+inline std::string Replace(std::string const& t_string, std::string_view t_what, std::string_view t_with)
+{
+  std::string result{ t_string };
+
+  if (!t_what.empty())
+  {
+    for (std::string::size_type pos{}; (pos = result.find(t_what, pos)) != std::string::npos; pos += t_with.length())
+    {
+      result.replace(pos, t_what.size(), t_with);
+    }
+  }
+
+  return result;
+}
+}
+
+template<typename TParameters>
+void Parser<TParameters>::PrintHelp(std::ostream& t_outputStream) const
+{
+  using namespace std::string_view_literals;
+
+  constexpr std::size_t kOptionalArgumentsCountUsageThreshold = 12;
+
+  // Categorize the available options and positional arguments.
+  std::vector<std::reference_wrapper<OptionInfo const>> options, shortFlags, longFlags, shortArguments, longArguments;
+  std::vector<std::reference_wrapper<PositionalArgumentInfo const>> positionalArguments;
+
+  for (OptionInfo const& info : m_optionalArguments)
+  {
+    // Options without at least one short or long option cannot be really used, so there's no point in documenting them in the help screen.
+    // Options without a description are treated as 'private', thus not documented in the help screen.
+    if ((!info.shortOptions.empty() || !info.longOptions.empty()) && !info.description.empty())
+    {
+      options.emplace_back(info);
+
+      if (info.hasArgument)
+      {
+        // Argument.
+        if (info.shortOptions.empty())
+        {
+          // Long option only.
+          longArguments.emplace_back(info);
+        }
+        else
+        {
+          // Prefer short option.
+          shortArguments.emplace_back(info);
+        }
+      }
+      else
+      {
+        // Flag.
+        if (info.shortOptions.empty())
+        {
+          // Long option only.
+          longFlags.emplace_back(info);
+        }
+        else
+        {
+          // Prefer short option.
+          shortFlags.emplace_back(info);
+        }
+      }
+    }
+  }
+
+  for (PositionalArgumentInfo const& info : m_positionalArguments)
+  {
+    // Positional arguments without a valid argument name or description will be still mentioned in the usage section, but they won't be documented in the arguments section.
+    if (!info.argumentName.empty() && !info.description.empty())
+    {
+      positionalArguments.emplace_back(info);
+    }
+  }
+
+  // Print the help text.
+
+  if (!m_programTitle.empty())
+  {
+    // Print the program title followed by description (if available).
+    t_outputStream << m_programTitle << "\n\n";
+
+    if (!m_programDescription.empty())
+    {
+      t_outputStream << m_programDescription << "\n\n";
+    }
+  }
+
+  // Print usage text.
+  t_outputStream << "Usage: " << m_programName;
+
+  if (options.size() >= kOptionalArgumentsCountUsageThreshold)
+  {
+    // Too many options would end up cluttering the output.
+    t_outputStream << " [<options>...]";
+  }
+  else
+  {
+    // Print all the short flags together first.
+    if (!shortFlags.empty())
+    {
+      t_outputStream << " [-";
+      for (OptionInfo const& info : shortFlags)
+      {
+        // Print only the first option, ignoring aliases.
+        t_outputStream << info.shortOptions.front();
+      }
+      t_outputStream << "]";
+    }
+
+    // Print the short optional arguments.
+    if (!shortArguments.empty())
+    {
+      for (OptionInfo const& info : shortArguments)
+      {
+        // Print only the first option, ignoring aliases.
+        t_outputStream << " [-" << info.shortOptions.front() << " <";
+
+        if (info.argumentName.empty())
+        {
+          t_outputStream << "arg";
+        }
+        else
+        {
+          t_outputStream << info.argumentName;
+        }
+
+        t_outputStream << ">]";
+      }
+    }
+
+    // Print the long-only flags.
+    if (!longFlags.empty())
+    {
+      for (OptionInfo const& info : longFlags)
+      {
+        // Print only the first option, ignoring aliases.
+        t_outputStream << " [--" << info.longOptions.front() << "]";
+      }
+    }
+
+    // Print the long optional arguments.
+    if (!longArguments.empty())
+    {
+      for (OptionInfo const& info : longArguments)
+      {
+        // Print only the first option, ignoring aliases.
+        t_outputStream << " [--" << info.longOptions.front() << "=<";
+
+        if (info.argumentName.empty())
+        {
+          t_outputStream << "arg";
+        }
+        else
+        {
+          t_outputStream << info.argumentName;
+        }
+
+        t_outputStream << ">]";
+      }
+    }
+  }
+
+  // Print all the positional arguments regardless of whether they have a description or not.
+  for (PositionalArgumentInfo const& info : m_positionalArguments)
+  {
+    t_outputStream << " <";
+
+    if (info.argumentName.empty())
+    {
+      t_outputStream << "arg";
+    }
+    else
+    {
+      t_outputStream << info.argumentName;
+    }
+
+    t_outputStream << ">";
+
+    if (info.isMultiArgument)
+    {
+      t_outputStream << "...";
+    }
+  }
+
+  t_outputStream << "\n\n";
+
+  // If we don't have a program title, then print the description (if available) after the usage section, which acts as a title.
+  if (m_programTitle.empty() && !m_programDescription.empty())
+  {
+    t_outputStream << m_programDescription << "\n\n";
+  }
+
+  // Print the arguments section (it includes only the documented arguments).
+  if (!positionalArguments.empty())
+  {
+    t_outputStream << "Arguments:\n\n";
+    for (PositionalArgumentInfo const& info : positionalArguments)
+    {
+      // Description needs to be properly indented.
+      t_outputStream << "  <" << info.argumentName << ">:\n    " << detail_Parser::Replace(info.description, "\n"sv, "\n    "sv) << "\n\n";
+    }
+  }
+
+  // Print the options section (it includes only the documented options).
+  if (!options.empty())
+  {
+    t_outputStream << "Options:\n\n";
+    for (OptionInfo const& info : options)
+    {
+      t_outputStream << "  ";
+
+      // Print all the aliases for the option.
+      bool addSeparator = false;
+      for (char shortOption : info.shortOptions)
+      {
+        if (addSeparator)
+        {
+          t_outputStream << " | ";
+        }
+
+        t_outputStream << "-" << shortOption;
+        addSeparator = true;
+      }
+
+      for (std::string const& longOption : info.longOptions)
+      {
+        if (addSeparator)
+        {
+          t_outputStream << " | ";
+        }
+
+        t_outputStream << "--" << longOption;
+        addSeparator = true;
+      }
+
+      // Print the argument name if the option has an argument.
+      if (info.hasArgument)
+      {
+        t_outputStream << " <";
+        if (info.argumentName.empty())
+        {
+          t_outputStream << "arg";
+        }
+        else
+        {
+          t_outputStream << info.argumentName;
+        }
+        t_outputStream << ">";
+      }
+
+      // Description needs to be properly indented.
+      t_outputStream << ":\n    " << detail_Parser::Replace(info.description, "\n"sv, "\n    ") << "\n\n";
+    }
+  }
+
+  // Print the foot notes if available.
+  if (!m_programFootNotes.empty())
+  {
+    t_outputStream << m_programFootNotes << "\n\n";
+  }
+
+  // Flush the output.
+  t_outputStream.flush();
+}
+
+template<typename TParameters>
+bool Parser<TParameters>::CanAddPositionalArgument() const
+{
+  // Cannot add any more arguments if the last one is multi-argument.
+  return m_positionalArguments.empty() || !m_positionalArguments.back().isMultiArgument;
+}
+
+template<typename TParameters>
+EParseResult Parser<TParameters>::ParseInternal(TParameters& t_outParameters, km::Span<std::string_view const> t_commandLineArguments) const
+{
+  using namespace std::string_view_literals;
+
   enum class EState
   {
     ParseAny,
@@ -193,6 +662,8 @@ std::optional<TParameters> Parser<TParameters>::Parse(km::Span<std::string_view 
     ParsePositionalArgument,
     ParseOnlyPositionalArguments
   } state = EState::ParseAny;
+
+  HandlerContext context{ t_outParameters, m_errorStream, false };
 
   std::deque<std::reference_wrapper<IArgumentHandler>> optionalArguments;
   std::size_t currentPositionalArgumentIndex = 0;
@@ -217,48 +688,55 @@ std::optional<TParameters> Parser<TParameters>::Parse(km::Span<std::string_view 
           // Long option.
           std::size_t const longOptionNameEndOffset = argument.find_first_of('=', 2);
           std::string_view const longOption = argument.substr(2, longOptionNameEndOffset - 2);
-          auto const it = m_longOptions.find(longOption);
-          if (it == m_longOptions.cend())
+          auto const it = m_optionalArgumentsByLongOption.find(longOption);
+          if (it == m_optionalArgumentsByLongOption.cend())
           {
             // Stop command line processing.
             m_errorStream << "Error: Unknown option '--" << longOption << "'." << std::endl;
-            return std::nullopt;
+            return EParseResult::Failure;
           }
 
-          OptionInfo* const pOptionInfo = it->second.get();
-          if ((pOptionInfo == nullptr) || (pOptionInfo->pHandler == nullptr))
+          std::size_t const optionInfoIndex = it->second;
+          if (optionInfoIndex >= m_optionalArguments.size())
+          {
+            m_errorStream << "Internal error: Option info index is out of range." << std::endl;
+            return EParseResult::Failure;
+          }
+
+          OptionInfo const& optionInfo = m_optionalArguments[optionInfoIndex];
+          if (optionInfo.pHandler == nullptr)
           {
             // Invalid option info.
             m_errorStream << "Internal error: Invalid option info for '--" << longOption << "'." << std::endl;
-            return std::nullopt;
+            return EParseResult::Failure;
           }
 
-          if (pOptionInfo->hasArgument)
+          if (optionInfo.hasArgument)
           {
             // Long options might have the value specified after '='.
             if (longOptionNameEndOffset != std::string_view::npos)
             {
               std::string_view const longOptionValue = argument.substr(longOptionNameEndOffset + 1);
-              if (!pOptionInfo->pHandler->Handle(m_errorStream, out.value(), longOptionValue))
+              if (!optionInfo.pHandler->Handle(context, longOptionValue))
               {
                 // The handler encountered an error.
-                return std::nullopt;
+                return EParseResult::Failure;
               }
             }
             else
             {
               // We need to parse an argument for this option.
-              optionalArguments.emplace_back(*pOptionInfo->pHandler);
+              optionalArguments.emplace_back(*optionInfo.pHandler);
               state = EState::ParseOptionalArgument;
             }
           }
           else
           {
             // No argument required.
-            if (!pOptionInfo->pHandler->Handle(m_errorStream, out.value(), {}))
+            if (!optionInfo.pHandler->Handle(context, {}))
             {
               // The handler encountered an error.
-              return std::nullopt;
+              return EParseResult::Failure;
             }
           }
         }
@@ -269,35 +747,42 @@ std::optional<TParameters> Parser<TParameters>::Parse(km::Span<std::string_view 
           // If the parsed options require arguments, then the next tokens will be considered as arguments.
           for (char shortOption : argument.substr(1))
           {
-            auto const it = m_shortOptions.find(shortOption);
-            if (it == m_shortOptions.cend())
+            auto const it = m_optionalArgumentsByShortOption.find(shortOption);
+            if (it == m_optionalArgumentsByShortOption.cend())
             {
               // Stop command line processing.
               m_errorStream << "Error: Unknown option '-" << shortOption << "'." << std::endl;
-              return std::nullopt;
+              return EParseResult::Failure;
             }
 
-            OptionInfo* const pOptionInfo = it->second.get();
-            if ((pOptionInfo == nullptr) || (pOptionInfo->pHandler == nullptr))
+            std::size_t const optionInfoIndex = it->second;
+            if (optionInfoIndex >= m_optionalArguments.size())
+            {
+              m_errorStream << "Internal error: Option info index is out of range." << std::endl;
+              return EParseResult::Failure;
+            }
+
+            OptionInfo const& optionInfo = m_optionalArguments[optionInfoIndex];
+            if (optionInfo.pHandler == nullptr)
             {
               // Invalid option info.
               m_errorStream << "Internal error: Invalid option info for '-" << shortOption << "'." << std::endl;
-              return std::nullopt;
+              return EParseResult::Failure;
             }
 
-            if (pOptionInfo->hasArgument)
+            if (optionInfo.hasArgument)
             {
               // We need to parse an argument for this option.
-              optionalArguments.emplace_back(*pOptionInfo->pHandler);
+              optionalArguments.emplace_back(*optionInfo.pHandler);
               state = EState::ParseOptionalArgument;
             }
             else
             {
               // No argument required.
-              if (!pOptionInfo->pHandler->Handle(m_errorStream, out.value(), {}))
+              if (!optionInfo.pHandler->Handle(context, {}))
               {
                 // The handler encountered an error.
-                return std::nullopt;
+                return EParseResult::Failure;
               }
             }
           }
@@ -317,16 +802,16 @@ std::optional<TParameters> Parser<TParameters>::Parse(km::Span<std::string_view 
       if (optionalArguments.empty())
       {
         m_errorStream << "Internal error: Parser is in an unexpected state." << std::endl;
-        return std::nullopt;
+        return EParseResult::Failure;
       }
 
       // Call the first handler in the list.
       IArgumentHandler& handler = optionalArguments.front();
       optionalArguments.pop_front();
-      if (!handler.Handle(m_errorStream, out.value(), argument))
+      if (!handler.Handle(context, argument))
       {
         // The handler encountered an error.
-        return std::nullopt;
+        return EParseResult::Failure;
       }
 
       if (optionalArguments.empty())
@@ -350,20 +835,20 @@ std::optional<TParameters> Parser<TParameters>::Parse(km::Span<std::string_view 
       {
         // Stop command line processing.
         m_errorStream << "Error: Too many arguments." << std::endl;
-        return std::nullopt;
+        return EParseResult::Failure;
       }
 
       PositionalArgumentInfo const& info = m_positionalArguments[currentPositionalArgumentIndex];
       if (info.pHandler == nullptr)
       {
         m_errorStream << "Internal error: Invalid handler for positional argument #" << (currentPositionalArgumentIndex + 1) << "." << std::endl;
-        return std::nullopt;
+        return EParseResult::Failure;
       }
 
-      if (!info.pHandler->Handle(m_errorStream, out.value(), argument))
+      if (!info.pHandler->Handle(context, argument))
       {
         // The handler encountered an error.
-        return std::nullopt;
+        return EParseResult::Failure;
       }
       ++currentPositionalArgumentIndex;
 
@@ -384,7 +869,7 @@ std::optional<TParameters> Parser<TParameters>::Parse(km::Span<std::string_view 
     default:
       // Invalid state.
       m_errorStream << "Internal error: Invalid parser state (" << int(state) << ")." << std::endl;
-      return std::nullopt;
+      return EParseResult::Failure;
     }
   }
 
@@ -398,143 +883,22 @@ std::optional<TParameters> Parser<TParameters>::Parse(km::Span<std::string_view 
   case EState::ParseOptionalArgument:
     // Not a valid final state.
     m_errorStream << "Error: Missing option argument." << std::endl;
-    return std::nullopt;
+    return EParseResult::Failure;
 
   default:
     // Not a valid final state.
     m_errorStream << "Internal error: Unexpected final parser state." << std::endl;
-    return std::nullopt;
+    return EParseResult::Failure;
   }
 
   if (currentPositionalArgumentIndex < m_positionalArguments.size())
   {
     // We didn't get all the required positional arguments.
     m_errorStream << "Error: Not enough arguments." << std::endl;
-    return std::nullopt;
+    return EParseResult::Failure;
   }
 
   // Command line arguments parsed successfully.
-  return out;
-}
-
-template<typename TParameters>
-std::optional<TParameters> Parser<TParameters>::Parse(char const* const* t_argv) const
-{
-  // Convert the command line arguments in argv format to a span of string view.
-  std::size_t count = 0;
-  for (char const* const* pszCommandLineArgument = t_argv; *pszCommandLineArgument != nullptr; ++pszCommandLineArgument)
-  {
-    ++count;
-  }
-
-  std::vector<std::string_view> commandLineArguments;
-  commandLineArguments.reserve(count);
-
-  for (char const* const* pszCommandLineArgument = t_argv; *pszCommandLineArgument != nullptr; ++pszCommandLineArgument)
-  {
-    commandLineArguments.emplace_back(*pszCommandLineArgument, km::strlen(*pszCommandLineArgument));
-  }
-
-  return Parse(ToSpan(commandLineArguments));
-}
-
-template<typename TParameters>
-Option<TParameters> Parser<TParameters>::AddOptionalFlag(PFlagVariable t_pOptionVariable)
-{
-  auto pOption = std::make_shared<OptionInfo>();
-  pOption->hasArgument = false;
-  pOption->pHandler = std::make_unique<FlagVariableHandler>(t_pOptionVariable);
-  return Option{ *this, std::move(pOption) };
-}
-
-template<typename TParameters>
-Option<TParameters> Parser<TParameters>::AddOptionalFlag(PMultiFlagVariable t_pOptionVariable)
-{
-  auto pOption = std::make_shared<OptionInfo>();
-  pOption->hasArgument = false;
-  pOption->pHandler = std::make_unique<MultiFlagVariableHandler>(t_pOptionVariable);
-  return Option{ *this, std::move(pOption) };
-}
-
-template<typename TParameters>
-Option<TParameters> Parser<TParameters>::AddOptionalFlag(FnFlagSetter t_fnOptionSetter)
-{
-  auto pOption = std::make_shared<OptionInfo>();
-  pOption->hasArgument = false;
-  pOption->pHandler = std::make_unique<FlagSetterHandler>(t_fnOptionSetter);
-  return Option{ *this, std::move(pOption) };
-}
-
-template<typename TParameters>
-Option<TParameters> Parser<TParameters>::AddOptionalArgument(PArgumentVariable t_pOptionVariable)
-{
-  auto pOption = std::make_shared<OptionInfo>();
-  pOption->hasArgument = true;
-  pOption->pHandler = std::make_unique<ArgumentVariableHandler>(t_pOptionVariable);
-  return Option{ *this, std::move(pOption) };
-}
-
-template<typename TParameters>
-Option<TParameters> Parser<TParameters>::AddOptionalArgument(PMultiArgumentVariable t_pOptionVariable)
-{
-  auto pOption = std::make_shared<OptionInfo>();
-  pOption->hasArgument = true;
-  pOption->pHandler = std::make_unique<MultiArgumentVariableHandler>(t_pOptionVariable);
-  return Option{ *this, std::move(pOption) };
-}
-
-template<typename TParameters>
-Option<TParameters> Parser<TParameters>::AddOptionalArgument(FnArgumentSetter t_fnOptionSetter)
-{
-  auto pOption = std::make_shared<OptionInfo>();
-  pOption->hasArgument = true;
-  pOption->pHandler = std::make_unique<ArgumentSetterHandler>(t_fnOptionSetter);
-  return Option{ *this, std::move(pOption) };
-}
-
-template<typename TParameters>
-void Parser<TParameters>::AddPositionalArgument(PArgumentVariable t_pArgumentVariable)
-{
-  if (CanAddPositionalArgument())
-  {
-    m_positionalArguments.push_back({ false, std::make_unique<ArgumentVariableHandler>(t_pArgumentVariable) });
-  }
-  else
-  {
-    m_errorStream << "Internal error: Cannot add any more positional arguments." << std::endl;
-  }
-}
-
-template<typename TParameters>
-void Parser<TParameters>::AddPositionalArgument(PMultiArgumentVariable t_pArgumentVariable)
-{
-  if (CanAddPositionalArgument())
-  {
-    m_positionalArguments.push_back({ true, std::make_unique<MultiArgumentVariableHandler>(t_pArgumentVariable) });
-  }
-  else
-  {
-    m_errorStream << "Internal error: Cannot add any more positional arguments." << std::endl;
-  }
-}
-
-template<typename TParameters>
-void Parser<TParameters>::AddPositionalArgument(FnArgumentSetter t_fnArgumentSetter, bool t_isMultiArgument)
-{
-  if (CanAddPositionalArgument())
-  {
-    m_positionalArguments.push_back({ t_isMultiArgument, std::make_unique<ArgumentSetterHandler>(t_fnArgumentSetter) });
-  }
-  else
-  {
-    m_errorStream << "Internal error: Cannot add any more positional arguments." << std::endl;
-  }
-}
-
-template<typename TParameters>
-bool Parser<TParameters>::CanAddPositionalArgument() const
-{
-  // Cannot add any more arguments if the last one is multi-argument.
-  return m_positionalArguments.empty() || !m_positionalArguments.back().isMultiArgument;
+  return context.helpRequested ? EParseResult::Help : EParseResult::Success;
 }
 }
