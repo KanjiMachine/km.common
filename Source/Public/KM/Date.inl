@@ -1,7 +1,7 @@
 //!
-//! @file   Time.inl
+//! @file   KM/Date.inl
 //! @author KanjiMachine
-//! @brief  Class that represents a point in time.
+//! @brief  Class that represents dates.
 //!
 
 #pragma once
@@ -10,7 +10,7 @@
 
 namespace km
 {
-namespace detail_Time
+namespace detail_Date
 {
 // The code here is inspired by the following source: http://howardhinnant.github.io/date_algorithms.html#civil_from_days.
 // The calendar can be divided into fixed periods called "eras". The calendar repeats itself exactly every era.
@@ -18,13 +18,11 @@ namespace detail_Time
 // the reason is that the additional day would happen at the end of the year, after the last month (February), which makes the math easier.
 // Due to this shift, we need to make some adjustment to the data at the beginning and the end of the computation.
 
-//! @param StorageType The underlying type used by km::Time.
-//! @param Precision The precision type used by km::Time.
-template<typename StorageType, StorageType UnitsPerDay>
+//! Namespace struct that contains template-type-dependent constants, helper types and functions.
+//! @param StorageType The underlying type used by km::Date.
+template<typename StorageType>
 struct Impl
 {
-  using TimeType = Time<StorageType, UnitsPerDay>;
-
   //! Value that identifies an invalid date object.
   static constexpr StorageType kInvalid = std::numeric_limits<StorageType>::min();
 
@@ -87,12 +85,6 @@ struct Impl
   //! The amount of days in an era.
   //! The last year of the era is a leap year, so we must add 1 day since it's also the last year of a century (which is normally not a leap year).
   static constexpr StorageType kDaysPerEra = kCenturiesPerEra * kDaysPerCentury + 1;
-  //! The amount of seconds in a minute.
-  static constexpr StorageType kSecondsPerMinute = TimeType::kSecondsPerMinute;
-  //! The amount of seconds in an hour.
-  static constexpr StorageType kSecondsPerHour = kSecondsPerMinute * TimeType::kMinutesPerHour;
-  //! The amount of seconds in a day.
-  static constexpr StorageType kSecondsPerDay = kSecondsPerHour * TimeType::kHoursPerDay;
 
   //! @param t_month The month.
   //! @return The day of year (doy) for the first day of t_month.
@@ -145,16 +137,12 @@ struct Impl
   }
   static_assert(testMonthDoyConversion(), "DayOfYear <=> Month conversion is broken.");
 
-  //! Data structure that represents a time point split into its parts.
-  struct Parts
+  //! Data structure that represents a year/month/day triplet.
+  struct Ymd
   {
     StorageType year;
     StorageType month;
     StorageType day;
-    StorageType hour;
-    StorageType minute;
-    StorageType second;
-    StorageType remainderUnits;
   };
 
   //! Compute the era that contains the given year.
@@ -197,18 +185,20 @@ struct Impl
     return (t_era * kDaysPerEra) + t_doe;
   }
 
-  //! Convert a time point's parts into time units.
-  //! @param t_parts The time point's parts.
-  //! @return The amount of time units since the "epoch".
-  static constexpr StorageType partsToUnits(const Parts& t_parts) noexcept
+  //! Compute the amount of days since epoch that correspond to the given year/month/day triplet.
+  //! @param t_year The year.
+  //! @param t_month The month of the year.
+  //! @param t_day The day of the month.
+  //! @return The amount of days since epoch.
+  static constexpr StorageType ymdToDaysSinceEpoch(const Ymd& t_ymd) noexcept
   {
     // Map day to a 0-based value in range [0,kDaysPerMonth[i]). The range's end depends on the month.
-    const StorageType day = t_parts.day - 1;
+    const StorageType day = t_ymd.day - 1;
     // Map month to a 0-based value in range [0,kMonthsPerYear), adjusted by kMonthShift since we use a different month as the first one.
-    const StorageType month = (t_parts.month - 1 + kReverseMonthShift) % kMonthsPerYear;
+    const StorageType month = (t_ymd.month - 1 + kReverseMonthShift) % kMonthsPerYear;
     // Map year to a 1-based value, subtracting 1 if necessary to accomodate the month shift;
     // t_ymd.month starts from 1, so we test with <= instead of <.
-    const StorageType year = t_parts.year - ((t_parts.month <= kMonthShift) ? 1 : 0);
+    const StorageType year = t_ymd.year - ((t_ymd.month <= kMonthShift) ? 1 : 0);
     // Compute the era.
     const StorageType era = yearToEra(year);
     // Compute the year-of-era (yoe).
@@ -220,21 +210,7 @@ struct Impl
     // Compute the amount of days since epoch and reverse the effect of the month shift.
     // The entire computation was made relative to 0000/03/01 (1 b.C.); our epoch is 0001/01/01,
     // so we subtract the difference between those 2 dates.
-    const StorageType daysAsUnits = doeAndEraToDaysSinceEpoch(doe, era) + kDaysMonthShiftCorrectionFactor;
-
-    if constexpr (UnitsPerDay > 1)
-    {
-      // Compute the total amount of seconds in the day.
-      const StorageType seconds = (t_parts.hour * kSecondsPerHour) + (t_parts.minute * kSecondsPerMinute) + t_parts.second;
-      // Convert the seconds to time units.
-      const StorageType subDayUnits = euclideanDiv(UnitsPerDay * seconds, kSecondsPerDay);
-      // Combine the two parts with the remainder units.
-      return daysAsUnits * UnitsPerDay + subDayUnits + t_parts.remainderUnits;
-    }
-    else
-    {
-      return daysAsUnits;
-    }
+    return doeAndEraToDaysSinceEpoch(doe, era) + kDaysMonthShiftCorrectionFactor;
   }
 
   //! Compute the era from the given amount of days since epoch.
@@ -265,233 +241,127 @@ struct Impl
     return (t_doe - (t_doe / (kDaysPerLeapYearCycle - 1)) + (t_doe / kDaysPerCentury) - (t_doe / (kDaysPerEra - 1))) / kDaysPerYear;
   }
 
-  //! Convert time units into parts.
-  //! @param t_units The amount of time units.
-  //! @return The parts that correspond to t_units.
-  static constexpr Parts unitsToParts(StorageType t_units) noexcept
+  //! Converts the given amount of days into a year/month/day triplet.
+  //! @param t_days The amount of days since epoch.
+  //! @return The corresponding year/month/day triplet.
+  static constexpr Ymd daysSinceEpochToYmd(StorageType t_days) noexcept
   {
-    Parts parts{};
-    if constexpr (UnitsPerDay > 1)
-    {
-      // Extract the time units for the part of the day.
-      const StorageType subDayUnits = euclideanMod(t_units, UnitsPerDay);
-      // Compute the total amount of seconds.
-      const StorageType secondsPerSubDayUnits = subDayUnits * kSecondsPerDay;
-      StorageType seconds = euclideanDiv(secondsPerSubDayUnits, UnitsPerDay);
-      // Compute the amount of hours.
-      parts.hour = euclideanDiv(seconds, kSecondsPerHour);
-      seconds = euclideanMod(seconds, kSecondsPerHour);
-      // Compute the amount of minutes.
-      parts.minute = euclideanDiv(seconds, kSecondsPerMinute);
-      // Compute the amount of seconds.
-      parts.second = euclideanMod(seconds, kSecondsPerMinute);
-      // Compute the remainder units. We need to divide by kSecondsPerDay, as we multiplied by it before.
-      parts.remainderUnits = euclideanDiv(euclideanMod(secondsPerSubDayUnits, UnitsPerDay), kSecondsPerDay);
-      // Compute the actual amount of days.
-      t_units = euclideanDiv(t_units, UnitsPerDay);
-    }
     // Apply the correction factor due to the month shift and the difference between our epoch and the reference date used by this algorithm (0000/03/01).
-    t_units += -kDaysMonthShiftCorrectionFactor;
+    t_days += -kDaysMonthShiftCorrectionFactor;
     // Compute the era.
-    const StorageType era = daysSinceEpochToEra(t_units);
+    const StorageType era = daysSinceEpochToEra(t_days);
     // Compute the day-of-era (doe).
-    const StorageType doe = daysSinceEpochToDoe(t_units);
+    const StorageType doe = daysSinceEpochToDoe(t_days);
     // Compute the year-of-era (yoe).
     const StorageType yoe = doeToYoe(doe);
     // Compute the day of the year (doy).
     const StorageType doy = doe - doyAndYoeToDoe(0, yoe);
     // Compute the month.
     const StorageType month = doyToMonth(doy);
-    // Map the day into a 1-based value.
-    parts.day = doy - monthToDoy(month) + 1;
-    // Map the month into a 1-based value, and reverse the effect of the months shift.
-    parts.month = ((month + kMonthShift) % kMonthsPerYear) + 1;
-    // Map the year into a 1-based value, and reverse the effect of the month shift by adding back 1 year if necessary.
-    parts.year = (era * kYearsPerEra) + yoe + ((month >= kReverseMonthShift) ? 1 : 0);
-    return parts;
+    // Compute the year/month/day triplet.
+    return {
+      // Map the year into a 1-based value, and reverse the effect of the month shift by adding back 1 year if necessary.
+      (era * kYearsPerEra) + yoe + ((month >= kReverseMonthShift) ? 1 : 0),
+      // Map the month into a 1-based value, and reverse the effect of the months shift.
+      ((month + kMonthShift) % kMonthsPerYear) + 1,
+      // Map the day into a 1-based value.
+      doy - monthToDoy(month) + 1
+    };
   }
 };
 }
 
-template<typename T, T UnitsPerDay>
-inline constexpr Time<T, UnitsPerDay>::Time() noexcept :
-  m_units(detail_Time::Impl<StorageType, kUnitsPerDay>::kInvalid)
+template<typename T>
+inline constexpr Date<T>::Date() noexcept :
+  m_days(detail_Date::Impl<T>::kInvalid)
 {
 }
 
-template<typename T, T UnitsPerDay>
-inline constexpr Time<T, UnitsPerDay>::Time(StorageType t_year, StorageType t_month, StorageType t_day, StorageType t_hour, StorageType t_minute, StorageType t_second, StorageType t_remainderUnits) noexcept :
-  m_units(detail_Time::Impl<StorageType, kUnitsPerDay>::partsToUnits({ t_year, t_month, t_day, t_hour, t_minute, t_second, t_remainderUnits }))
+template<typename T>
+inline constexpr Date<T>::Date(StorageType t_year, StorageType t_month, StorageType t_day) noexcept :
+  m_days(detail_Date::Impl<T>::ymdToDaysSinceEpoch({ t_year, t_month, t_day }))
 {
 }
 
-template<typename T, T UnitsPerDay>
-template<T OtherUnitsPerDay>
-inline constexpr Time<T, UnitsPerDay>::Time(Time<T, OtherUnitsPerDay> t_other) noexcept :
-  Time()
+template<typename T>
+inline constexpr Date<T>::Date(Date&& t_other) noexcept :
+  m_days(t_other.m_days)
 {
-  using OtherTime = decltype(t_other);
-  // If one of the precision values is a multiple of the other then we can use a more efficient algorithm.
-  if constexpr ((OtherTime::kUnitsPerDay % kUnitsPerDay) == 0)
-  {
-    // OtherTime::kUnitsPerDay is a multiple of kUnitsPerDay
-    constexpr StorageType kFactor = OtherTime::kUnitsPerDay / kUnitsPerDay;
-    // This time type has less precision, so we might lose some information.
-    m_units = euclideanDiv(t_other.m_units, kFactor);
-  }
-  else if constexpr ((kUnitsPerDay % OtherTime::kUnitsPerDay) == 0)
-  {
-    // kUnitsPerDay is a multiple of OtherTime::kUnitsPerDay
-    constexpr StorageType kFactor = kUnitsPerDay / OtherTime::kUnitsPerDay;
-    // This time type has more precision, so no information will be lost.
-    m_units = t_other.m_units * kFactor;
-  }
-  else
-  {
-    // We need to convert to parts first, then back to units. The entire process might cause loss of information.
-    using Impl = detail_Time::Impl<StorageType, kUnitsPerDay>;
-    using OtherImpl = detail_Time::Impl<StorageType, OtherTime::kUnitsPerDay>;
-    // Perform a conversion to parts.
-    const typename OtherImpl::Parts otherParts = OtherImpl::unitsToParts(t_other.m_units);
-    // Convert the parts from one format to the other.
-    const typename Impl::Parts parts{
-      otherParts.year,
-      otherParts.month,
-      otherParts.day,
-      otherParts.hour,
-      otherParts.minute,
-      otherParts.second,
-      euclideanDiv(otherParts.remainderUnits * kUnitsPerDay, OtherTime::kUnitsPerDay)
-    };
-    // Convert back to units.
-    m_units = Impl::partsToUnits(parts);
-  }
+  t_other.m_days = detail_Date::Impl<T>::kInvalid;
 }
 
-template<typename T, T UnitsPerDay>
-inline constexpr Time<T, UnitsPerDay>::Time(Time&& t_other) noexcept :
-  m_units(t_other.m_units)
+template<typename T>
+inline constexpr Date<T> Date<T>::Epoch() noexcept
 {
-  using Impl = detail_Time::Impl<StorageType, kUnitsPerDay>;
-  t_other.m_units = Impl::kInvalid;
+  Date date;
+  date.m_days = 0;
+  return date;
 }
 
-template<typename T, T UnitsPerDay>
-inline constexpr Time<T, UnitsPerDay> Time<T, UnitsPerDay>::Epoch() noexcept
+template<typename T>
+inline constexpr Date<T> Date<T>::FromDaysSinceEpoch(StorageType t_daysSinceEpoch) noexcept
 {
-  Time time;
-  time.m_units = 0;
-  return time;
+  Date date;
+  date.m_days = t_daysSinceEpoch;
+  return date;
 }
 
-template<typename T, T UnitsPerDay>
-inline constexpr Time<T, UnitsPerDay> Time<T, UnitsPerDay>::FromUnits(StorageType t_units) noexcept
-{
-  Time time;
-  time.m_units = t_units;
-  return time;
-}
-
-template<typename T, T UnitsPerDay>
-inline Time<T, UnitsPerDay> Time<T, UnitsPerDay>::Now() noexcept
+template<typename T>
+static Date<T> Date<T>::Today() noexcept
 {
   // @todo.
-  return Time();
+  return Date();
 }
 
-template<typename T, T UnitsPerDay>
-inline constexpr bool Time<T, UnitsPerDay>::IsValid() const noexcept
+template<typename T>
+inline constexpr bool Date<T>::IsValid() const noexcept
 {
-  using Impl = detail_Time::Impl<StorageType, kUnitsPerDay>;
-  return m_units != Impl::kInvalid;
+  return m_days != detail_Date::Impl<T>::kInvalid;
 }
 
-template<typename T, T UnitsPerDay>
-inline constexpr typename Time<T, UnitsPerDay>::StorageType Time<T, UnitsPerDay>::GetYear() const noexcept
+template<typename T>
+inline constexpr typename Date<T>::StorageType Date<T>::GetYear() const noexcept
 {
-  using Impl = detail_Time::Impl<StorageType, kUnitsPerDay>;
-  return Impl::unitsToParts(m_units).year;
+  if (IsValid())
+  {
+    return detail_Date::Impl<T>::daysSinceEpochToYmd(m_days).year;
+  }
+
+  return 0;
 }
 
-template<typename T, T UnitsPerDay>
-inline constexpr typename Time<T, UnitsPerDay>::StorageType Time<T, UnitsPerDay>::GetMonth() const noexcept
+template<typename T>
+inline constexpr typename Date<T>::StorageType Date<T>::GetMonth() const noexcept
 {
-  using Impl = detail_Time::Impl<StorageType, kUnitsPerDay>;
-  return Impl::unitsToParts(m_units).month;
+  if (IsValid())
+  {
+    return detail_Date::Impl<T>::daysSinceEpochToYmd(m_days).month;
+  }
+
+  return 0;
 }
 
-template<typename T, T UnitsPerDay>
-inline constexpr typename Time<T, UnitsPerDay>::StorageType Time<T, UnitsPerDay>::GetDay() const noexcept
+template<typename T>
+inline constexpr typename Date<T>::StorageType Date<T>::GetDay() const noexcept
 {
-  using Impl = detail_Time::Impl<StorageType, kUnitsPerDay>;
-  return Impl::unitsToParts(m_units).day;
+  if (IsValid())
+  {
+    return detail_Date::Impl<T>::daysSinceEpochToYmd(m_days).day;
+  }
+
+  return 0;
 }
 
-template<typename T, T UnitsPerDay>
-inline constexpr typename Time<T, UnitsPerDay>::StorageType Time<T, UnitsPerDay>::GetHour() const noexcept
+template<typename T>
+inline constexpr typename Date<T>::StorageType Date<T>::GetDaysSinceEpoch() const noexcept
 {
-  using Impl = detail_Time::Impl<StorageType, kUnitsPerDay>;
-  return Impl::unitsToParts(m_units).hour;
+  return m_days;
 }
 
-template<typename T, T UnitsPerDay>
-inline constexpr typename Time<T, UnitsPerDay>::StorageType Time<T, UnitsPerDay>::GetMinute() const noexcept
+template<typename T>
+inline Date<T>& Date<T>::operator=(Date&& t_other) noexcept
 {
-  using Impl = detail_Time::Impl<StorageType, kUnitsPerDay>;
-  return Impl::unitsToParts(m_units).minute;
-}
-
-template<typename T, T UnitsPerDay>
-inline constexpr typename Time<T, UnitsPerDay>::StorageType Time<T, UnitsPerDay>::GetSecond() const noexcept
-{
-  using Impl = detail_Time::Impl<StorageType, kUnitsPerDay>;
-  return Impl::unitsToParts(m_units).second;
-}
-
-template<typename T, T UnitsPerDay>
-inline constexpr typename Time<T, UnitsPerDay>::StorageType Time<T, UnitsPerDay>::GetRemainderUnits() const noexcept
-{
-  using Impl = detail_Time::Impl<StorageType, kUnitsPerDay>;
-  return Impl::unitsToParts(m_units).remainderUnits;
-}
-
-template<typename T, T UnitsPerDay>
-inline constexpr typename Time<T, UnitsPerDay>::StorageType Time<T, UnitsPerDay>::GetUnits() const noexcept
-{
-  return m_units;
-}
-
-template<typename T, T UnitsPerDay>
-inline constexpr void Time<T, UnitsPerDay>::GetParts(StorageType& t_year, StorageType& t_month, StorageType& t_day, StorageType& t_hour, StorageType& t_minute, StorageType& t_second, StorageType& t_remainderUnits) const noexcept
-{
-  using Impl = detail_Time::Impl<StorageType, kUnitsPerDay>;
-  const typename Impl::Parts parts = Impl::unitsToParts(m_units);
-  t_year = parts.year;
-  t_month = parts.month;
-  t_day = parts.day;
-  t_hour = parts.hour;
-  t_minute = parts.minute;
-  t_day = parts.day;
-  t_remainderUnits = parts.remainderUnits;
-}
-
-template<typename T, T UnitsPerDay>
-inline Time<T, UnitsPerDay>& Time<T, UnitsPerDay>::operator=(Time&& t_other) noexcept
-{
-  using Impl = detail_Time::Impl<StorageType, kUnitsPerDay>;
-  m_units = t_other.m_units;
-  t_other.m_units = Impl::kInvalid;
-}
-
-template<typename T, T UnitsPerDay>
-inline constexpr Time<T, UnitsPerDay> operator+(Time<T, UnitsPerDay> t_left, Time<T, UnitsPerDay> t_right) noexcept
-{
-  return Time<T, UnitsPerDay>::FromUnits(t_left.m_units + t_right.m_units);
-}
-
-template<typename T, T UnitsPerDay>
-inline constexpr Time<T, UnitsPerDay> operator-(Time<T, UnitsPerDay> t_left, Time<T, UnitsPerDay> t_right) noexcept
-{
-  return Time<T, UnitsPerDay>::FromUnits(t_left.m_units - t_right.m_units);
+  m_days = t_other.m_days;
+  t_other.m_days = detail_Date::Impl<T>::kInvalid;
 }
 }

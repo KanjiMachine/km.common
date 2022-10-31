@@ -1,5 +1,5 @@
 //!
-//! @file   TypeId.h
+//! @file   KM/TypeId.h
 //! @author KanjiMachine
 //! @brief  Type identifier.
 //!

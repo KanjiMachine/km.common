@@ -1,5 +1,5 @@
 //!
-//! @file   CommandLine/Parser.inl
+//! @file   KM/CommandLine/Parser.inl
 //! @author KanjiMachine
 //! @brief  Helper for parsing command line arguments.
 //!

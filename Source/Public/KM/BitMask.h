@@ -1,5 +1,5 @@
 //!
-//! @file   BitMask.h
+//! @file   KM/BitMask.h
 //! @author KanjiMachine
 //! @brief  Bit mask template class.
 //!

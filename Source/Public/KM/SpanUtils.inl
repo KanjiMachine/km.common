@@ -1,5 +1,5 @@
 //!
-//! @file   SpanUtils.inl
+//! @file   KM/SpanUtils.inl
 //! @author KanjiMachine
 //! @brief  Utility functions for inter-operation with STL containers.
 //!

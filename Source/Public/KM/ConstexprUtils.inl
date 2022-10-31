@@ -1,5 +1,5 @@
 //!
-//! @file   ConstexprUtils.inl
+//! @file   KM/ConstexprUtils.inl
 //! @author KanjiMachine
 //! @brief  Collection of constexpr utility functions.
 //!

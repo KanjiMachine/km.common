@@ -1,5 +1,5 @@
 //!
-//! @file   Traits.h
+//! @file   KM/Traits.h
 //! @author KanjiMachine
 //! @brief  An extension of <type_traits>.
 //!

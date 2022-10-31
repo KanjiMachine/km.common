@@ -1,5 +1,5 @@
 //!
-//! @file   MacAddress.inl
+//! @file   KM/MacAddress.inl
 //! @author KanjiMachine
 //! @brief  Media Access Control (MAC) address.
 //!

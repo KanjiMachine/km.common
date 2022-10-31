@@ -1,5 +1,5 @@
 //!
-//! @file   Endian.h
+//! @file   KM/Endian.h
 //! @author KanjiMachine
 //! @brief  Types and functions related to byte order (endianness).
 //!

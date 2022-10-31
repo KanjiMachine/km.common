@@ -1,5 +1,5 @@
 //!
-//! @file   MacroUtils.inl
+//! @file   KM/MacroUtils.inl
 //! @author KanjiMachine
 //! @brief  Collection of useful macros.
 //!

@@ -1,5 +1,5 @@
 //!
-//! @file   Uuid.h
+//! @file   KM/Uuid.h
 //! @author KanjiMachine
 //! @brief  Universally unique identifier (UUID).
 //!

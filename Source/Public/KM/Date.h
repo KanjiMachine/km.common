@@ -1,5 +1,5 @@
 //!
-//! @file   Date.h
+//! @file   KM/Date.h
 //! @author KanjiMachine
 //! @brief  Class that represents dates.
 //!

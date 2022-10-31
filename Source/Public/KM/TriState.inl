@@ -1,5 +1,5 @@
 //!
-//! @file   TriState.inl
+//! @file   KM/TriState.inl
 //! @author KanjiMachine
 //! @brief  Type for 3-value logic.
 //!

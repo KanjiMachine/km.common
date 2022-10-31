@@ -7,6 +7,13 @@ set_target_properties(
 	EXPORT_NAME "Common"
 )
 
+target_include_directories(
+	km_common
+	INTERFACE
+		"$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Public>"
+		"$<INSTALL_INTERFACE:Public>"
+)
+
 # Determine the target architecture's byte endianess at compile time.
 if(CMAKE_CXX_BYTE_ORDER STREQUAL "LITTLE_ENDIAN")
 	set(KM_ENDIAN 1)
@@ -21,47 +28,65 @@ if(KM_ENDIAN)
 	)
 endif()
 
-km_target_sources(
-	km_common
+# Public sources.
+set(
+	PUBLIC_SOURCES
+	"BitMask.h"
+	"ConstexprUtils.h"
+	"ConstexprUtils.inl"
+	"Date.h"
+	"Date.inl"
+	"Endian.h"
+	"Endian.inl"
+	"MacAddress.h"
+	"MacAddress.inl"
+	"MacroUtils.h"
+	"MacroUtils.inl"
+	"Span.h"
+	"Span.inl"
+	"SpanUtils.h"
+	"SpanUtils.inl"
+	"Time.h"
+	"Time.inl"
+	"Traits.h"
+	"TriState.h"
+	"TriState.inl"
+	"TypeId.h"
+	"Uuid.h"
+	"Uuid.inl"
+	"CommandLine/Option.h"
+	"CommandLine/Option.inl"
+	"CommandLine/Parser.h"
+	"CommandLine/Parser.inl"
+)
+list(TRANSFORM PUBLIC_SOURCES PREPEND "Public/KM/")
+
+set(
+	OTHER_SOURCES
 	"KM.Common.natvis"
-	INCLUDE_PREFIX "KM"
-	"BitMask.h" PUBLIC_HEADER
-	"ConstexprUtils.h" PUBLIC_HEADER
-	"ConstexprUtils.inl" PUBLIC_HEADER
-	"Date.h" PUBLIC_HEADER
-	"Date.inl" PUBLIC_HEADER
-	"Endian.h" PUBLIC_HEADER
-	"Endian.inl" PUBLIC_HEADER
-	"MacAddress.h" PUBLIC_HEADER
-	"MacAddress.inl" PUBLIC_HEADER
-	"MacroUtils.h" PUBLIC_HEADER
-	"MacroUtils.inl" PUBLIC_HEADER
-	"Span.h" PUBLIC_HEADER
-	"Span.inl" PUBLIC_HEADER
-	"SpanUtils.h" PUBLIC_HEADER
-	"SpanUtils.inl" PUBLIC_HEADER
-	"Time.h" PUBLIC_HEADER
-	"Time.inl" PUBLIC_HEADER
-	"Traits.h" PUBLIC_HEADER
-	"TriState.h" PUBLIC_HEADER
-	"TriState.inl" PUBLIC_HEADER
-	"TypeId.h" PUBLIC_HEADER
-	"Uuid.h" PUBLIC_HEADER
-	"Uuid.inl" PUBLIC_HEADER
-	INCLUDE_PREFIX "KM/CommandLine"
-	"CommandLine/Option.h" PUBLIC_HEADER
-	"CommandLine/Option.inl" PUBLIC_HEADER
-	"CommandLine/Parser.h" PUBLIC_HEADER
-	"CommandLine/Parser.inl" PUBLIC_HEADER
 )
 
-# We don't have a per-target export file, as KM.Common defines only one target.
-km_install_target(km_common NO_EXPORT)
+target_sources(
+	km_common
 
-# This is the only component of this project, so the main export file is be the component export file.
-install(
-	EXPORT "${PROJECT_NAME}.Common"
-	DESTINATION "${KM_CMAKE_INSTALL_PREFIX}"
-	NAMESPACE "${KM_EXPORT_NAMESPACE}"
-	FILE "${PROJECT_NAME}-config.cmake"
+	PUBLIC FILE_SET HEADERS
+	BASE_DIRS "Public"
+	FILES ${PUBLIC_SOURCES}
+
+	PRIVATE
+	${OTHER_SOURCES}
+)
+
+# Create IDE filters for source files, based on their path.
+source_group(
+	TREE "${CMAKE_CURRENT_SOURCE_DIR}/Public/KM"
+	PREFIX "Public sources"
+	FILES ${PUBLIC_SOURCES}
+)
+
+km_install_target(km_common)
+
+add_dependencies(
+	km_common
+	km_common_cmake_scripts
 )

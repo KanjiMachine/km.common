@@ -1,5 +1,5 @@
 //!
-//! @file   TriState.h
+//! @file   KM/TriState.h
 //! @author KanjiMachine
 //! @brief  Type for 3-value logic.
 //!

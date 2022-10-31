@@ -1,5 +1,5 @@
 //!
-//! @file   Endian.inl
+//! @file   KM/Endian.inl
 //! @author KanjiMachine
 //! @brief  Collection of constexpr utility functions.
 //!

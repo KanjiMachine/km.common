@@ -1,5 +1,5 @@
 //!
-//! @file   Span.h
+//! @file   KM/Span.h
 //! @author KanjiMachine
 //! @brief  Replacement for C++20 std::span.
 //!

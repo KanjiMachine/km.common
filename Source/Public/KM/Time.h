@@ -1,5 +1,5 @@
 //!
-//! @file   Time.h
+//! @file   KM/Time.h
 //! @author KanjiMachine
 //! @brief  Class that represents a point in time.
 //!
