@@ -143,7 +143,7 @@ template<typename TElement>
 typename Span<TElement>::iterator Span<TElement>::end() const
 {
 	// The iterator must be reversible, so we need to provide (potentially) valid pointers.
-	TElement const* const pEnd = m_pBegin + m_size;
+	TElement* const pEnd = m_pBegin + m_size;
 	return { pEnd, pEnd };
 }
 

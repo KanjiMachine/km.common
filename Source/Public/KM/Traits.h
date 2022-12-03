@@ -24,25 +24,22 @@ template<typename T>
 using type_identity_t = typename type_identity<T>::type;
 
 template<typename T, typename U, typename... Others>
-struct IsAny
-{
-};
+struct IsAny {};
 
 template<typename T, typename U>
-struct IsAny<T, U> : std::bool_constant<std::is_same_v<T, U>>
-{
-};
+struct IsAny<T, U> : std::is_same<T, U> {};
 
 template<typename T, typename U, typename V, typename... Others>
-struct IsAny<T, U, V, Others...> : std::conditional_t<std::is_same_v<T, U>, std::true_type, IsAny<T, V, Others...>>
-{
-};
+struct IsAny<T, U, V, Others...> : std::disjunction<
+  std::is_same<T, U>,
+  IsAny<T, V, Others...>
+> {};
 
 //! Compile-time constant that equals to true if the type T is the same as at least one of the other types, false otherwise.
 template<typename T, typename U, typename... Others>
 static constexpr bool kIsAny = IsAny<T, U, Others...>::value;
 
-//! @brief Template trait that provides the index of a type in a list of types.
+//! @brief Template trait that provides the index of the first occurrence of a type in a list of types.
 //! If the type is not in the list, then a compile-time error is generated.
 template<typename T, typename ...TTypes>
 struct IndexOf
@@ -57,9 +54,28 @@ struct IndexOf<T, TFirstType, TOtherTypes...> : std::integral_constant<size_t, s
 template<typename T, typename ...TTypes>
 static constexpr std::size_t kIndexOf = IndexOf<T, TTypes...>::value;
 
+//! @brief Trait that provides the type at a specific index in a type list.
+template<std::size_t KIndex, typename ...TTypes>
+struct TypeAt {};
+
+template<typename TFirstType, typename ...TOtherTypes>
+struct TypeAt<0, TFirstType, TOtherTypes...>
+{
+  using Type = TFirstType;
+};
+
+template<std::size_t KIndex, typename TFirstType, typename ...TOtherTypes>
+struct TypeAt<KIndex, TFirstType, TOtherTypes...>
+{
+  using Type = TypeAt<KIndex - 1, TOtherTypes...>;
+};
+
 //! @brief Trait that tells whether T is convertible to U only by adding cv qualifiers.
 template<typename T, typename U>
-struct IsCvConvertible : std::bool_constant<std::is_same_v<std::remove_cv_t<T>, std::remove_cv_t<U>> && std::is_convertible_v<T*, U*>> {};
+struct IsCvConvertible : std::conjunction<
+  std::is_same<std::remove_cv_t<T>, std::remove_cv_t<U>>,
+  std::is_convertible<T*, U*>
+> {};
 
 template<typename T, typename U>
 static constexpr bool kIsCvConvertible = IsCvConvertible<T, U>::value;
@@ -72,6 +88,9 @@ struct TypeList
 
   template<typename T>
   static constexpr bool kIndexOf = IndexOf<T, TTypes...>::value;
+
+  template<std::size_t KIndex>
+  using TypeAt = typename traits::TypeAt<KIndex, TTypes...>::Type;
 };
 
 //! Trait class that extracts the return type and argument types from a function.
@@ -271,13 +290,11 @@ struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) const volat
 
 //! @brief Boolean trait class to determine whether a certain type is a pointer to non-member variable or not.
 template<typename T>
-struct IsVariablePointerType : std::bool_constant<
-  std::conjunction_v<
-    std::is_pointer<T>,
-    std::negation<
-      std::is_function<
-        std::remove_pointer_t<T>
-      >
+struct IsVariablePointerType : std::conjunction<
+  std::is_pointer<T>,
+  std::negation<
+    std::is_function<
+      std::remove_pointer_t<T>
     >
   >
 > {};
@@ -287,12 +304,10 @@ constexpr bool kIsVariablePointerType = IsVariablePointerType<T>::value;
 
 //! @brief Boolean trait class to determine whether a certain type is a pointer to non-member function or not.
 template<typename T>
-struct IsFunctionPointerType : std::bool_constant<
-  std::conjunction_v<
-    std::is_pointer<T>,
-    std::is_function<
-      std::remove_pointer_t<T>
-    >
+struct IsFunctionPointerType : std::conjunction<
+  std::is_pointer<T>,
+  std::is_function<
+    std::remove_pointer_t<T>
   >
 > {};
 

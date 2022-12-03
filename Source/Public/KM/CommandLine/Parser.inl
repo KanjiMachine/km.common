@@ -244,7 +244,7 @@ EParseResult Parser<TParameters>::Parse(TParameters& t_outParameters, char const
     commandLineArguments.emplace_back(*pszCommandLineArgument, km::strlen(*pszCommandLineArgument));
   }
 
-  return Parse(t_outParameters, ToSpan(commandLineArguments));
+  return Parse(t_outParameters, toSpan(commandLineArguments));
 }
 
 template<typename TParameters>

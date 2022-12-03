@@ -11,7 +11,7 @@
 namespace km
 {
 template<typename TElement, typename TAllocator>
-Span<TElement> ToSpan(std::vector<TElement, TAllocator>& t_vector)
+Span<TElement> toSpan(std::vector<TElement, TAllocator>& t_vector)
 {
   if (t_vector.empty())
   {
@@ -22,7 +22,7 @@ Span<TElement> ToSpan(std::vector<TElement, TAllocator>& t_vector)
 }
 
 template<typename TElement, typename TAllocator>
-Span<TElement const> ToSpan(const std::vector<TElement, TAllocator>& t_vector)
+Span<TElement const> toSpan(const std::vector<TElement, TAllocator>& t_vector)
 {
   if (t_vector.empty())
   {
@@ -33,7 +33,7 @@ Span<TElement const> ToSpan(const std::vector<TElement, TAllocator>& t_vector)
 }
 
 template<typename TElement, std::size_t KSize>
-Span<TElement> ToSpan(std::array<TElement, KSize>& t_array)
+Span<TElement> toSpan(std::array<TElement, KSize>& t_array)
 {
   if constexpr (KSize > 0)
   {
@@ -46,7 +46,7 @@ Span<TElement> ToSpan(std::array<TElement, KSize>& t_array)
 }
 
 template<typename TElement, std::size_t KSize>
-Span<TElement const> ToSpan(const std::array<TElement, KSize>& t_array)
+Span<TElement const> toSpan(const std::array<TElement, KSize>& t_array)
 {
   if constexpr (KSize > 0)
   {
