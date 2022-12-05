@@ -42,6 +42,8 @@ set(
 	"MacAddress.inl"
 	"MacroUtils.h"
 	"MacroUtils.inl"
+	"MathUtils.h"
+	"MathUtils.inl"
 	"ScopedValue.h"
 	"ScopedValue.inl"
 	"Span.h"
