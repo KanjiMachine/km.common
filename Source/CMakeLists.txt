@@ -3,10 +3,12 @@ add_library(km_common INTERFACE)
 set_target_properties(
 	km_common PROPERTIES
 	PROJECT_LABEL "Common"
+	FOLDER "KM"
 	OUTPUT_NAME "KM.Common"
 	EXPORT_NAME "Common"
 )
 
+set(PUBLIC_PREFIX "Public/KM")
 target_include_directories(
 	km_common
 	INTERFACE
@@ -63,7 +65,7 @@ set(
 	"CommandLine/Parser.h"
 	"CommandLine/Parser.inl"
 )
-list(TRANSFORM PUBLIC_SOURCES PREPEND "Public/KM/")
+list(TRANSFORM PUBLIC_SOURCES PREPEND "${PUBLIC_PREFIX}/")
 
 set(
 	OTHER_SOURCES
@@ -83,7 +85,7 @@ target_sources(
 
 # Create IDE filters for source files, based on their path.
 source_group(
-	TREE "${CMAKE_CURRENT_SOURCE_DIR}/Public/KM"
+	TREE "${CMAKE_CURRENT_SOURCE_DIR}/${PUBLIC_PREFIX}"
 	PREFIX "Public sources"
 	FILES ${PUBLIC_SOURCES}
 )
@@ -92,5 +94,5 @@ km_install_target(km_common)
 
 add_dependencies(
 	km_common
-	km_common_cmake_scripts
+	km_cmake
 )
