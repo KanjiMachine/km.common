@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include "Platform.h"
+
 // C++
 #include <cstdint>
 #include <limits>
@@ -13,29 +15,29 @@
 
 namespace km
 {
-template<typename T, T UnitsPerDay>
+template<typename TStorageType, TStorageType KUnitsPerDay>
 class Time;
 
-template<typename T, T UnitsPerDay>
-constexpr Time<T, UnitsPerDay> operator+(Time<T, UnitsPerDay> t_left, Time<T, UnitsPerDay> t_right) noexcept;
+template<typename TStorageType, TStorageType KUnitsPerDay>
+constexpr Time<TStorageType, KUnitsPerDay> operator+(Time<TStorageType, KUnitsPerDay> t_left, Time<TStorageType, KUnitsPerDay> t_right) noexcept;
 
-template<typename T, T UnitsPerDay>
-constexpr Time<T, UnitsPerDay> operator-(Time<T, UnitsPerDay> t_left, Time<T, UnitsPerDay> t_right) noexcept;
+template<typename TStorageType, TStorageType KUnitsPerDay>
+constexpr Time<TStorageType, KUnitsPerDay> operator-(Time<TStorageType, KUnitsPerDay> t_left, Time<TStorageType, KUnitsPerDay> t_right) noexcept;
 
 //! An object representing a point in time.
 //! Time is stored as amount of time units since a predefined moment called "epoch".
-//! @param T The type used as underlying storage. It must be an integral signed type.
-//! @param UnitsPerDay The amount of time units in a day. It must be > 0.
-template<typename T, T UnitsPerDay>
+//! @param TStorageType The type used as underlying storage. It must be an integral signed type.
+//! @param KUnitsPerDay The amount of time units in a day. It must be > 0.
+template<typename TStorageType, TStorageType KUnitsPerDay>
 class Time
 {
 public:
   //! The storage type used by this class.
-  using StorageType = T;
+  using StorageType = TStorageType;
   static_assert(std::is_integral_v<StorageType> && std::is_signed_v<StorageType>, "km::Time requires a signed integral type as template parameter.");
   //! The amount of time units per day.
-  static constexpr StorageType kUnitsPerDay = UnitsPerDay;
-  static_assert(kUnitsPerDay > StorageType(0), "km::Time requires a positive amount of units per day (minimum is 1).");
+  static constexpr StorageType kUnitsPerDay = KUnitsPerDay;
+  static_assert(kUnitsPerDay > StorageType{ 0 }, "km::Time requires a positive amount of units per day (minimum is 1).");
 
   //! The amount of seconds in a minute.
   static constexpr StorageType kSecondsPerMinute = 60;
@@ -67,11 +69,11 @@ public:
   //! Converting constructor that converts between time types with the same storage type but different precision.
   //! Note that the conversion will be inaccurate due to rounding if (OtherUnitsPerDay % kUnitsPerDay) != 0.
   //! @param t_other The time object to construct from.
-  template<StorageType OtherUnitsPerDay>
-  explicit constexpr Time(Time<StorageType, OtherUnitsPerDay> t_other) noexcept;
+  template<StorageType KOtherUnitsPerDay>
+  explicit constexpr Time(Time<StorageType, KOtherUnitsPerDay> t_other) noexcept;
 
   //! Copy constructor.
-  constexpr Time(const Time&) noexcept = default;
+  constexpr Time(Time const&) noexcept = default;
 
   //! Move constructor.
   constexpr Time(Time&&) noexcept;
@@ -126,46 +128,54 @@ public:
   constexpr void GetParts(StorageType& t_year, StorageType& t_month, StorageType& t_day, StorageType& t_hour, StorageType& t_minute, StorageType& t_second, StorageType& t_remainderUnits) const noexcept;
 
   //! Copy-assignment operator.
-  Time& operator=(const Time&) noexcept = default;
+  Time& operator=(Time const&) noexcept = default;
 
   //! Move-assignment operator.
   Time& operator=(Time&&) noexcept;
 
   //! Perform the sum of two time objects.
-  friend constexpr Time<T, UnitsPerDay> operator+<>(Time<T, UnitsPerDay> t_left, Time<T, UnitsPerDay> t_right) noexcept;
+  friend constexpr Time<TStorageType, KUnitsPerDay> operator+<>(Time<TStorageType, KUnitsPerDay> t_left, Time<TStorageType, KUnitsPerDay> t_right) noexcept;
 
   //! Compute the difference between two time objects.
-  friend constexpr Time<T, UnitsPerDay> operator-<>(Time<T, UnitsPerDay> t_left, Time<T, UnitsPerDay> t_right) noexcept;
+  friend constexpr Time<TStorageType, KUnitsPerDay> operator-<>(Time<TStorageType, KUnitsPerDay> t_left, Time<TStorageType, KUnitsPerDay> t_right) noexcept;
 
 private:
   StorageType m_units;
 };
 
 //! Time type with a precision of 1 day.
-template<typename T>
-using Date = Time<T, T(1)>;
+template<typename TStorageType>
+using Date = Time<TStorageType, TStorageType{ 1 }>;
 
+#if KM_HAS_INT32
 //! Time type with a precision of 1 day and 32 bits of storage.
-using Date32 = Date<int32_t>;
+using Date32 = Date<std::int32_t>;
+#endif
 
+#if KM_HAS_INT64
 //! Time type with a precision of 1 day and 64 bits of storage.
-using Date64 = Date<int64_t>;
+using Date64 = Date<std::int64_t>;
+#endif
 
 //! Time type with a precision of 1 second.
-template<typename T>
-using Seconds = Time<T, Date<T>::kSecondsPerDay>;
+template<typename TStorageType>
+using Seconds = Time<TStorageType, Date<TStorageType>::kSecondsPerDay>;
 
+#if KM_HAS_INT32
 //! Time type with a precision of 1 second and 32 bits of storage.
-using Seconds32 = Seconds<int32_t>;
+using Seconds32 = Seconds<std::int32_t>;
 static_assert(Seconds32::kHasSeconds, "Seconds32 must be able to store seconds.");
+#endif
 
+#if KM_HAS_INT64
 //! Time type with a precision of 1 second and 64 bits of storage.
-using Seconds64 = Seconds<int64_t>;
+using Seconds64 = Seconds<std::int64_t>;
 static_assert(Seconds64::kHasSeconds, "Seconds64 must be able to store seconds.");
 
 //! Time type with a precision of 1 nanosecond and 64 bits of storage.
-using NanoSeconds = Time<int64_t, Date<int64_t>::kSecondsPerDay * 1000000000>;
+using NanoSeconds = Time<std::int64_t, Date<std::int64_t>::kSecondsPerDay * 1000000000>;
 static_assert(NanoSeconds::kHasSeconds, "NanoSeconds must be able to store seconds.");
+#endif
 }
 
 #include "Time.inl"

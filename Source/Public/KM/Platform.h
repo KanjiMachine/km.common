@@ -1,0 +1,59 @@
+//!
+//! @file   KM/Platform.h
+//! @author KanjiMachine
+//! @brief  Platform-related feature test macros.
+//!
+
+#pragma once
+
+// C++
+#include <cstdint>
+
+// Compiler detection.
+
+#ifdef __GNUC__
+//! @brief The compiler is a GNU-compatible compiler.
+#define KM_COMPILER_GNU 1
+#endif
+
+// Fixed-width integer types availability.
+
+#ifdef INT8_MAX
+//! @brief If this macro is defined, then the target platform provides std::int8_t.
+#define KM_HAS_INT8 1
+#endif
+
+#ifdef INT16_MAX
+//! @brief If this macro is defined, then the target platform provides std::int16_t.
+#define KM_HAS_INT16 1
+#endif
+
+#ifdef INT32_MAX
+//! @brief If this macro is defined, then the target platform provides std::int32_t.
+#define KM_HAS_INT32 1
+#endif
+
+#ifdef INT64_MAX
+//! @brief If this macro is defined, then the target platform provides std::int64_t.
+#define KM_HAS_INT64 1
+#endif
+
+#ifdef UINT8_MAX
+//! @brief If this macro is defined, then the target platform provides std::uint8_t.
+#define KM_HAS_UINT8 1
+#endif
+
+#ifdef UINT16_MAX
+//! @brief If this macro is defined, then the target platform provides std::uint16_t.
+#define KM_HAS_UINT16 1
+#endif
+
+#ifdef UINT32_MAX
+//! @brief If this macro is defined, then the target platform provides std::uint32_t.
+#define KM_HAS_UINT32 1
+#endif
+
+#ifdef UINT64_MAX
+//! @brief If this macro is defined, then the target platform provides std::uint64_t.
+#define KM_HAS_UINT64 1
+#endif

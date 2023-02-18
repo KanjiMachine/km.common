@@ -6,113 +6,150 @@
 
 #pragma once
 
+#include "Platform.h"
+
 // C++
 #include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <type_traits>
 
-//! Define a bit mask type called bitMaskType based on enumType.
-//! This macro defines inline operators that automatically convert enumType to bitMaskType when bitwise operations are performed.
-//! Use this macro inside the namespace where enumType is defined.
-//! For enums defined inside classes use KM_DEFINE_CLASS_BITMASK_TYPE().
-#define KM_DEFINE_BITMASK_TYPE(bitMaskType, enumType) \
-  using bitMaskType = ::km::BitMask<enumType>; \
-  inline constexpr bitMaskType operator&(enumType t_left, enumType t_right) { return bitMaskType(t_left) & t_right; } \
-  inline constexpr bitMaskType operator|(enumType t_left, enumType t_right) { return bitMaskType(t_left) | t_right; } \
-  inline constexpr bitMaskType operator^(enumType t_left, enumType t_right) { return bitMaskType(t_left) ^ t_right; } \
-  inline constexpr bitMaskType operator*(enumType t_left, bool t_enable) { return t_enable ? bitMaskType(t_left) : bitMaskType(); } \
-  inline constexpr bitMaskType operator*(bool t_enable, enumType t_right) { return t_right * t_enable; } \
-  inline constexpr bitMaskType operator~(enumType t_value) { return ~bitMaskType(t_value); }
+//! Define a bit mask type called T_BITMASKTYPE based on T_ENUMTYPE.
+//! This macro defines inline operators that automatically convert T_ENUMTYPE to T_BITMASKTYPE when bitwise operations are performed.
+//! Use this macro inside the namespace where T_ENUMTYPE is defined.
+//! @note For enums defined inside classes use KM_DEFINE_CLASS_BITMASK_TYPE().
+//! @param T_BITMASKTYPE The name of the bit mask type to declare.
+//! @param T_ENUMTYPE The name of the enum type that the bit mask type is based on.
+#define KM_DEFINE_BITMASK_TYPE(T_BITMASKTYPE, T_ENUMTYPE) \
+  KM_DEFINE_BITMASK_TYPE_(T_BITMASKTYPE, T_ENUMTYPE, )
 
 //! Same as KM_DEFINE_BITMASK_TYPE(), but for enums defined in a class scope.
-#define KM_DEFINE_CLASS_BITMASK_TYPE(bitMaskType, enumType) \
-  using bitMaskType = ::km::BitMask<enumType>; \
-  friend inline constexpr bitMaskType operator&(enumType t_left, enumType t_right) { return bitMaskType(t_left) & t_right; } \
-  friend inline constexpr bitMaskType operator|(enumType t_left, enumType t_right) { return bitMaskType(t_left) | t_right; } \
-  friend inline constexpr bitMaskType operator^(enumType t_left, enumType t_right) { return bitMaskType(t_left) ^ t_right; } \
-  friend inline constexpr bitMaskType operator*(enumType t_left, bool t_enable) { return t_enable ? bitMaskType(t_left) : bitMaskType(); } \
-  friend inline constexpr bitMaskType operator*(bool t_enable, enumType t_right) { return t_right * t_enable; } \
-  friend inline constexpr bitMaskType operator~(enumType t_value) { return ~bitMaskType(t_value); }
+//! @param T_BITMASKTYPE The name of the bit mask type to declare.
+//! @param T_ENUMTYPE The name of the enum type that the bit mask type is based on.
+#define KM_DEFINE_CLASS_BITMASK_TYPE(T_BITMASKTYPE, T_ENUMTYPE) \
+  KM_DEFINE_BITMASK_TYPE_(T_BITMASKTYPE, T_ENUMTYPE, friend)
 
 namespace km
 {
-inline constexpr int bit(int t_position) { return 1 << t_position; }
-inline constexpr uint8_t bit8(int t_position) { return UINT8_C(1) << t_position; }
-inline constexpr uint16_t bit16(int t_position) { return UINT16_C(1) << t_position; }
-inline constexpr uint32_t bit32(int t_position) { return UINT32_C(1) << t_position; }
-inline constexpr uint64_t bit64(int t_position) { return UINT64_C(1) << t_position; }
-inline constexpr size_t bitsz(size_t t_position) { return size_t(1) << t_position; }
-
-template<typename EnumType>
+//! @brief Bit mask type.
+//! @tparam TEnum The enum type that the bit mask type is based on.
+template<typename TEnum>
 class BitMask
 {
 public:
-  using ValueType = std::underlying_type_t<EnumType>;
+  using ValueType = std::underlying_type_t<TEnum>;
 
 public:
   constexpr BitMask();
-  constexpr BitMask(EnumType t_value);
+  constexpr BitMask(TEnum t_value);
   explicit constexpr BitMask(ValueType t_value);
 
-  explicit constexpr operator ValueType() const { return m_value; }
-  constexpr operator bool() const { return (m_value != 0); }
+  //! @brief Check if this bit mask value contains at least one of the given flags.
+  //! @param t_value The flags to check.
+  //! @return true if at least one of the given flags are set; false otherwise.
+  constexpr bool HasAny(BitMask t_value) const;
 
-  constexpr bool operator==(BitMask t_other) const { return (m_value == t_other.m_value); }
-  constexpr BitMask operator&(BitMask t_other) const { return BitMask(m_value & ValueType(t_other.m_value)); }
-  constexpr BitMask operator|(BitMask t_other) const { return BitMask(m_value | ValueType(t_other.m_value)); }
-  constexpr BitMask operator^(BitMask t_other) const { return BitMask(m_value ^ ValueType(t_other.m_value)); }
-  constexpr BitMask operator*(bool t_enable) const { return t_enable ? *this : BitMask(); }
-  constexpr BitMask operator~() const { return BitMask(~m_value); }
+  //! @brief Check if this bit mask value contains all the given flags.
+  //! @param t_value The flags to check.
+  //! @return true if all the given flags are set; false otherwise.
+  constexpr bool HasAll(BitMask t_value) const;
 
-  constexpr bool HasAny(BitMask t_value) const { return (ValueType(t_value) & m_value) != 0; }
-  constexpr bool HasAll(BitMask t_value) const { return (ValueType(t_value) & m_value) == ValueType(t_value); }
+  //! @brief Add flags to this bit mask.
+  //! @param t_value The flags to set.
+  //! @return this.
   BitMask& Add(BitMask t_value);
+
+  //! @brief Remove flags from this bit mask.
+  //! @param t_value The flags to unset.
+  //! @return this.
   BitMask& Remove(BitMask t_value);
 
-  std::size_t GetHash() const noexcept { return std::hash<ValueType>{}(m_value); }
+  //! @brief Compute an hash for this bit mask value.
+  //! @return The hash value for this bit mask.
+  std::size_t GetHash() const noexcept;
+
+  explicit constexpr operator ValueType() const { return m_value; }
+  explicit constexpr operator TEnum() const { return TEnum{ m_value }; }
+  constexpr operator bool() const { return m_value != 0; }
+
+  //! @brief Check if this bit mask has the same flags set as another bit mask.
+  //! @param t_other The value to compare against.
+  //! @return true if the same flags are set; false otherwise.
+  constexpr bool operator==(BitMask t_other) const;
+
+  //! @brief Check if this bit mask has different flags set than another bit mask.
+  //! @param t_other The value to compare against.
+  //! @return true if different flags are set; false otherwise.
+  constexpr bool operator!=(BitMask t_other) const;
+
+  //! @brief Construct a bit mask corresponding to this bit mask but with all the flags flipped (bitwise NOT).
+  //! @return A bit mask value containing the bitwise NOT of this.
+  constexpr BitMask operator~() const;
+
+  //! @brief Construct a bit mask that contains the common flags between this and another bit mask (bitwise AND).
+  //! @param t_other The value to combine this bit mask with.
+  //! @return A bit mask value containing the bitwise AND between this and t_other.
+  constexpr BitMask operator&(BitMask t_other) const;
+
+  //! @brief Construct a bit mask that contains all the flags set on this or another bit mask (bitwise OR).
+  //! @param t_other The value to combine this bit mask with.
+  //! @return A bit mask value containing the bitwise OR between this and t_other.
+  constexpr BitMask operator|(BitMask t_other) const;
+
+  //! @brief Construct a bit mask by flipping all the flags in this bit mask that are set on another bit mask (bitwise XOR).
+  //! @param t_other The value to combine this bit mask with.
+  //! @return A bit mask value containing the bitwise XOR between this and t_other.
+  constexpr BitMask operator^(BitMask t_other) const;
+
+  //! @brief Construct a bit mask that is either this or a default bit mask value, depending on the enable parameter.
+  //! @param t_enable Whether to return this or a default bitmask.
+  //! @return this if t_enable == true; a default bit mask value otherwise.
+  constexpr BitMask operator*(bool t_enable) const;
 
 private:
   ValueType m_value;
 };
 
-template<typename EnumType>
-constexpr BitMask<EnumType>::BitMask() :
-  BitMask(ValueType{})
-{
-}
+template<typename TEnum>
+constexpr BitMask<TEnum> operator*(bool t_enable, BitMask<TEnum> t_right);
 
-template<typename EnumType>
-constexpr BitMask<EnumType>::BitMask(EnumType t_value) :
-  BitMask(ValueType(t_value))
-{
-}
+//! @brief Construct an integer with only a specific bit set.
+//! @param t_position The position of the bit to set, in range [0, sizeof(int) * CHAR_BIT)
+//! @return An integer with only the bit at position t_position set.
+constexpr int bit(int t_position);
 
-template<typename EnumType>
-constexpr BitMask<EnumType>::BitMask(ValueType t_value) :
-  m_value(t_value)
-{
-}
+//! @brief Construct a size value with only a specific bit set.
+//! @param t_position The position of the bit to set, in range [0, sizeof(std::size_t) * CHAR_BIT)
+//! @return A size value with only the bit at position t_position set.
+constexpr std::size_t bitsz(int t_position);
 
-template<typename EnumType>
-BitMask<EnumType>& BitMask<EnumType>::Add(BitMask t_value)
-{
-  m_value |= t_value.m_value;
-  return *this;
-}
+#if KM_HAS_UINT8
+//! @brief Construct an 8-bit integer with only a specific bit set.
+//! @param t_position The position of the bit to set, in range [0, sizeof(std::uint8_t) * CHAR_BIT)
+//! @return An 8-bit integer with only the bit at position t_position set.
+constexpr std::uint8_t bit8(int t_position);
+#endif
 
-template<typename EnumType>
-BitMask<EnumType>& BitMask<EnumType>::Remove(BitMask t_value)
-{
-  m_value &= ~t_value.m_value;
-  return *this;
-}
+#if KM_HAS_UINT16
+//! @brief Construct a 16-bit integer with only a specific bit set.
+//! @param t_position The position of the bit to set, in range [0, sizeof(std::uint16_t) * CHAR_BIT)
+//! @return A 16-bit integer with only the bit at position t_position set.
+constexpr std::uint16_t bit16(int t_position);
+#endif
 
-template<typename EnumType>
-constexpr BitMask<EnumType> operator*(bool t_enable, BitMask<EnumType> t_right)
-{
-  return t_right * t_enable;
-}
+#if KM_HAS_UINT32
+//! @brief Construct a 32-bit integer with only a specific bit set.
+//! @param t_position The position of the bit to set, in range [0, sizeof(std::uint32_t) * CHAR_BIT)
+//! @return A 32-bit integer with only the bit at position t_position set.
+constexpr std::uint32_t bit32(int t_position);
+#endif
+
+#if KM_HAS_UINT64
+//! @brief Construct a 64-bit integer with only a specific bit set.
+//! @param t_position The position of the bit to set, in range [0, sizeof(std::uint64_t) * CHAR_BIT)
+//! @return A 64-bit integer with only the bit at position t_position set.
+constexpr std::uint64_t bit64(int t_position);
+#endif
 }
 
 //! Specialization of std::hash for km::BitMask.
@@ -121,3 +158,5 @@ struct std::hash<km::BitMask<TEnum>>
 {
   std::size_t operator()(km::BitMask<TEnum> const& t_value) const noexcept { return t_value.GetHash(); }
 };
+
+#include "BitMask.inl"

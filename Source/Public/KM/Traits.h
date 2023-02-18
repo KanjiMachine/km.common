@@ -23,25 +23,25 @@ struct type_identity
 template<typename T>
 using type_identity_t = typename type_identity<T>::type;
 
-template<typename T, typename U, typename... Others>
+template<typename T, typename U, typename... TOtherTypes>
 struct IsAny {};
 
 template<typename T, typename U>
 struct IsAny<T, U> : std::is_same<T, U> {};
 
-template<typename T, typename U, typename V, typename... Others>
-struct IsAny<T, U, V, Others...> : std::disjunction<
+template<typename T, typename U, typename V, typename... TOtherTypes>
+struct IsAny<T, U, V, TOtherTypes...> : std::disjunction<
   std::is_same<T, U>,
-  IsAny<T, V, Others...>
+  IsAny<T, V, TOtherTypes...>
 > {};
 
 //! Compile-time constant that equals to true if the type T is the same as at least one of the other types, false otherwise.
-template<typename T, typename U, typename... Others>
-static constexpr bool kIsAny = IsAny<T, U, Others...>::value;
+template<typename T, typename U, typename... TOtherTypes>
+static constexpr bool kIsAny = IsAny<T, U, TOtherTypes...>::value;
 
 //! @brief Template trait that provides the index of the first occurrence of a type in a list of types.
 //! If the type is not in the list, then a compile-time error is generated.
-template<typename T, typename ...TTypes>
+template<typename T, typename ...TOthers>
 struct IndexOf
 {
   // Triggered only in case of empty list.
@@ -51,11 +51,11 @@ struct IndexOf
 template<typename T, typename TFirstType, typename ...TOtherTypes>
 struct IndexOf<T, TFirstType, TOtherTypes...> : std::integral_constant<size_t, std::is_same_v<T, TFirstType> ? 0 : (1 + IndexOf<T, TOtherTypes...>::value)> {};
 
-template<typename T, typename ...TTypes>
-static constexpr std::size_t kIndexOf = IndexOf<T, TTypes...>::value;
+template<typename T, typename ...TOtherTypes>
+static constexpr std::size_t kIndexOf = IndexOf<T, TOtherTypes...>::value;
 
 //! @brief Trait that provides the type at a specific index in a type list.
-template<std::size_t KIndex, typename ...TTypes>
+template<std::size_t KIndex, typename ...TOtherTypes>
 struct TypeAt {};
 
 template<typename TFirstType, typename ...TOtherTypes>
@@ -138,7 +138,7 @@ template<typename TObject, typename TReturnType, typename ...TArgs>
 struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) const>
 {
   using ObjectType = TObject;
-  using ObjectCvrType = const TObject;
+  using ObjectCvrType = TObject const;
   using ReturnType = TReturnType;
   using ArgumentTypes = TypeList<TArgs...>;
   using FunctionType = TReturnType(TArgs...);
@@ -152,7 +152,7 @@ template<typename TObject, typename TReturnType, typename ...TArgs>
 struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) volatile>
 {
   using ObjectType = TObject;
-  using ObjectCvrType = volatile TObject;
+  using ObjectCvrType = TObject volatile;
   using ReturnType = TReturnType;
   using ArgumentTypes = TypeList<TArgs...>;
   using FunctionType = TReturnType(TArgs...);
@@ -166,7 +166,7 @@ template<typename TObject, typename TReturnType, typename ...TArgs>
 struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) const volatile>
 {
   using ObjectType = TObject;
-  using ObjectCvrType = const volatile TObject;
+  using ObjectCvrType = TObject const volatile;
   using ReturnType = TReturnType;
   using ArgumentTypes = TypeList<TArgs...>;
   using FunctionType = TReturnType(TArgs...);
@@ -191,10 +191,10 @@ struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) &>
 };
 
 template<typename TObject, typename TReturnType, typename ...TArgs>
-struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) const &>
+struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) const&>
 {
   using ObjectType = TObject;
-  using ObjectCvrType = const TObject&;
+  using ObjectCvrType = TObject const&;
   using ReturnType = TReturnType;
   using ArgumentTypes = TypeList<TArgs...>;
   using FunctionType = TReturnType(TArgs...);
@@ -205,10 +205,10 @@ struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) const &>
 };
 
 template<typename TObject, typename TReturnType, typename ...TArgs>
-struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) volatile &>
+struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) volatile&>
 {
   using ObjectType = TObject;
-  using ObjectCvrType = volatile TObject&;
+  using ObjectCvrType = TObject volatile&;
   using ReturnType = TReturnType;
   using ArgumentTypes = TypeList<TArgs...>;
   using FunctionType = TReturnType(TArgs...);
@@ -219,10 +219,10 @@ struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) volatile &>
 };
 
 template<typename TObject, typename TReturnType, typename ...TArgs>
-struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) const volatile &>
+struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) const volatile&>
 {
   using ObjectType = TObject;
-  using ObjectCvrType = const volatile TObject&;
+  using ObjectCvrType = TObject const volatile&;
   using ReturnType = TReturnType;
   using ArgumentTypes = TypeList<TArgs...>;
   using FunctionType = TReturnType(TArgs...);
@@ -247,10 +247,10 @@ struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) &&>
 };
 
 template<typename TObject, typename TReturnType, typename ...TArgs>
-struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) const &&>
+struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) const&&>
 {
   using ObjectType = TObject;
-  using ObjectCvrType = const TObject&&;
+  using ObjectCvrType = TObject const&&;
   using ReturnType = TReturnType;
   using ArgumentTypes = TypeList<TArgs...>;
   using FunctionType = TReturnType(TArgs...);
@@ -261,10 +261,10 @@ struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) const &&>
 };
 
 template<typename TObject, typename TReturnType, typename ...TArgs>
-struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) volatile &&>
+struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) volatile&&>
 {
   using ObjectType = TObject;
-  using ObjectCvrType = volatile TObject&&;
+  using ObjectCvrType = TObject volatile&&;
   using ReturnType = TReturnType;
   using ArgumentTypes = TypeList<TArgs...>;
   using FunctionType = TReturnType(TArgs...);
@@ -275,10 +275,10 @@ struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) volatile &&
 };
 
 template<typename TObject, typename TReturnType, typename ...TArgs>
-struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) const volatile &&>
+struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) const volatile&&>
 {
   using ObjectType = TObject;
-  using ObjectCvrType = const volatile TObject&&;
+  using ObjectCvrType = TObject const volatile&&;
   using ReturnType = TReturnType;
   using ArgumentTypes = TypeList<TArgs...>;
   using FunctionType = TReturnType(TArgs...);
@@ -315,24 +315,24 @@ template<typename T>
 constexpr bool kIsFunctionPointerType = IsFunctionPointerType<T>::value;
 
 //! Trait class that determines whether a class provide a class-specific operator new that accepts parameters with specific types.
-template<typename T, typename ArgsList, typename = void>
+template<typename T, typename TArgs, typename = void>
 struct HasClassSpecificOperatorNew : std::false_type {};
 
-template<typename T, typename ...Args>
-struct HasClassSpecificOperatorNew<T, TypeList<Args...>, std::enable_if_t<std::is_same_v<void*, decltype(T::operator new(std::declval<size_t>(), std::declval<Args>()...))>>> : std::true_type {};
+template<typename T, typename ...TArgs>
+struct HasClassSpecificOperatorNew<T, TypeList<TArgs...>, std::enable_if_t<std::is_same_v<void*, decltype(T::operator new(std::declval<std::size_t>(), std::declval<TArgs>()...))>>> : std::true_type {};
 
-template<typename T, typename ...Args>
-constexpr bool kHasClassSpecificOperatorNew = HasClassSpecificOperatorNew<T, TypeList<Args...>>::value;
+template<typename T, typename ...TArgs>
+constexpr bool kHasClassSpecificOperatorNew = HasClassSpecificOperatorNew<T, TypeList<TArgs...>>::value;
 
 //! Trait class that determines whether a class provide a class-specific operator delete that accepts parameters with specific types.
-template<typename T, typename ArgsList, typename = void>
+template<typename T, typename TArgs, typename = void>
 struct HasClassSpecificOperatorDelete : std::false_type {};
 
-template<typename T, typename ...Args>
-struct HasClassSpecificOperatorDelete<T, TypeList<Args...>, std::enable_if_t<std::is_same_v<void*, decltype(T::operator delete(std::declval<void*>(), std::declval<Args>()...))>>> : std::true_type {};
+template<typename T, typename ...TArgs>
+struct HasClassSpecificOperatorDelete<T, TypeList<TArgs...>, std::enable_if_t<std::is_same_v<void*, decltype(T::operator delete(std::declval<void*>(), std::declval<TArgs>()...))>>> : std::true_type {};
 
-template<typename T, typename ...Args>
-constexpr bool kHasClassSpecificOperatorDelete = HasClassSpecificOperatorDelete<T, TypeList<Args...>>::value;
+template<typename T, typename ...TArgs>
+constexpr bool kHasClassSpecificOperatorDelete = HasClassSpecificOperatorDelete<T, TypeList<TArgs...>>::value;
 
 //! @brief Get the address of an overloaded function by specifying its arguments types.
 template<typename ...TArgs, typename TReturnType>
@@ -356,7 +356,7 @@ constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs..
 
 //! @brief Get the address of an overloaded member function by specifying its arguments types.
 template<typename ...TArgs, typename TObject, typename TReturnType>
-constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs...)&) { return t_pFunction; }
+constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs...) &) { return t_pFunction; }
 
 //! @brief Get the address of an overloaded member function by specifying its arguments types.
 template<typename ...TArgs, typename TObject, typename TReturnType>
@@ -372,7 +372,7 @@ constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs..
 
 //! @brief Get the address of an overloaded member function by specifying its arguments types.
 template<typename ...TArgs, typename TObject, typename TReturnType>
-constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs...)&&) { return t_pFunction; }
+constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs...) &&) { return t_pFunction; }
 
 //! @brief Get the address of an overloaded member function by specifying its arguments types.
 template<typename ...TArgs, typename TObject, typename TReturnType>

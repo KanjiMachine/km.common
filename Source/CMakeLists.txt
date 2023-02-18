@@ -34,10 +34,9 @@ endif()
 set(
 	PUBLIC_SOURCES
 	"BitMask.h"
+	"BitMask.inl"
 	"ConstexprUtils.h"
 	"ConstexprUtils.inl"
-	"Date.h"
-	"Date.inl"
 	"Endian.h"
 	"Endian.inl"
 	"MacAddress.h"
@@ -46,6 +45,7 @@ set(
 	"MacroUtils.inl"
 	"MathUtils.h"
 	"MathUtils.inl"
+	"Platform.h"
 	"ScopedValue.h"
 	"ScopedValue.inl"
 	"Span.h"

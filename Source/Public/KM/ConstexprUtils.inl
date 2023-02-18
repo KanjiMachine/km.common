@@ -6,17 +6,19 @@
 
 #pragma once
 
+#include "ConstexprUtils.h"
+
 // C++
 #include <cctype>
 #include <climits>
 
 namespace km
 {
-inline constexpr int strcmp(const char* t_szLeft, const char* t_szRight) noexcept
+constexpr int strcmp(char const* t_szLeft, char const* t_szRight) noexcept
 {
   while (*t_szLeft || *t_szRight)
   {
-    const int diff = static_cast<unsigned char>(*t_szLeft) - static_cast<unsigned char>(*t_szRight);
+    int const diff = static_cast<unsigned char>(*t_szLeft) - static_cast<unsigned char>(*t_szRight);
     if (diff != 0)
     {
       return diff;
@@ -29,11 +31,11 @@ inline constexpr int strcmp(const char* t_szLeft, const char* t_szRight) noexcep
   return 0;
 }
 
-inline constexpr int strncmp(const char* t_szLeft, const char* t_szRight, size_t t_maxLength) noexcept
+constexpr int strncmp(char const* t_szLeft, char const* t_szRight, std::size_t t_maxLength) noexcept
 {
-  while ((*t_szLeft || *t_szRight) && (t_maxLength > 0))
+  while ((t_maxLength > 0) && (*t_szLeft || *t_szRight))
   {
-    const int diff = static_cast<unsigned char>(*t_szLeft) - static_cast<unsigned char>(*t_szRight);
+    int const diff = static_cast<unsigned char>(*t_szLeft) - static_cast<unsigned char>(*t_szRight);
     if (diff != 0)
     {
       return diff;
@@ -47,11 +49,11 @@ inline constexpr int strncmp(const char* t_szLeft, const char* t_szRight, size_t
   return 0;
 }
 
-inline constexpr int strcasecmp(const char* t_szLeft, const char* t_szRight) noexcept
+constexpr int strcasecmp(char const* t_szLeft, char const* t_szRight) noexcept
 {
   while (*t_szLeft || *t_szRight)
   {
-    const int diff = std::toupper(static_cast<unsigned char>(*t_szLeft)) - std::toupper(static_cast<unsigned char>(*t_szRight));
+    int const diff = std::toupper(static_cast<unsigned char>(*t_szLeft)) - std::toupper(static_cast<unsigned char>(*t_szRight));
     if (diff != 0)
     {
       return diff;
@@ -64,11 +66,11 @@ inline constexpr int strcasecmp(const char* t_szLeft, const char* t_szRight) noe
   return 0;
 }
 
-inline constexpr int strncasecmp(const char* t_szLeft, const char* t_szRight, size_t t_maxLength) noexcept
+constexpr int strncasecmp(char const* t_szLeft, char const* t_szRight, std::size_t t_maxLength) noexcept
 {
-  while ((*t_szLeft || *t_szRight) && (t_maxLength > 0))
+  while ((t_maxLength > 0) && (*t_szLeft || *t_szRight))
   {
-    const int diff = std::toupper(static_cast<unsigned char>(*t_szLeft)) - std::toupper(static_cast<unsigned char>(*t_szRight));
+    int const diff = std::toupper(static_cast<unsigned char>(*t_szLeft)) - std::toupper(static_cast<unsigned char>(*t_szRight));
     if (diff != 0)
     {
       return diff;
@@ -82,9 +84,9 @@ inline constexpr int strncasecmp(const char* t_szLeft, const char* t_szRight, si
   return 0;
 }
 
-inline constexpr size_t strlen(const char* t_szString) noexcept
+constexpr std::size_t strlen(char const* t_szString) noexcept
 {
-  size_t length = 0;
+  std::size_t length = 0;
   while (*t_szString)
   {
     ++length;
@@ -93,9 +95,9 @@ inline constexpr size_t strlen(const char* t_szString) noexcept
   return length;
 }
 
-inline constexpr int isspace(int t_ch) noexcept
+constexpr int isspace(int t_ch) noexcept
 {
-  const unsigned char c = (unsigned char)t_ch;
+  unsigned char const c = (unsigned char)t_ch;
   return (c == ' ') // Space (0x20)
     || (c == '\f')  // Form feed (0x0c)
     || (c == '\n')  // Line feed (0x0a)
@@ -105,60 +107,60 @@ inline constexpr int isspace(int t_ch) noexcept
 }
 
 template<typename TChar>
-inline constexpr std::basic_string_view<TChar> trim(std::basic_string_view<TChar> t_view) noexcept
+constexpr std::basic_string_view<TChar> trim(std::basic_string_view<TChar> t_view) noexcept
 {
-  size_t left = 0;
+  std::size_t left = 0;
   while ((left < t_view.size()) && isspace((unsigned char)(t_view[left])))
   {
     ++left;
   }
 
-  size_t right = t_view.size() - 1;
+  std::size_t right = t_view.size() - 1;
   while ((right >= left) && isspace((unsigned char)(t_view[right])))
   {
     --right;
   }
 
-  return std::basic_string_view<TChar>(t_view.data() + left, (right - left + 1));
+  return { t_view.data() + left, (right - left + 1) };
 }
 
 template<typename TChar, typename TTraits, typename TAllocator>
-inline constexpr std::basic_string_view<TChar> trim(const std::basic_string<TChar, TTraits, TAllocator>& t_string) noexcept
+constexpr std::basic_string_view<TChar> trim(std::basic_string<TChar, TTraits, TAllocator> const& t_string) noexcept
 {
-  return trim(std::basic_string_view<TChar>(t_string.data(), t_string.size()));
+  return trim(std::basic_string_view<TChar>{ t_string.data(), t_string.size() });
 }
 
-template<typename T, size_t N>
-inline constexpr size_t arraySize(const T(&t_array)[N]) noexcept
+template<typename T, std::size_t KSize>
+constexpr std::size_t arraySize(T const (&t_array)[KSize]) noexcept
 {
-  return N;
+  return KSize;
 }
 
-template<typename T, size_t N>
-inline constexpr T arraySum(const T(&t_array)[N]) noexcept
+template<typename T, size_t KSize>
+constexpr T arraySum(T const (&t_array)[KSize]) noexcept
 {
   T total = 0;
-  for (size_t i = 0; i < N; ++i)
+  for (std::size_t i = 0; i < KSize; ++i)
   {
     total += t_array[i];
   }
   return total;
 }
 
-template<typename T, typename Enable>
-inline constexpr T euclideanDiv(T t_a, T t_b) noexcept
+template<typename T, typename>
+constexpr T euclideanDiv(T t_a, T t_b) noexcept
 {
   return ((t_a >= 0) ? t_a : (t_a - t_b + 1)) / t_b;
 }
 
-template<typename T, typename Enable>
-inline constexpr T euclideanMod(T t_a, T t_b) noexcept
+template<typename T, typename>
+constexpr T euclideanMod(T t_a, T t_b) noexcept
 {
   return t_a - (euclideanDiv(t_a, t_b) * t_b);
 }
 
-template<typename T, typename Enable>
-inline constexpr std::make_signed_t<T> asSigned(T t_value) noexcept
+template<typename T, typename>
+constexpr std::make_signed_t<T> asSigned(T t_value) noexcept
 {
   using SignedT = std::make_signed_t<T>;
   if (t_value >= 0)
@@ -189,27 +191,27 @@ constexpr std::make_unsigned_t<T> asUnsigned(T t_value) noexcept
   }
 }
 
-template<size_t Bits, typename T, typename Enable>
-inline constexpr T fromSignedWithBits(T t_value) noexcept
+template<std::size_t KBits, typename T, typename>
+constexpr T fromSignedWithBits(T t_value) noexcept
 {
-  static_assert(Bits < sizeof(T) * CHAR_BIT, "The value being converted has too many bits; please use a bigger destination type.");
-  constexpr T kSignBit = T(1) << (Bits - 1);
+  static_assert(KBits < (sizeof(T) * CHAR_BIT), "The value being converted has too many bits; please use a bigger destination type.");
+  constexpr T kSignBit = T{ 1 } << (KBits - 1);
   return (t_value ^ kSignBit) - kSignBit;
 }
 
-inline constexpr int hexDigitToByte(char t_digit) noexcept
+constexpr int hexDigitToByte(char t_digit) noexcept
 {
   if ((t_digit >= '0') && (t_digit <= '9'))
   {
-    return int(t_digit - '0');
+    return t_digit - '0';
   }
   else if ((t_digit >= 'a') && (t_digit <= 'f'))
   {
-    return int(t_digit - 'a') + 10;
+    return (t_digit - 'a') + 10;
   }
   else if ((t_digit >= 'A') && (t_digit <= 'F'))
   {
-    return int(t_digit - 'A') + 10;
+    return (t_digit - 'A') + 10;
   }
   else
   {
@@ -217,7 +219,7 @@ inline constexpr int hexDigitToByte(char t_digit) noexcept
   }
 }
 
-inline constexpr char hexDigitToChar(int t_digit) noexcept
+constexpr char hexDigitToChar(int t_digit) noexcept
 {
   if ((t_digit >= 0) && (t_digit <= 9))
   {

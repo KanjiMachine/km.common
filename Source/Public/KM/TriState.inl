@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include "TriState.h"
+
 #include "ConstexprUtils.h"
 
 // C++
@@ -14,55 +16,55 @@
 
 namespace km
 {
-inline constexpr TriState operator!(TriState t_value) noexcept
+constexpr TriState operator!(TriState t_value) noexcept
 {
   using ValueType = std::underlying_type_t<TriState>;
-  return TriState(ValueType(TriState::True) - ValueType(t_value));
+  return TriState{ ValueType(TriState::True) - ValueType(t_value) };
 }
 
-inline constexpr TriState operator&&(TriState t_left, TriState t_right) noexcept
+constexpr TriState operator&&(TriState t_left, TriState t_right) noexcept
 {
   using ValueType = std::underlying_type_t<TriState>;
-  return TriState(std::min(ValueType(t_left), ValueType(t_right)));
+  return TriState{ std::min(ValueType(t_left), ValueType(t_right)) };
 }
 
-inline constexpr TriState operator||(TriState t_left, TriState t_right) noexcept
+constexpr TriState operator||(TriState t_left, TriState t_right) noexcept
 {
   using ValueType = std::underlying_type_t<TriState>;
-  return TriState(std::max(ValueType(t_left), ValueType(t_right)));
+  return TriState{ std::max(ValueType(t_left), ValueType(t_right)) };
 }
 
-inline constexpr TriState AsTriState(bool t_value) noexcept
+constexpr TriState AsTriState(bool t_value) noexcept
 {
   return t_value ? TriState::True : TriState::False;
 }
 
-inline constexpr bool IsTrue(TriState t_value) noexcept
+constexpr bool IsTrue(TriState t_value) noexcept
 {
   return t_value == TriState::True;
 }
 
-inline constexpr bool IsNotTrue(TriState t_value) noexcept
+constexpr bool IsNotTrue(TriState t_value) noexcept
 {
   return t_value != TriState::True;
 }
 
-inline constexpr bool IsFalse(TriState t_value) noexcept
+constexpr bool IsFalse(TriState t_value) noexcept
 {
   return t_value == TriState::False;
 }
 
-inline constexpr bool IsNotFalse(TriState t_value) noexcept
+constexpr bool IsNotFalse(TriState t_value) noexcept
 {
   return t_value != TriState::False;
 }
 
-inline constexpr bool IsUndetermined(TriState t_value) noexcept
+constexpr bool IsUndetermined(TriState t_value) noexcept
 {
   return t_value == TriState::Undetermined;
 }
 
-inline constexpr bool IsNotUndetermined(TriState t_value) noexcept
+constexpr bool IsNotUndetermined(TriState t_value) noexcept
 {
   return t_value != TriState::Undetermined;
 }

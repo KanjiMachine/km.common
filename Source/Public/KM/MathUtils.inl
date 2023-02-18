@@ -8,6 +8,8 @@
 
 #include "MathUtils.h"
 
+#include "Platform.h"
+
 // C++
 #include <limits>
 
@@ -16,7 +18,7 @@ namespace km
 template<typename T, typename>
 constexpr T sumNoOverflow(T t_a, T t_b)
 {
-#ifdef __GNUC__
+#if KM_COMPILER_GNU
 	// Use compiler intrinsics.
 	T result;
 	if (__builtin_add_overflow(t_a, t_b, &result))
@@ -86,7 +88,7 @@ static_assert(sumNoOverflow<signed>(std::numeric_limits<signed>::min(), std::num
 template<typename T, typename>
 constexpr T diffNoOverflow(T t_a, T t_b)
 {
-#ifdef __GNUC__
+#if KM_COMPILER_GNU
 	// Use compiler intrinsics.
 	T result;
 	if (__builtin_sub_overflow(t_a, t_b, &result))
