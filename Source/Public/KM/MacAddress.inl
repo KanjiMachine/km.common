@@ -12,6 +12,7 @@
 
 // C++
 #include <cstring>
+#include <utility>
 #include <version>
 
 namespace km
@@ -36,6 +37,7 @@ constexpr MacAddress::MacAddress() noexcept :
 constexpr MacAddress::MacAddress(std::uint8_t t_octet0, std::uint8_t t_octet1, std::uint8_t t_octet2, std::uint8_t t_octet3, std::uint8_t t_octet4, std::uint8_t t_octet5) noexcept :
   m_octets{ t_octet0, t_octet1, t_octet2, t_octet3, t_octet4, t_octet5 }
 {
+  static_assert(kOctetsCount == 6, "km::MacAddress() constructor with std::uint8_t assumes kOctetsCount == 6. Please update the constructor.");
 }
 
 inline MacAddress::MacAddress(MacAddress&& t_other) noexcept :
@@ -51,6 +53,7 @@ constexpr std::size_t MacAddress::StringLength() noexcept
 
 constexpr MacAddress MacAddress::Broadcast() noexcept
 {
+  static_assert(kOctetsCount == 6, "km::MacAddress::Broadcast() return statement assumes kOctetsCount == 6. Please update the statement.");
   return MacAddress{ 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF };
 }
 
@@ -108,10 +111,11 @@ constexpr MacAddress MacAddress::FromString(std::string_view t_string) noexcept
     return {};
   }
 
+  static_assert(kOctetsCount == 6, "km::MacAddress::FromString() return statement assumes kOctetsCount == 6. Please update the statement.");
   return MacAddress{ octets[0], octets[1], octets[2], octets[3], octets[4], octets[5] };
 }
 
-inline MacAddress MacAddress::FromString(std::string_view t_string, bool& t_isSuccessful) noexcept
+constexpr MacAddress MacAddress::FromString(std::string_view t_string, bool& t_isSuccessful) noexcept
 {
   MacAddress const macAddress = MacAddress::FromString(t_string);
   // If macAddress is zero then t_szString must be the zero MAC address string.
@@ -132,6 +136,7 @@ constexpr bool MacAddress::IsMulticast() const noexcept
 
 constexpr bool MacAddress::IsBroadcast() const noexcept
 {
+  static_assert(kOctetsCount == 6, "km::MacAddress::IsBroadcast() algorithm assumes kOctetsCount == 6. Please update this function.");
   return (m_octets[0] & m_octets[1] & m_octets[2] & m_octets[3] & m_octets[4] & m_octets[5]) == 0xFF;
 }
 
@@ -145,7 +150,7 @@ constexpr std::uint8_t MacAddress::GetOctet(std::size_t t_index) const noexcept
   return 0;
 }
 
-inline void MacAddress::ToString(char* t_szOutString) const noexcept
+constexpr void MacAddress::ToString(char* t_szOutString) const noexcept
 {
   // The steps here are the opposite of what FromString() does (iterate in reverse order).
   constexpr std::size_t kLength{ StringLength() };
@@ -188,18 +193,24 @@ inline std::string MacAddress::ToString() const
   return result;
 }
 
-inline MacAddress& MacAddress::operator=(MacAddress&& t_other) noexcept
+constexpr void MacAddress::Swap(MacAddress& t_other) noexcept
 {
-  if (this != &t_other)
-  {
-    m_octets = t_other.m_octets;
-    std::memset(&t_other.m_octets, 0, kOctetsCount);
-  }
+  using std::swap;
+  swap(m_octets, t_other.m_octets);
+}
 
+inline std::size_t MacAddress::GetHash() const noexcept
+{
+  return std::hash<std::uint_fast64_t>{}(ToUint64());
+}
+
+constexpr MacAddress& MacAddress::operator=(MacAddress t_other) noexcept
+{
+  m_octets = t_other.m_octets;
   return *this;
 }
 
-constexpr bool MacAddress::operator==(const MacAddress& t_other) const noexcept
+constexpr bool MacAddress::operator==(MacAddress t_other) const noexcept
 {
   // std::array<>::operator== is constexpr since C++20.
 #if __cpp_lib_array_constexpr >= 201811
@@ -217,31 +228,40 @@ constexpr bool MacAddress::operator==(const MacAddress& t_other) const noexcept
 #endif
 }
 
-constexpr bool MacAddress::operator!=(const MacAddress& t_other) const noexcept
+constexpr bool MacAddress::operator!=(MacAddress t_other) const noexcept
 {
   return !operator==(t_other);
 }
 
-constexpr bool MacAddress::operator<(const MacAddress& t_other) const noexcept
+constexpr bool MacAddress::operator<(MacAddress t_other) const noexcept
 {
-  static_assert(kOctetsCount <= 8, "MacAddress::operator<() algorithm was designed assuming kOctetsCount <= 8. Please re-write this function.");
-  // Combine the values into a single std::uint_fast64_t, starting by placing the first octet in the most significant byte.
-  std::uint_fast64_t thisAsUint64{ 0 };
-  std::uint_fast64_t otherAsUint64{ 0 };
+  return ToUint64() < t_other.ToUint64();
+}
+
+constexpr std::uint_fast64_t MacAddress::ToUint64() const noexcept
+{
+  static_assert(kOctetsCount <= 8, "MacAddress::ToUint64() assumes kOctetsCount <= 8. Please refactor all the functions relying on this one.");
+  std::uint_fast64_t result{};
+
+  // Start by placing the first octet in the most significant byte.
   std::size_t shift = 64;
   for (std::size_t i = 0; i < kOctetsCount; ++i)
   {
     shift -= 8;
-    thisAsUint64 |= m_octets[i] << shift;
-    otherAsUint64 |= t_other.m_octets[i] << shift;
+    result |= m_octets[i] << shift;
   }
 
-  return thisAsUint64 < otherAsUint64;
+  return result;
+}
+
+constexpr void swap(MacAddress& t_left, MacAddress& t_right) noexcept
+{
+  t_left.Swap(t_right);
 }
 
 inline namespace literals
 {
-constexpr MacAddress operator""_mac(const char* t_szString, std::size_t t_length)
+constexpr MacAddress operator""_mac(char const* t_szString, std::size_t t_length)
 {
   std::string_view const asStringView{ t_szString, t_length };
   MacAddress const macAddress = MacAddress::FromString(asStringView);

@@ -12,6 +12,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <string_view>
 
@@ -80,7 +81,7 @@ public:
   //! @param t_szString The string representation of a MAC address to be converted.
   //! @param t_isSuccessful Output parameter that will be set to true upon successful conversion, or false otherwise.
   //! @return The MAC address in the string as a MacAddress object, or a zero MAC address if the string doesn't represent a valid MAC address.
-  static MacAddress FromString(std::string_view t_string, bool& t_isSuccessful) noexcept;
+  static constexpr MacAddress FromString(std::string_view t_string, bool& t_isSuccessful) noexcept;
 
   //! @return true if this address represents a locally administered address (LLA), false otherwise.
   constexpr bool IsLla() const noexcept;
@@ -99,30 +100,50 @@ public:
   //! Convert this MAC address to its string representation (IEEE 802).
   //! @param t_szOutString Where to write the string representation of this MAC address; the buffer must be big enough to contain the representation.
   //! @return true if the string representation was written successfully; false otherwise (e.g. string buffer too small).
-  void ToString(char* t_szOutString) const noexcept;
+  constexpr void ToString(char* t_szOutString) const noexcept;
 
   //! Convert this MAC address to its string representation (IEEE 802).
   //! @return An std::string containing the string representation of this MAC address.
   std::string ToString() const;
 
-  //! Copy-assignment operator.
-  MacAddress& operator=(MacAddress const&) noexcept = default;
+  //! @brief Swap this object with another object.
+  //! @param t_other The object to swap with.
+  constexpr void Swap(MacAddress& t_other) noexcept;
 
-  //! Move-assignment operator.
-  MacAddress& operator=(MacAddress&&) noexcept;
+  //! @brief Compute an hash for this object.
+  //! @return The hash for this object.
+  std::size_t GetHash() const noexcept;
 
-  //! Equality operator for MAC address objects.
-  constexpr bool operator==(MacAddress const&) const noexcept;
+  //! @brief Copy assignment operator.
+  constexpr MacAddress& operator=(MacAddress) noexcept;
 
-  //! Non-equality operator for MAC address objects.
-  constexpr bool operator!=(MacAddress const&) const noexcept;
+  //! @brief Equality operator.
+  constexpr bool operator==(MacAddress) const noexcept;
 
-  //! Provide a total order for MAC addresses.
-  constexpr bool operator<(MacAddress const&) const noexcept;
+  //! @brief Inequality operator.
+  constexpr bool operator!=(MacAddress) const noexcept;
+
+  //! @brief Less-than operator.
+  constexpr bool operator<(MacAddress) const noexcept;
+
+private:
+  constexpr std::uint_fast64_t ToUint64() const noexcept;
 
 private:
   std::array<std::uint8_t, kOctetsCount> m_octets;
 };
+
+//! @brief Swap two MAC address objects.
+//! @param t_left The first MAC address object.
+//! @param t_right The second MAC address object.
+constexpr void swap(MacAddress& t_left, MacAddress& t_right) noexcept;
 }
+
+//! Specialization of std::hash for km::MacAddress.
+template<>
+struct std::hash<km::MacAddress>
+{
+  std::size_t operator()(km::MacAddress t_value) const noexcept { return t_value.GetHash(); }
+};
 
 #include "MacAddress.inl"
