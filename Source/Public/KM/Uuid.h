@@ -8,12 +8,14 @@
 
 #include "MacAddress.h"
 #include "Platform.h"
+#include "Span.h"
 #include "Time.h"
 
 // C++
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -54,7 +56,7 @@ public:
   //! It's the same as Nil().
   constexpr Uuid() noexcept;
   constexpr Uuid(Uuid const&) noexcept = default;
-  Uuid(Uuid&&) noexcept;
+  constexpr Uuid(Uuid&&) noexcept;
 
   //! Return the length in chars of a canonical representation of an UUID.
   //! It's the minimum buffer length required by ToString(char*).
@@ -72,22 +74,15 @@ public:
   //! Construct an Uuid object from the string representation of an UUID.
   //! This is similar to operator""_uuid, but if the given string is not a valid UUID representation then it returns the nil UUID, no exception is thrown.
   //! @param t_string The string representation of an UUID to be converted.
-  //! @return An Uuid object that corresponds to t_string, or the nil UUID if the conversion failed.
-  static constexpr Uuid FromString(std::string_view t_string) noexcept;
-
-  //! Construct an Uuid object from the string representation of an UUID.
-  //! This is similar to FromString(const char*), with the addition that it reports whether the parsing was successful or not via the additional parameter.
-  //! @param t_string The string representation of an UUID to be converted.
-  //! @param t_isSuccessful Output parameter that will be set to true upon successful conversion, or false otherwise.
-  //! @return An Uuid object that corresponds to t_string, or the nil UUID if the conversion failed.
-  static constexpr Uuid FromString(std::string_view t_string, bool& t_isSuccessful) noexcept;
+  //! @return A valid optional containing the UUID object corresponding to t_string on success; an invalid optional otherwise.
+  static constexpr std::optional<Uuid> FromString(std::string_view t_string) noexcept;
 
   //! Construct an Uuid object from an array of bytes.
   //! The bytes in an UUID are stored in network byte order (big-endian); however, for UUID variant 2, the first 3 fields of the canonical representation are stored little-endian.
-  //! @param t_pBytes The array of bytes from which to construct the object.
-  //! @return An Uuid object that corresponds to t_pBytes.
+  //! @param t_bytes Span of bytes from which to construct the object.
+  //! @return A valid optional containing the UUID object corresponding to t_bytes on success; an invalid optional otherwise.
   //! @todo We need C++20 in order to make this constexpr.
-  static /*constexpr*/ Uuid FromByteArray(std::byte const* t_pBytes) noexcept;
+  static /*constexpr*/ std::optional<Uuid> FromByteArray(Span<std::byte const> t_bytes) noexcept;
 
   //! Generates a random UUID (version 4, variant 1).
   //! @return A randomly-generated UUID.
@@ -130,16 +125,17 @@ public:
   //! @return An std::string containing the string representation of this UUID.
   std::string ToString() const;
 
-  //! Convert this UUID to a byte array.
-  //! The data is written to the given byte array, which must be big enough to contain the representation.
+  //! Convert this UUID to a sequence of bytes.
+  //! The data is written to the given byte span, which must be big enough to contain the representation.
   //! @see ByteArrayLength().
-  //! @see FromByteArray() about the endianness of the data in the resulting byte array.
-  //! @param t_pBytes Byte array where to write the bytes of this UUID.
+  //! @see FromByteArray() about the endianness of the data in the resulting byte span.
+  //! @param t_bytes Byte span where to write the bytes of this UUID.
+  //! @return true if the span was big enough to contain the representation; false otherwise.
   //! @todo We need C++20 in order to make this constexpr.
-  /*constexpr*/ void ToByteArray(std::byte* t_pBytes) const noexcept;
+  /*constexpr*/ bool ToByteArray(Span<std::byte> t_bytes) const noexcept;
 
-  //! Convert this UUID to a byte array.
-  //! @see FromByteArray() about the endianness of the data in the resulting byte array.
+  //! Convert this UUID to a sequence of bytes.
+  //! @see FromByteArray() about the endianness of the data in the resulting byte vector.
   //! @return A vector containing the bytes of this UUID.
   std::vector<std::byte> ToByteArray() const;
 

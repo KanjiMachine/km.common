@@ -39,7 +39,7 @@ public:
 	constexpr SpanIterator(TElement* t_pCurrent, TElement* t_pEnd) noexcept;
 
 	//! @brief Get the data referenced by this iterator.
-	//! @return A pointer to the data referenced by this iterator, or nullptr if this iterator is invalid.
+	//! @return A pointer to the data referenced by this iterator.
 	constexpr TElement* GetData() const noexcept;
 
 	//! @brief Swap this iterator with another iterator.
@@ -166,6 +166,10 @@ public:
 	//! @brief Get a const reversed iterator to the begin of the range represented by this span.
 	//! @return A const reversed iterator to the begin of the range.
 	constexpr ConstReverseIterator GetConstReverseEndIterator() const noexcept;
+
+	//! @brief Get a pointer to the first element of the range represented by this span.
+	//! @return A pointer to the first element of the range.
+	constexpr TElement* GetData() const noexcept;
 
 	//! @brief Get the size of the range represented by this span.
 	//! @return The size of the range.

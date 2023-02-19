@@ -29,7 +29,7 @@ constexpr SpanIterator<TElement>::SpanIterator(TElement* t_pCurrent, TElement* t
 template<typename TElement>
 constexpr TElement* SpanIterator<TElement>::GetData() const noexcept
 {
-	return (m_pCurrent < m_pEnd) ? m_pCurrent : nullptr;
+	return m_pCurrent;
 }
 
 template<typename TElement>
@@ -201,6 +201,12 @@ constexpr void Span<TElement>::Swap(Span& t_other) noexcept
 }
 
 template<typename TElement>
+constexpr TElement* Span<TElement>::GetData() const noexcept
+{
+	return m_pBegin;
+}
+
+template<typename TElement>
 constexpr typename Span<TElement>::SizeType Span<TElement>::GetSize() const noexcept
 {
 	return m_size;
@@ -312,6 +318,6 @@ constexpr bool empty(Span<TElement> const& t_container) noexcept
 template<typename TElement>
 constexpr TElement* data(Span<TElement> const& t_container) noexcept
 {
-	return t_container.GetBeginIterator().GetData();
+	return t_container.GetData();
 }
 }

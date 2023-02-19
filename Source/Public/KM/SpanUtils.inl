@@ -32,8 +32,14 @@ Span<TElement const> toSpan(std::vector<TElement, TAllocator> const& t_vector)
   return { &t_vector.front(), t_vector.size() };
 }
 
+template<typename TElement, typename TAllocator>
+Span<TElement const> toConstSpan(std::vector<TElement, TAllocator> const& t_vector)
+{
+  return toSpan(t_vector);
+}
+
 template<typename TElement, std::size_t KSize>
-Span<TElement> toSpan(std::array<TElement, KSize>& t_array)
+constexpr Span<TElement> toSpan(std::array<TElement, KSize>& t_array)
 {
   if constexpr (KSize > 0)
   {
@@ -46,7 +52,7 @@ Span<TElement> toSpan(std::array<TElement, KSize>& t_array)
 }
 
 template<typename TElement, std::size_t KSize>
-Span<TElement const> toSpan(std::array<TElement, KSize> const& t_array)
+constexpr Span<TElement const> toSpan(std::array<TElement, KSize> const& t_array)
 {
   if constexpr (KSize > 0)
   {
@@ -56,5 +62,11 @@ Span<TElement const> toSpan(std::array<TElement, KSize> const& t_array)
   {
     return { nullptr, 0 };
   }
+}
+
+template<typename TElement, std::size_t KSize>
+constexpr Span<TElement const> toConstSpan(std::array<TElement, KSize> const& t_array)
+{
+  return toSpan(t_array);
 }
 }

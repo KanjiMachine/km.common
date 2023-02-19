@@ -11,6 +11,7 @@
 #include "ConstexprUtils.h"
 #include "Endian.h"
 #include "Hash/Fnv1a.h"
+#include "SpanUtils.h"
 
 // C++
 #include <array>
@@ -105,7 +106,7 @@ constexpr Uuid::Uuid() noexcept :
 {
 }
 
-inline Uuid::Uuid(Uuid&& t_other) noexcept :
+constexpr Uuid::Uuid(Uuid&& t_other) noexcept :
   Uuid{
     std::exchange(t_other.m_highPart, UINT64_C(0)),
     std::exchange(t_other.m_lowPart, UINT64_C(0))
@@ -134,14 +135,14 @@ constexpr Uuid Uuid::Nil() noexcept
   return {};
 }
 
-constexpr Uuid Uuid::FromString(std::string_view t_string) noexcept
+constexpr std::optional<Uuid> Uuid::FromString(std::string_view t_string) noexcept
 {
   constexpr std::size_t kByteCount{ ByteArrayLength() };
   constexpr std::size_t kLength{ CanonicalStringLength() };
   if (t_string.length() != kLength)
   {
     // Invalid format.
-    return Nil();
+    return {};
   }
 
   // The content of kNilUuidCanonicalFormat drives the parsing logic.
@@ -159,7 +160,7 @@ constexpr Uuid Uuid::FromString(std::string_view t_string) noexcept
       if (value < 0)
       {
         // Invalid hex digit.
-        return Nil();
+        return {};
       }
 
       if (j < kByteCount)
@@ -182,7 +183,7 @@ constexpr Uuid Uuid::FromString(std::string_view t_string) noexcept
       // Parse the same char.
       if (c != ref)
       {
-        return Nil();
+        return {};
       }
     }
   }
@@ -190,36 +191,42 @@ constexpr Uuid Uuid::FromString(std::string_view t_string) noexcept
   if (j != (2 * kByteCount))
   {
     // This should never happen; it means that the reference string has an incorrect format (it must contain exactly 2*byteCount '0's).
-    return Nil();
+    return {};
   }
 
-  return { highPart, lowPart };
+  // The constructor is private, so we can only hope for the compiler to elide the copy.
+  auto result = std::make_optional<Uuid>();
+  result->m_highPart = highPart;
+  result->m_lowPart = lowPart;
+  return result;
 }
 
-constexpr Uuid Uuid::FromString(std::string_view t_string, bool& t_isSuccessful) noexcept
-{
-  Uuid const uuid = Uuid::FromString(t_string);
-  // If uuid is nil then t_string must be the nil UUID in canonical string format.
-  constexpr std::size_t kLength = CanonicalStringLength();
-  t_isSuccessful = (uuid != Uuid::Nil()) || (t_string == std::string_view{ detail_Uuid::kNilUuidCanonicalFormat, kLength });
-  return uuid;
-}
-
-inline /*constexpr*/ Uuid Uuid::FromByteArray(std::byte const* t_pBytes) noexcept
+inline /*constexpr*/ std::optional<Uuid> Uuid::FromByteArray(Span<std::byte const> t_bytes) noexcept
 {
   static_assert(CHAR_BIT == 8, "km::Uuid::FromByteArray() assumes 8-bit bytes, but a byte on the target platform has a different size.");
 
+  // Check that the span is big enough to contain a valid representation.
+  constexpr std::size_t kSize = ByteArrayLength();
+  if (t_bytes.GetSize() < kSize)
+  {
+    return {};
+  }
+
   // Low part is always big-endian.
   std::uint64_t lowPart;
-  byteArrayToNumber(t_pBytes + sizeof(std::uint64_t), lowPart, Endian::Big);
+  byteArrayToNumber(t_bytes.GetData() + sizeof(std::uint64_t), lowPart, Endian::Big);
 
   // High part is either little- or big-endian, depending on the UUID variant.
   std::uint64_t const n = (lowPart & detail_Uuid::kLowPartVariantMask) >> detail_Uuid::kLowPartVariantShift;
   Endian const endian = ((n & detail_Uuid::kVariant2Mask) == detail_Uuid::kVariant2Value) ? Endian::Little : Endian::Big;
   std::uint64_t highPart;
-  byteArrayToNumber(t_pBytes, highPart, endian);
+  byteArrayToNumber(t_bytes.GetData(), highPart, endian);
 
-  return { highPart, lowPart };
+  // The constructor is private, so we can only hope for the compiler to elide the copy.
+  auto result = std::make_optional<Uuid>();
+  result->m_highPart = highPart;
+  result->m_lowPart = lowPart;
+  return result;
 }
 
 inline Uuid Uuid::Random()
@@ -388,23 +395,32 @@ inline std::string Uuid::ToString() const
   return result;
 }
 
-inline /*constexpr*/ void Uuid::ToByteArray(std::byte* t_pBytes) const noexcept
+inline /*constexpr*/ bool Uuid::ToByteArray(Span<std::byte> t_bytes) const noexcept
 {
   static_assert(CHAR_BIT == 8, "km::Uuid::ToByteArray() assumes 8-bit bytes, but a byte on the target platform has a different size.");
 
+  // Check that the span is big enough to contain a valid representation.
+  constexpr std::size_t kSize = ByteArrayLength();
+  if (t_bytes.GetSize() < kSize)
+  {
+    return false;
+  }
+
   // Low part is always big-endian.
-  numberToByteArray(m_lowPart, t_pBytes + sizeof(std::uint64_t), Endian::Big);
+  numberToByteArray(m_lowPart, t_bytes.GetData() + sizeof(std::uint64_t), Endian::Big);
 
   // High part is either little- or big-endian, depending on the UUID variant.
   Endian const endian = (GetVariant() == 2) ? Endian::Little : Endian::Big;
-  numberToByteArray(m_highPart, t_pBytes, endian);
+  numberToByteArray(m_highPart, t_bytes.GetData(), endian);
+
+  return true;
 }
 
 inline std::vector<std::byte> Uuid::ToByteArray() const
 {
   std::vector<std::byte> result;
   result.resize(ByteArrayLength());
-  ToByteArray(result.data());
+  ToByteArray(toSpan(result));
   return result;
 }
 
@@ -454,16 +470,14 @@ inline namespace literals
 {
 constexpr Uuid operator""_uuid(char const* t_szString, std::size_t t_length)
 {
-  std::string_view const asStringView{ t_szString, t_length };
-  Uuid const uuid = Uuid::FromString(asStringView);
-  constexpr std::size_t kLength = Uuid::CanonicalStringLength();
-  if ((uuid == Uuid::Nil()) && (asStringView != std::string_view{ detail_Uuid::kNilUuidCanonicalFormat, kLength }))
+  std::optional<Uuid> const uuid = Uuid::FromString({ t_szString, t_length });
+  if (!uuid)
   {
     // Unrecognized format.
     throw "The UUID uses an unrecognized format. Please use the canonical 8-4-4-4-12 representation.";
   }
 
-  return uuid;
+  return *uuid;
 }
 }
 }

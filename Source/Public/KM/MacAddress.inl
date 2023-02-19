@@ -58,7 +58,7 @@ constexpr MacAddress MacAddress::Broadcast() noexcept
   return MacAddress{ 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF };
 }
 
-constexpr MacAddress MacAddress::FromString(std::string_view t_string) noexcept
+constexpr std::optional<MacAddress> MacAddress::FromString(std::string_view t_string) noexcept
 {
   constexpr std::size_t kLength{ StringLength() };
   if (t_string.length() != kLength)
@@ -113,16 +113,7 @@ constexpr MacAddress MacAddress::FromString(std::string_view t_string) noexcept
   }
 
   static_assert(kOctetsCount == 6, "km::MacAddress::FromString() return statement assumes kOctetsCount == 6. Please update the statement.");
-  return MacAddress{ octets[0], octets[1], octets[2], octets[3], octets[4], octets[5] };
-}
-
-constexpr MacAddress MacAddress::FromString(std::string_view t_string, bool& t_isSuccessful) noexcept
-{
-  MacAddress const macAddress = MacAddress::FromString(t_string);
-  // If macAddress is zero then t_szString must be the zero MAC address string.
-  constexpr std::size_t kLength = StringLength();
-  t_isSuccessful = (macAddress != MacAddress{}) || (t_string == std::string_view{ detail_MacAddress::kZeroMacAddressString, kLength });
-  return macAddress;
+  return std::make_optional<MacAddress>(octets[0], octets[1], octets[2], octets[3], octets[4], octets[5]);
 }
 
 constexpr bool MacAddress::IsLla() const noexcept
@@ -260,16 +251,14 @@ inline namespace literals
 {
 constexpr MacAddress operator""_mac(char const* t_szString, std::size_t t_length)
 {
-  std::string_view const asStringView{ t_szString, t_length };
-  MacAddress const macAddress = MacAddress::FromString(asStringView);
-  constexpr std::size_t kLength = MacAddress::StringLength();
-  if ((macAddress == MacAddress{}) && (asStringView != std::string_view{ detail_MacAddress::kZeroMacAddressString, kLength }))
+  std::optional<MacAddress> const macAddress = MacAddress::FromString({ t_szString, t_length });
+  if (!macAddress)
   {
     // Unrecognized format.
     throw "The MAC address uses an unrecognized format. Please use the IEEE 802 representation.";
   }
 
-  return macAddress;
+  return *macAddress;
 }
 }
 

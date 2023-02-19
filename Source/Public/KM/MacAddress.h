@@ -13,6 +13,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -71,17 +72,10 @@ public:
   static constexpr MacAddress Broadcast() noexcept;
 
   //! Construct a MAC address from its string representation (IEEE 802).
-  //! This is similar to operator""_mac, but if t_szString is not a valid MAC address then it returns the zero address, no exception is thrown.
-  //! @param t_szString The string representation of a MAC address to be converted.
-  //! @return The MAC address in the string as a MacAddress object, or a zero MAC address if the string doesn't represent a valid MAC address.
-  static constexpr MacAddress FromString(std::string_view t_string) noexcept;
-
-  //! Construct a MAC address from its string representation (IEEE 802).
-  //! This is similar to FromString(const char*), with the addition that it reports whether the parsing was successful or not via the additional parameter.
-  //! @param t_szString The string representation of a MAC address to be converted.
-  //! @param t_isSuccessful Output parameter that will be set to true upon successful conversion, or false otherwise.
-  //! @return The MAC address in the string as a MacAddress object, or a zero MAC address if the string doesn't represent a valid MAC address.
-  static constexpr MacAddress FromString(std::string_view t_string, bool& t_isSuccessful) noexcept;
+  //! This is similar to operator""_mac, but if t_string is not a valid MAC address then it returns the zero address, no exception is thrown.
+  //! @param t_string The string representation of a MAC address to be converted.
+  //! @return A valid optional containing the MAC address object corresponding to t_string on success; an invalid optional otherwise.
+  static constexpr std::optional<MacAddress> FromString(std::string_view t_string) noexcept;
 
   //! @return true if this address represents a locally administered address (LLA), false otherwise.
   constexpr bool IsLla() const noexcept;
