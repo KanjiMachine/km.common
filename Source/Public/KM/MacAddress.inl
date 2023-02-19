@@ -9,6 +9,7 @@
 #include "MacAddress.h"
 
 #include "ConstexprUtils.h"
+#include "Hash/Fnv1a.h"
 
 // C++
 #include <cstring>
@@ -199,9 +200,9 @@ constexpr void MacAddress::Swap(MacAddress& t_other) noexcept
   swap(m_octets, t_other.m_octets);
 }
 
-inline std::size_t MacAddress::GetHash() const noexcept
+constexpr std::size_t MacAddress::GetHash() const noexcept
 {
-  return std::hash<std::uint_fast64_t>{}(ToUint64());
+  return hash::fnv1a<std::size_t>(reinterpret_cast<std::byte const*>(m_octets.data()), kOctetsCount * sizeof(std::uint8_t));
 }
 
 constexpr MacAddress& MacAddress::operator=(MacAddress t_other) noexcept
@@ -235,23 +236,19 @@ constexpr bool MacAddress::operator!=(MacAddress t_other) const noexcept
 
 constexpr bool MacAddress::operator<(MacAddress t_other) const noexcept
 {
-  return ToUint64() < t_other.ToUint64();
-}
-
-constexpr std::uint_fast64_t MacAddress::ToUint64() const noexcept
-{
-  static_assert(kOctetsCount <= 8, "MacAddress::ToUint64() assumes kOctetsCount <= 8. Please refactor all the functions relying on this one.");
-  std::uint_fast64_t result{};
-
-  // Start by placing the first octet in the most significant byte.
+  static_assert(kOctetsCount <= 8, "MacAddress::operator<() algorithm was designed assuming kOctetsCount <= 8. Please re-write this function.");
+  // Combine the values into a single std::uint_fast64_t, starting by placing the first octet in the most significant byte.
+  std::uint_fast64_t thisAsUint64{};
+  std::uint_fast64_t otherAsUint64{};
   std::size_t shift = 64;
   for (std::size_t i = 0; i < kOctetsCount; ++i)
   {
     shift -= 8;
-    result |= m_octets[i] << shift;
+    thisAsUint64 |= m_octets[i] << shift;
+    otherAsUint64 |= t_other.m_octets[i] << shift;
   }
 
-  return result;
+  return thisAsUint64 < otherAsUint64;
 }
 
 constexpr void swap(MacAddress& t_left, MacAddress& t_right) noexcept

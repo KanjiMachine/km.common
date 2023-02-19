@@ -9,6 +9,10 @@
 #include "Time.h"
 
 #include "ConstexprUtils.h"
+#include "Hash/Fnv1a.h"
+
+// C++
+#include <utility>
 
 namespace km
 {
@@ -479,11 +483,22 @@ constexpr void Time<TStorageType, KUnitsPerDay>::GetParts(StorageType& t_year, S
 }
 
 template<typename TStorageType, TStorageType KUnitsPerDay>
-Time<TStorageType, KUnitsPerDay>& Time<TStorageType, KUnitsPerDay>::operator=(Time&& t_other) noexcept
+constexpr void Time<TStorageType, KUnitsPerDay>::Swap(Time& t_other) noexcept
 {
-  using Impl = detail_Time::Impl<StorageType, kUnitsPerDay>;
+  using std::swap;
+  swap(m_units, t_other.m_units);
+}
+
+template<typename TStorageType, TStorageType KUnitsPerDay>
+constexpr std::size_t Time<TStorageType, KUnitsPerDay>::GetHash() const noexcept
+{
+  return hash::fnv1a<std::size_t>(m_units);
+}
+
+template<typename TStorageType, TStorageType KUnitsPerDay>
+constexpr Time<TStorageType, KUnitsPerDay>& Time<TStorageType, KUnitsPerDay>::operator=(Time t_other) noexcept
+{
   m_units = t_other.m_units;
-  t_other.m_units = Impl::kInvalid;
 }
 
 template<typename TStorageType, TStorageType KUnitsPerDay>
@@ -496,5 +511,11 @@ template<typename TStorageType, TStorageType KUnitsPerDay>
 constexpr Time<TStorageType, KUnitsPerDay> operator-(Time<TStorageType, KUnitsPerDay> t_left, Time<TStorageType, KUnitsPerDay> t_right) noexcept
 {
   return Time<TStorageType, KUnitsPerDay>::FromUnits(t_left.m_units - t_right.m_units);
+}
+
+template<typename TStorageType, TStorageType KUnitsPerDay>
+constexpr void swap(Time<TStorageType, KUnitsPerDay>& t_left, Time<TStorageType, KUnitsPerDay>& t_right) noexcept
+{
+  t_left.Swap(t_right);
 }
 }

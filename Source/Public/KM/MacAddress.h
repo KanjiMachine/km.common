@@ -112,7 +112,7 @@ public:
 
   //! @brief Compute an hash for this object.
   //! @return The hash for this object.
-  std::size_t GetHash() const noexcept;
+  constexpr std::size_t GetHash() const noexcept;
 
   //! @brief Copy assignment operator.
   constexpr MacAddress& operator=(MacAddress) noexcept;
@@ -125,9 +125,6 @@ public:
 
   //! @brief Less-than operator.
   constexpr bool operator<(MacAddress) const noexcept;
-
-private:
-  constexpr std::uint_fast64_t ToUint64() const noexcept;
 
 private:
   std::array<std::uint8_t, kOctetsCount> m_octets;
@@ -143,7 +140,7 @@ constexpr void swap(MacAddress& t_left, MacAddress& t_right) noexcept;
 template<>
 struct std::hash<km::MacAddress>
 {
-  std::size_t operator()(km::MacAddress t_value) const noexcept { return t_value.GetHash(); }
+  constexpr std::size_t operator()(km::MacAddress t_value) const noexcept { return t_value.GetHash(); }
 };
 
 #include "MacAddress.inl"

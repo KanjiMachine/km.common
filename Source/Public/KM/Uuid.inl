@@ -10,8 +10,10 @@
 
 #include "ConstexprUtils.h"
 #include "Endian.h"
+#include "Hash/Fnv1a.h"
 
 // C++
+#include <array>
 #include <random>
 #include <utility>
 
@@ -194,7 +196,7 @@ constexpr Uuid Uuid::FromString(std::string_view t_string) noexcept
   return { highPart, lowPart };
 }
 
-inline Uuid Uuid::FromString(std::string_view t_string, bool& t_isSuccessful) noexcept
+constexpr Uuid Uuid::FromString(std::string_view t_string, bool& t_isSuccessful) noexcept
 {
   Uuid const uuid = Uuid::FromString(t_string);
   // If uuid is nil then t_string must be the nil UUID in canonical string format.
@@ -338,7 +340,7 @@ constexpr MacAddress Uuid::GetNode() const noexcept
   }
 }
 
-inline void Uuid::ToString(char* t_szOutString) const noexcept
+constexpr void Uuid::ToString(char* t_szOutString) const noexcept
 {
   // The steps here are the opposite of what FromString() does (iterate in reverse order).
   constexpr std::size_t kByteCount = ByteArrayLength();
@@ -386,7 +388,7 @@ inline std::string Uuid::ToString() const
   return result;
 }
 
-inline void Uuid::ToByteArray(std::byte* t_pBytes) const noexcept
+inline /*constexpr*/ void Uuid::ToByteArray(std::byte* t_pBytes) const noexcept
 {
   static_assert(CHAR_BIT == 8, "km::Uuid::ToByteArray() assumes 8-bit bytes, but a byte on the target platform has a different size.");
 
@@ -406,30 +408,46 @@ inline std::vector<std::byte> Uuid::ToByteArray() const
   return result;
 }
 
-inline Uuid& Uuid::operator=(Uuid&& t_other) noexcept
+constexpr void Uuid::Swap(Uuid& t_other) noexcept
 {
-  if (this != &t_other)
-  {
-    m_highPart = std::exchange(t_other.m_highPart, UINT64_C(0));
-    m_lowPart = std::exchange(t_other.m_lowPart, UINT64_C(0));
-  }
+  using std::swap;
+  swap(m_highPart, t_other.m_highPart);
+  swap(m_lowPart, t_other.m_lowPart);
+}
 
+constexpr std::size_t Uuid::GetHash() const noexcept
+{
+  return hash::Fnv1a<std::size_t>{}
+    .ProcessObject(m_highPart)
+    .ProcessObject(m_lowPart)
+    .Finalize();
+}
+
+constexpr Uuid& Uuid::operator=(Uuid t_other) noexcept
+{
+  m_highPart = t_other.m_highPart;
+  m_lowPart = t_other.m_lowPart;
   return *this;
 }
 
-constexpr bool Uuid::operator==(Uuid const& t_other) const noexcept
+constexpr bool Uuid::operator==(Uuid t_other) const noexcept
 {
   return (m_highPart == t_other.m_highPart) && (m_lowPart == t_other.m_lowPart);
 }
 
-constexpr bool Uuid::operator!=(Uuid const& t_other) const noexcept
+constexpr bool Uuid::operator!=(Uuid t_other) const noexcept
 {
   return !operator==(t_other);
 }
 
-constexpr bool Uuid::operator<(Uuid const& t_other) const noexcept
+constexpr bool Uuid::operator<(Uuid t_other) const noexcept
 {
   return (m_highPart < t_other.m_highPart) || ((m_highPart == t_other.m_highPart) && (m_lowPart < t_other.m_lowPart));
+}
+
+constexpr void swap(Uuid& t_left, Uuid& t_right) noexcept
+{
+  t_left.Swap(t_right);
 }
 
 inline namespace literals

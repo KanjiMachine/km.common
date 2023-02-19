@@ -10,6 +10,7 @@
 
 // C++
 #include <cstdint>
+#include <functional>
 #include <limits>
 #include <type_traits>
 
@@ -127,11 +128,16 @@ public:
   //! @param t_remainderUnits Input parameter that will be filled with the fractional part of the second, in time units.
   constexpr void GetParts(StorageType& t_year, StorageType& t_month, StorageType& t_day, StorageType& t_hour, StorageType& t_minute, StorageType& t_second, StorageType& t_remainderUnits) const noexcept;
 
-  //! Copy-assignment operator.
-  Time& operator=(Time const&) noexcept = default;
+  //! @brief Swap this object with another object.
+  //! @param t_other The object to swap with.
+  constexpr void Swap(Time& t_other) noexcept;
 
-  //! Move-assignment operator.
-  Time& operator=(Time&&) noexcept;
+  //! @brief Compute an hash for this object.
+  //! @return The hash for this object.
+  constexpr std::size_t GetHash() const noexcept;
+
+  //! Copy-assignment operator.
+  constexpr Time& operator=(Time) noexcept;
 
   //! Perform the sum of two time objects.
   friend constexpr Time<TStorageType, KUnitsPerDay> operator+<>(Time<TStorageType, KUnitsPerDay> t_left, Time<TStorageType, KUnitsPerDay> t_right) noexcept;
@@ -142,6 +148,12 @@ public:
 private:
   StorageType m_units;
 };
+
+//! @brief Swap two time objects.
+//! @param t_left The first time object.
+//! @param t_right The second time object.
+template<typename TStorageType, TStorageType KUnitsPerDay>
+constexpr void swap(Time<TStorageType, KUnitsPerDay>& t_left, Time<TStorageType, KUnitsPerDay>& t_right) noexcept;
 
 //! Time type with a precision of 1 day.
 template<typename TStorageType>
@@ -177,5 +189,12 @@ using NanoSeconds = Time<std::int64_t, Date<std::int64_t>::kSecondsPerDay * 1000
 static_assert(NanoSeconds::kHasSeconds, "NanoSeconds must be able to store seconds.");
 #endif
 }
+
+//! Specialization of std::hash for km::Time.
+template<typename TStorageType, TStorageType KUnitsPerDay>
+struct std::hash<km::Time<TStorageType, KUnitsPerDay>>
+{
+  constexpr std::size_t operator()(km::Time<TStorageType, KUnitsPerDay> t_value) const noexcept { return t_value.GetHash(); }
+};
 
 #include "Time.inl"

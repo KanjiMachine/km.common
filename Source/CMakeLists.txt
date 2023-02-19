@@ -60,10 +60,14 @@ set(
 	"TypeId.h"
 	"Uuid.h"
 	"Uuid.inl"
+	# Command line parsing utilities.
 	"CommandLine/Option.h"
 	"CommandLine/Option.inl"
 	"CommandLine/Parser.h"
 	"CommandLine/Parser.inl"
+	# Constexpr hash classes and functions (not part of the ConstexprUtils header).
+	"Hash/Fnv1a.h"
+	"Hash/Fnv1a.inl"
 )
 list(TRANSFORM PUBLIC_SOURCES PREPEND "${PUBLIC_PREFIX}/")
 

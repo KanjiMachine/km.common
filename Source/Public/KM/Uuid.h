@@ -80,7 +80,7 @@ public:
   //! @param t_string The string representation of an UUID to be converted.
   //! @param t_isSuccessful Output parameter that will be set to true upon successful conversion, or false otherwise.
   //! @return An Uuid object that corresponds to t_string, or the nil UUID if the conversion failed.
-  static Uuid FromString(std::string_view t_string, bool& t_isSuccessful) noexcept;
+  static constexpr Uuid FromString(std::string_view t_string, bool& t_isSuccessful) noexcept;
 
   //! Construct an Uuid object from an array of bytes.
   //! The bytes in an UUID are stored in network byte order (big-endian); however, for UUID variant 2, the first 3 fields of the canonical representation are stored little-endian.
@@ -124,7 +124,7 @@ public:
   //! The string representation is written to t_szOutString, which must be big enough to contain the representation.
   //! @see CanonicalStringLength().
   //! @param t_szOutString Buffer where to write the string representation of this UUID.
-  void ToString(char* t_szOutString) const noexcept;
+  constexpr void ToString(char* t_szOutString) const noexcept;
 
   //! Convert this UUID to its string representation using the canonical format 8-4-4-4-12.
   //! @return An std::string containing the string representation of this UUID.
@@ -135,27 +135,33 @@ public:
   //! @see ByteArrayLength().
   //! @see FromByteArray() about the endianness of the data in the resulting byte array.
   //! @param t_pBytes Byte array where to write the bytes of this UUID.
-  void ToByteArray(std::byte* t_pBytes) const noexcept;
+  //! @todo We need C++20 in order to make this constexpr.
+  /*constexpr*/ void ToByteArray(std::byte* t_pBytes) const noexcept;
 
   //! Convert this UUID to a byte array.
   //! @see FromByteArray() about the endianness of the data in the resulting byte array.
   //! @return A vector containing the bytes of this UUID.
   std::vector<std::byte> ToByteArray() const;
 
-  //! Copy-assignment operator.
-  Uuid& operator=(Uuid const&) noexcept = default;
+  //! @brief Swap this object with another object.
+  //! @param t_other The object to swap with.
+  constexpr void Swap(Uuid& t_other) noexcept;
 
-  //! Move-assignment operator.
-  Uuid& operator=(Uuid&&) noexcept;
+  //! @brief Compute an hash for this object.
+  //! @return The hash for this object.
+  constexpr std::size_t GetHash() const noexcept;
 
-  //! Compare two UUIDs for equality.
-  constexpr bool operator==(Uuid const&) const noexcept;
+  //! @brief Copy assignment operator.
+  constexpr Uuid& operator=(Uuid) noexcept;
 
-  //! Compare two UUIDs for inequality.
-  constexpr bool operator!=(Uuid const&) const noexcept;
+  //! @brief Equality operator.
+  constexpr bool operator==(Uuid) const noexcept;
 
-  //! Provide a total order for UUIDs.
-  constexpr bool operator<(Uuid const&) const noexcept;
+  //! @brief Inequality operator.
+  constexpr bool operator!=(Uuid) const noexcept;
+
+  //! @brief Less-than operator.
+  constexpr bool operator<(Uuid) const noexcept;
 
 private:
   //! Construct an UUID from the given high part and low part values.
@@ -167,6 +173,18 @@ private:
   std::uint64_t m_highPart;
   std::uint64_t m_lowPart;
 };
+
+//! @brief Swap two UUID objects.
+//! @param t_left The first UUID object.
+//! @param t_right The second UUID object.
+constexpr void swap(Uuid& t_left, Uuid& t_right) noexcept;
 }
+
+//! Specialization of std::hash for km::Uuid.
+template<>
+struct std::hash<km::Uuid>
+{
+  constexpr std::size_t operator()(km::Uuid t_value) const noexcept { return t_value.GetHash(); }
+};
 
 #include "Uuid.inl"

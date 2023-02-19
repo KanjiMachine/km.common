@@ -7,6 +7,7 @@
 #pragma once
 
 #include "BitMask.h"
+#include "Hash/Fnv1a.h"
 
 // C++
 #include <utility>
@@ -80,9 +81,9 @@ constexpr void BitMask<TEnum>::Swap(BitMask& t_value) noexcept
 }
 
 template<typename TEnum>
-std::size_t BitMask<TEnum>::GetHash() const noexcept
+constexpr std::size_t BitMask<TEnum>::GetHash() const noexcept
 {
-  return std::hash<ValueType>{}(m_value);
+  return hash::fnv1a<std::size_t>(m_value);
 }
 
 template<typename TEnum>
