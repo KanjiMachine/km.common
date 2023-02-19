@@ -8,23 +8,32 @@
 
 #include "Span.h"
 
+// C++
+#include <utility>
+
 namespace km
 {
 template<typename TElement>
-SpanIterator<TElement>::SpanIterator() :
-	SpanIterator(nullptr, nullptr)
+constexpr SpanIterator<TElement>::SpanIterator() noexcept :
+	SpanIterator{ nullptr, nullptr }
 {
 }
 
 template<typename TElement>
-SpanIterator<TElement>::SpanIterator(TElement* t_pCurrent, TElement* t_pEnd) :
-	m_pCurrent(t_pCurrent),
-	m_pEnd(t_pEnd)
+constexpr SpanIterator<TElement>::SpanIterator(TElement* t_pCurrent, TElement* t_pEnd) noexcept :
+	m_pCurrent{ t_pCurrent },
+	m_pEnd{ t_pEnd }
 {
 }
 
 template<typename TElement>
-void SpanIterator<TElement>::swap(SpanIterator& t_other)
+constexpr TElement* SpanIterator<TElement>::GetData() const noexcept
+{
+	return (m_pCurrent < m_pEnd) ? m_pCurrent : nullptr;
+}
+
+template<typename TElement>
+constexpr void SpanIterator<TElement>::Swap(SpanIterator& t_other) noexcept
 {
 	using std::swap;
 	swap(m_pCurrent, t_other.m_pCurrent);
@@ -32,115 +41,115 @@ void SpanIterator<TElement>::swap(SpanIterator& t_other)
 }
 
 template<typename TElement>
-bool SpanIterator<TElement>::operator==(SpanIterator t_other) const
+constexpr bool SpanIterator<TElement>::operator==(SpanIterator t_other) const noexcept
 {
 	return (m_pEnd - m_pCurrent) == (t_other.m_pEnd - t_other.m_pCurrent);
 }
 
 template<typename TElement>
-bool SpanIterator<TElement>::operator!=(SpanIterator t_other) const
+constexpr bool SpanIterator<TElement>::operator!=(SpanIterator t_other) const noexcept
 {
 	return !operator==(t_other);
 }
 
 template<typename TElement>
-bool SpanIterator<TElement>::operator<(SpanIterator t_other) const
+constexpr bool SpanIterator<TElement>::operator<(SpanIterator t_other) const noexcept
 {
 	return (m_pEnd == t_other.m_pEnd) && (m_pCurrent < t_other.m_pCurrent);
 }
 
 template<typename TElement>
-bool SpanIterator<TElement>::operator<=(SpanIterator t_other) const
+constexpr bool SpanIterator<TElement>::operator<=(SpanIterator t_other) const noexcept
 {
 	return (m_pEnd == t_other.m_pEnd) && (m_pCurrent <= t_other.m_pCurrent);
 }
 
 template<typename TElement>
-bool SpanIterator<TElement>::operator>(SpanIterator t_other) const
+constexpr bool SpanIterator<TElement>::operator>(SpanIterator t_other) const noexcept
 {
 	return (m_pEnd == t_other.m_pEnd) && (m_pCurrent > t_other.m_pCurrent);
 }
 
 template<typename TElement>
-bool SpanIterator<TElement>::operator>=(SpanIterator t_other) const
+constexpr bool SpanIterator<TElement>::operator>=(SpanIterator t_other) const noexcept
 {
 	return (m_pEnd == t_other.m_pEnd) && (m_pCurrent >= t_other.m_pCurrent);
 }
 
 template<typename TElement>
-typename SpanIterator<TElement>::reference SpanIterator<TElement>::operator*() const
+constexpr typename SpanIterator<TElement>::Reference SpanIterator<TElement>::operator*() const noexcept
 {
 	return *m_pCurrent;
 }
 
 template<typename TElement>
-typename SpanIterator<TElement>::pointer SpanIterator<TElement>::operator->() const
+constexpr typename SpanIterator<TElement>::Pointer SpanIterator<TElement>::operator->() const noexcept
 {
 	return m_pCurrent;
 }
 
 template<typename TElement>
-SpanIterator<TElement>& SpanIterator<TElement>::operator++()
+constexpr SpanIterator<TElement>& SpanIterator<TElement>::operator++() noexcept
 {
 	++m_pCurrent;
 	return *this;
 }
 
 template<typename TElement>
-SpanIterator<TElement> SpanIterator<TElement>::operator++(int)
+constexpr SpanIterator<TElement> SpanIterator<TElement>::operator++(int) noexcept
 {
 	return { m_pCurrent++, m_pEnd };
 }
 
 template<typename TElement>
-SpanIterator<TElement>& SpanIterator<TElement>::operator--()
+constexpr SpanIterator<TElement>& SpanIterator<TElement>::operator--() noexcept
 {
 	--m_pCurrent;
 	return *this;
 }
 
 template<typename TElement>
-SpanIterator<TElement> SpanIterator<TElement>::operator--(int)
+constexpr SpanIterator<TElement> SpanIterator<TElement>::operator--(int) noexcept
 {
 	return { m_pCurrent--, m_pEnd };
 }
 
 template<typename TElement>
 template<typename UElement, typename>
-SpanIterator<TElement>::operator SpanIterator<UElement>() const
+constexpr SpanIterator<TElement>::operator SpanIterator<UElement>() const noexcept
 {
 	return { m_pCurrent, m_pEnd };
 }
 
 template<typename TElement>
-Span<TElement>::Span() :
-	Span(nullptr, 0)
+constexpr Span<TElement>::Span() noexcept :
+	Span{ nullptr, 0 }
 {
 }
 
 template<typename TElement>
-Span<TElement>::Span(TElement* t_pBegin, std::size_t t_size) :
-	m_pBegin(t_pBegin),
-	m_size(t_size)
+constexpr Span<TElement>::Span(TElement* t_pBegin, std::size_t t_size) noexcept :
+	m_pBegin{ t_pBegin },
+	m_size{ t_size }
 {
 }
 
 template<typename TElement>
 template<std::size_t KSize>
-Span<TElement>::Span(TElement (&t_array)[KSize]) :
-	m_pBegin(t_array),
-	m_size(KSize)
+constexpr Span<TElement>::Span(TElement (&t_array)[KSize]) noexcept :
+	m_pBegin{ t_array },
+	m_size{ KSize }
 {
 }
 
 template<typename TElement>
-typename Span<TElement>::iterator Span<TElement>::begin() const
+constexpr typename Span<TElement>::Iterator Span<TElement>::GetBeginIterator() const noexcept
 {
 	return { m_pBegin, m_pBegin + m_size };
 }
 
 template<typename TElement>
-typename Span<TElement>::iterator Span<TElement>::end() const
+constexpr typename Span<TElement>::Iterator Span<TElement>::GetEndIterator() const noexcept
 {
 	// The iterator must be reversible, so we need to provide (potentially) valid pointers.
 	TElement* const pEnd = m_pBegin + m_size;
@@ -148,43 +157,43 @@ typename Span<TElement>::iterator Span<TElement>::end() const
 }
 
 template<typename TElement>
-typename Span<TElement>::const_iterator Span<TElement>::cbegin() const
+constexpr typename Span<TElement>::ConstIterator Span<TElement>::GetConstBeginIterator() const noexcept
 {
-	return begin();
+	return GetBeginIterator();
 }
 
 template<typename TElement>
-typename Span<TElement>::const_iterator Span<TElement>::cend() const
+constexpr typename Span<TElement>::ConstIterator Span<TElement>::GetConstEndIterator() const noexcept
 {
-	return end();
+	return GetEndIterator();
 }
 
 template<typename TElement>
-typename Span<TElement>::reverse_iterator Span<TElement>::rbegin() const
+constexpr typename Span<TElement>::ReverseIterator Span<TElement>::GetReverseBeginIterator() const noexcept
 {
-	return std::make_reverse_iterator(end());
+	return std::make_reverse_iterator(GetEndIterator());
 }
 
 template<typename TElement>
-typename Span<TElement>::reverse_iterator Span<TElement>::rend() const
+constexpr typename Span<TElement>::ReverseIterator Span<TElement>::GetReverseEndIterator() const noexcept
 {
-	return std::make_reverse_iterator(begin());
+	return std::make_reverse_iterator(GetBeginIterator());
 }
 
 template<typename TElement>
-typename Span<TElement>::const_reverse_iterator Span<TElement>::crbegin() const
+constexpr typename Span<TElement>::ConstReverseIterator Span<TElement>::GetConstReverseBeginIterator() const noexcept
 {
-	return rbegin();
+	return GetReverseBeginIterator();
 }
 
 template<typename TElement>
-typename Span<TElement>::const_reverse_iterator Span<TElement>::crend() const
+constexpr typename Span<TElement>::ConstReverseIterator Span<TElement>::GetConstReverseEndIterator() const noexcept
 {
-	return rend();
+	return GetReverseEndIterator();
 }
 
 template<typename TElement>
-void Span<TElement>::swap(Span& t_other)
+constexpr void Span<TElement>::Swap(Span& t_other) noexcept
 {
 	using std::swap;
 	swap(m_pBegin, t_other.m_pBegin);
@@ -192,64 +201,117 @@ void Span<TElement>::swap(Span& t_other)
 }
 
 template<typename TElement>
-typename Span<TElement>::size_type Span<TElement>::size() const
+constexpr typename Span<TElement>::SizeType Span<TElement>::GetSize() const noexcept
 {
 	return m_size;
 }
 
 template<typename TElement>
-typename Span<TElement>::size_type Span<TElement>::max_size() const
-{
-	// Spans are not resizable anyway.
-	return size();
-}
-
-template<typename TElement>
-bool Span<TElement>::empty() const
+constexpr bool Span<TElement>::IsEmpty() const noexcept
 {
 	return (m_size == 0);
 }
 
 template<typename TElement>
-bool Span<TElement>::operator==(Span const& t_other) const
+constexpr bool Span<TElement>::operator==(Span t_other) const noexcept
 {
 	return (m_pBegin == t_other.m_pBegin) && (m_size == t_other.m_size);
 }
 
 template<typename TElement>
-bool Span<TElement>::operator!=(Span const& t_other) const
+constexpr bool Span<TElement>::operator!=(Span t_other) const noexcept
 {
 	return !operator==(t_other);
 }
 
 template<typename TElement>
-typename Span<TElement>::reference Span<TElement>::operator[](std::size_t t_index)
-{
-	return *(m_pBegin + t_index);
-}
-
-template<typename TElement>
-typename Span<TElement>::const_reference Span<TElement>::operator[](std::size_t t_index) const
+constexpr typename Span<TElement>::Reference Span<TElement>::operator[](std::size_t t_index) const noexcept
 {
 	return *(m_pBegin + t_index);
 }
 
 template<typename TElement>
 template<typename UElement, typename>
-Span<TElement>::operator Span<UElement>() const
+constexpr Span<TElement>::operator Span<UElement>() const noexcept
 {
 	return { m_pBegin, m_size };
 }
 
 template<typename TElement>
-void swap(SpanIterator<TElement>& t_left, SpanIterator<TElement>& t_right)
+constexpr void swap(SpanIterator<TElement>& t_left, SpanIterator<TElement>& t_right) noexcept
 {
-	t_left.swap(t_right);
+	t_left.Swap(t_right);
 }
 
 template<typename TElement>
-void swap(Span<TElement>& t_left, Span<TElement>& t_right)
+constexpr void swap(Span<TElement>& t_left, Span<TElement>& t_right) noexcept
 {
-	t_left.swap(t_right);
+	t_left.Swap(t_right);
+}
+
+template<typename TElement>
+constexpr typename Span<TElement>::Iterator begin(Span<TElement> const& t_container) noexcept
+{
+	return t_container.GetBeginIterator();
+}
+
+template<typename TElement>
+constexpr typename Span<TElement>::Iterator end(Span<TElement> const& t_container) noexcept
+{
+	return t_container.GetEndIterator();
+}
+
+template<typename TElement>
+constexpr typename Span<TElement>::ConstIterator cbegin(Span<TElement> const& t_container) noexcept
+{
+	return t_container.GetConstBeginIterator();
+}
+
+template<typename TElement>
+constexpr typename Span<TElement>::ConstIterator cend(Span<TElement> const& t_container) noexcept
+{
+	return t_container.GetConstEndIterator();
+}
+
+template<typename TElement>
+constexpr typename Span<TElement>::ReverseIterator rbegin(Span<TElement> const& t_container) noexcept
+{
+	return t_container.GetReverseBeginIterator();
+}
+
+template<typename TElement>
+constexpr typename Span<TElement>::ReverseIterator rend(Span<TElement> const& t_container) noexcept
+{
+	return t_container.GetReverseEndIterator();
+}
+
+template<typename TElement>
+constexpr typename Span<TElement>::ConstReverseIterator crbegin(Span<TElement> const& t_container) noexcept
+{
+	return t_container.GetConstReverseBeginIterator();
+}
+
+template<typename TElement>
+constexpr typename Span<TElement>::ConstReverseIterator crend(Span<TElement> const& t_container) noexcept
+{
+	return t_container.GetConstReverseEndIterator();
+}
+
+template<typename TElement>
+constexpr std::size_t size(Span<TElement> const& t_container) noexcept
+{
+	return t_container.GetSize();
+}
+
+template<typename TElement>
+constexpr bool empty(Span<TElement> const& t_container) noexcept
+{
+	return t_container.IsEmpty();
+}
+
+template<typename TElement>
+constexpr TElement* data(Span<TElement> const& t_container) noexcept
+{
+	return t_container.GetBeginIterator().GetData();
 }
 }

@@ -669,7 +669,7 @@ EParseResult Parser<TParameters>::ParseInternal(TParameters& t_outParameters, km
   std::size_t currentPositionalArgumentIndex = 0;
   bool currentPositionalArgumentIsMultiArgument = false;
 
-  for (std::size_t i = 0, count = t_commandLineArguments.size(); i < count; ++i)
+  for (std::size_t i = 0, count = t_commandLineArguments.GetSize(); i < count; ++i)
   {
     std::string_view const argument = t_commandLineArguments[i];
     switch (state)
