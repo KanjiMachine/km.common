@@ -1,0 +1,126 @@
+//!
+//! @file   KM/StringView.inl
+//! @author KanjiMachine
+//! @brief  Custom string view class.
+//!
+
+#pragma once
+
+#include "StringView.h"
+
+#include "Hash/Fnv1a.h"
+
+// C++
+#include <utility>
+
+namespace km
+{
+template<typename TChar, typename TCharTraits>
+constexpr typename BasicStringView<TChar, TCharTraits>::SizeType BasicStringView<TChar, TCharTraits>::GetLength() const noexcept
+{
+	return GetSize();
+}
+
+template<typename TChar, typename TCharTraits>
+constexpr void BasicStringView<TChar, TCharTraits>::Swap(BasicStringView& t_other) noexcept
+{
+	Span::Swap(t_other);
+}
+
+template<typename TChar, typename TCharTraits>
+constexpr std::size_t BasicStringView<TChar, TCharTraits>::GetHash() const noexcept
+{
+	return hash::fnv1a(Span{ reinterpret_cast<std::byte const*>(GetData()), GetLength() });
+}
+
+template<typename TChar, typename TCharTraits>
+constexpr bool BasicStringView<TChar, TCharTraits>::operator==(BasicStringView t_other) const noexcept
+{
+	return Span::operator==(t_other);
+}
+
+template<typename TChar, typename TCharTraits>
+constexpr bool BasicStringView<TChar, TCharTraits>::operator!=(BasicStringView t_other) const noexcept
+{
+	return Span::operator!=(t_other);
+}
+
+template<typename TChar, typename TCharTraits>
+template<typename UChar, typename UCharTraits, typename>
+constexpr BasicStringView<TChar, TCharTraits>::operator BasicStringView<UChar, UCharTraits>() const noexcept
+{
+	return { GetData(), GetLength() };
+}
+
+template<typename TChar, typename TCharTraits>
+constexpr void swap(BasicStringView<TChar, TCharTraits>& t_left, BasicStringView<TChar, TCharTraits>& t_right) noexcept
+{
+	t_left.Swap(t_right);
+}
+
+template<typename TChar, typename TCharTraits>
+constexpr typename BasicStringView<TChar, TCharTraits>::Iterator begin(BasicStringView<TChar, TCharTraits> const& t_container) noexcept
+{
+	return t_container.GetBeginIterator();
+}
+
+template<typename TChar, typename TCharTraits>
+constexpr typename BasicStringView<TChar, TCharTraits>::Iterator end(BasicStringView<TChar, TCharTraits> const& t_container) noexcept
+{
+	return t_container.GetEndIterator();
+}
+
+template<typename TChar, typename TCharTraits>
+constexpr typename BasicStringView<TChar, TCharTraits>::ConstIterator cbegin(BasicStringView<TChar, TCharTraits> const& t_container) noexcept
+{
+	return t_container.GetConstBeginIterator();
+}
+
+template<typename TChar, typename TCharTraits>
+constexpr typename BasicStringView<TChar, TCharTraits>::ConstIterator cend(BasicStringView<TChar, TCharTraits> const& t_container) noexcept
+{
+	return t_container.GetConstEndIterator();
+}
+
+template<typename TChar, typename TCharTraits>
+constexpr typename BasicStringView<TChar, TCharTraits>::ReverseIterator rbegin(BasicStringView<TChar, TCharTraits> const& t_container) noexcept
+{
+	return t_container.GetReverseBeginIterator();
+}
+
+template<typename TChar, typename TCharTraits>
+constexpr typename BasicStringView<TChar, TCharTraits>::ReverseIterator rend(BasicStringView<TChar, TCharTraits> const& t_container) noexcept
+{
+	return t_container.GetReverseEndIterator();
+}
+
+template<typename TChar, typename TCharTraits>
+constexpr typename BasicStringView<TChar, TCharTraits>::ConstReverseIterator crbegin(BasicStringView<TChar, TCharTraits> const& t_container) noexcept
+{
+	return t_container.GetConstReverseBeginIterator();
+}
+
+template<typename TChar, typename TCharTraits>
+constexpr typename BasicStringView<TChar, TCharTraits>::ConstReverseIterator crend(BasicStringView<TChar, TCharTraits> const& t_container) noexcept
+{
+	return t_container.GetConstReverseEndIterator();
+}
+
+template<typename TChar, typename TCharTraits>
+constexpr std::size_t size(BasicStringView<TChar, TCharTraits> const& t_container) noexcept
+{
+	return t_container.GetSize();
+}
+
+template<typename TChar, typename TCharTraits>
+constexpr bool empty(BasicStringView<TChar, TCharTraits> const& t_container) noexcept
+{
+	return t_container.IsEmpty();
+}
+
+template<typename TChar, typename TCharTraits>
+constexpr TChar* data(BasicStringView<TChar, TCharTraits> const& t_container) noexcept
+{
+	return t_container.GetData();
+}
+}

@@ -105,8 +105,8 @@ public:
 	using ReverseIterator = std::reverse_iterator<Iterator>;
 	using ConstReverseIterator = std::reverse_iterator<ConstIterator>;
 	using ValueType = typename std::iterator_traits<Iterator>::value_type;
-	using Reference = typename std::iterator_traits<Iterator>::reference;
-	using ConstReference = typename std::iterator_traits<ConstIterator>::reference;
+	using ReferenceType = typename std::iterator_traits<Iterator>::reference;
+	using ConstReferenceType = typename std::iterator_traits<ConstIterator>::reference;
 	using DifferenceType = typename std::iterator_traits<Iterator>::difference_type;
 	using SizeType = std::make_unsigned_t<DifferenceType>;
 
@@ -116,8 +116,8 @@ public:
 	using reverse_iterator = ReverseIterator;
 	using const_reverse_iterator = ConstReverseIterator;
 	using value_type = ValueType;
-	using reference = Reference;
-	using const_reference = ConstReference;
+	using reference = ReferenceType;
+	using const_reference = ConstReferenceType;
 	using difference_type = DifferenceType;
 	using size_type = SizeType;
 
@@ -190,7 +190,7 @@ public:
 	constexpr bool operator!=(Span t_other) const noexcept;
 
 	//! @brief Array element access operator for spans.
-	constexpr Reference operator[](std::size_t t_index) const noexcept;
+	constexpr ReferenceType operator[](std::size_t t_index) const noexcept;
 
 	// @brief Conversion operator from span of non-const elements to span of const elements.
 	template<typename UElement, typename = std::enable_if_t<!std::is_same_v<TElement, UElement>&& std::is_same_v<TElement const, UElement>>>

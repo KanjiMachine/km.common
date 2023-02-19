@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include "../Span.h"
+
 // C++
 #include <cstddef>
 #include <type_traits>
@@ -33,17 +35,15 @@ public:
 	//! @return The basis used by this hasher.
 	static constexpr ValueType Basis() noexcept;
 
-	//! @brief Feed a block of bytes to this hasher.
-	//! @param t_pBytes Pointer to the block of bytes to be processed by this hasher.
-	//! @param t_length Length of the block of bytes.
+	//! @brief Feed a span of bytes to this hasher.
+	//! @param t_bytes The span of bytes to process.
 	//! @return this.
-	constexpr Fnv1a& ProcessData(std::byte const* t_pBytes, std::size_t t_length) & noexcept;
+	constexpr Fnv1a& ProcessBytes(Span<std::byte const> t_bytes) & noexcept;
 
-	//! @brief Feed a block of bytes to this hasher.
-	//! @param t_pBytes Pointer to the block of bytes to be processed by this hasher.
-	//! @param t_length Length of the block of bytes.
+	//! @brief Feed a span of bytes to this hasher.
+	//! @param t_bytes The span of bytes to process.
 	//! @return this.
-	constexpr Fnv1a ProcessData(std::byte const* t_pBytes, std::size_t t_length) && noexcept;
+	constexpr Fnv1a ProcessBytes(Span<std::byte const> t_bytes) && noexcept;
 
 	//! @brief Feed a trivially copyable object to this hasher.
 	//! @param t_object The object whose object representation will be processed.
@@ -65,19 +65,18 @@ private:
 	ValueType m_result;
 };
 
-//! @brief Computes the hash of a block of bytes using the Fowler-Noll-Vo hashing algorithm FNV-1a.
+//! @brief Computes the hash of a span of bytes using the Fowler-Noll-Vo hashing algorithm FNV-1a.
 //! @tparam T The hash result type.
-//! @param t_pBytes Pointer to the block of bytes to hash.
-//! @param t_length Length of the block of bytes to hash.
-//! @return The FNV-1a hash of the given block of bytes.
+	//! @param t_bytes The span of bytes to process.
+//! @return The FNV-1a hash of the given span of bytes.
 template<typename T, typename = std::enable_if_t<std::is_integral_v<T>>>
-constexpr T fnv1a(std::byte const* t_pBytes, std::size_t t_length) noexcept;
+constexpr T fnv1a(Span<std::byte const> t_bytes) noexcept;
 
 //! @brief Computes the hash of the object representation of a trivially copyable object using the Fowler-Noll-Vo hashing algorithm FNV-1a.
 //! @tparam T The hash result type.
 //! @param t_object The object whose object representation will be processed.
 //! @return The FNV-1a hash of the given object's object representation.
-template<typename T, typename U, typename = std::enable_if_t<std::is_integral_v<T> && std::is_trivially_copyable_v<U>>>
+template<typename T, typename U, typename = std::enable_if_t<std::is_integral_v<T> && std::is_trivially_copyable_v<U> && !std::is_same_v<U, Span<std::byte const>>>>
 constexpr T fnv1a(U const& t_object) noexcept;
 }
 

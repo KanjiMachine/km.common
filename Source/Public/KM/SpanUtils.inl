@@ -47,7 +47,7 @@ constexpr Span<TElement> toSpan(std::array<TElement, KSize>& t_array)
   }
   else
   {
-    return { nullptr, 0 };
+    return {};
   }
 }
 
@@ -60,7 +60,7 @@ constexpr Span<TElement const> toSpan(std::array<TElement, KSize> const& t_array
   }
   else
   {
-    return { nullptr, 0 };
+    return {};
   }
 }
 

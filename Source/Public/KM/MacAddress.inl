@@ -10,6 +10,8 @@
 
 #include "ConstexprUtils.h"
 #include "Hash/Fnv1a.h"
+#include "Span.h"
+#include "StringViewUtils.h"
 
 // C++
 #include <cstring>
@@ -58,12 +60,12 @@ constexpr MacAddress MacAddress::Broadcast() noexcept
   return MacAddress{ 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF };
 }
 
-constexpr std::optional<MacAddress> MacAddress::FromString(std::string_view t_string) noexcept
+constexpr std::optional<MacAddress> MacAddress::FromString(ConstStringView t_string) noexcept
 {
-  constexpr std::size_t kLength{ StringLength() };
-  if (t_string.length() != kLength)
+  // Check that the string view has the correct size.
+  constexpr std::size_t kLength = StringLength();
+  if (t_string.GetLength() != kLength)
   {
-    // Invalid format.
     return {};
   }
 
@@ -108,7 +110,7 @@ constexpr std::optional<MacAddress> MacAddress::FromString(std::string_view t_st
 
   if (j != (2 * kOctetsCount))
   {
-    // This should never happen; it means that the reference string has an incorrect format (it must contain exactly 2*byteCount '0's).
+    // This should never happen; it means that the reference string has an incorrect format (it must contain exactly 2*kOctetsCount '0's).
     return {};
   }
 
@@ -142,18 +144,25 @@ constexpr std::uint8_t MacAddress::GetOctet(std::size_t t_index) const noexcept
   return 0;
 }
 
-constexpr void MacAddress::ToString(char* t_szOutString) const noexcept
+constexpr bool MacAddress::ToString(StringView t_string) const noexcept
 {
+  // Check that the string buffer is big enough.
+  constexpr std::size_t kLength = StringLength();
+  if (t_string.GetLength() < kLength)
+  {
+    return false;
+  }
+
   // The steps here are the opposite of what FromString() does (iterate in reverse order).
-  constexpr std::size_t kLength{ StringLength() };
-  std::size_t j = (2 * kOctetsCount) - 1;
+  std::size_t j = 2 * kOctetsCount;
   for (std::size_t i = kLength; i-- > 0;)
   {
-    char& c = t_szOutString[i];
+    char& c = t_string[i];
     char const ref = detail_MacAddress::kZeroMacAddressString[i];
     if (ref == '0')
     {
       // Put an hex digit.
+      --j;
       std::size_t const k = j / 2;
       int d;
       if (j & 1)
@@ -167,7 +176,6 @@ constexpr void MacAddress::ToString(char* t_szOutString) const noexcept
         d = (m_octets[k] & 0xF0) >> 4;
       }
       c = hexDigitToChar(d);
-      --j;
     }
     else
     {
@@ -175,13 +183,26 @@ constexpr void MacAddress::ToString(char* t_szOutString) const noexcept
       c = ref;
     }
   }
+
+  if (j != 0)
+  {
+    // This should never happen; it means that the reference string has an incorrect format (it must contain exactly 2*kOctetsCount '0's).
+    return false;
+  }
+
+  return true;
 }
 
 inline std::string MacAddress::ToString() const
 {
-  constexpr std::size_t kLength{ StringLength() };
+  constexpr std::size_t kLength = StringLength();
+  // Using brace initialization would pick the std::initializer_list constructor, which has different semantics.
   std::string result(kLength, '\0');
-  ToString(result.data());
+  if (!ToString(toStringView(result)))
+  {
+    return {};
+  }
+
   return result;
 }
 
@@ -193,7 +214,7 @@ constexpr void MacAddress::Swap(MacAddress& t_other) noexcept
 
 constexpr std::size_t MacAddress::GetHash() const noexcept
 {
-  return hash::fnv1a<std::size_t>(reinterpret_cast<std::byte const*>(m_octets.data()), kOctetsCount * sizeof(std::uint8_t));
+  return hash::fnv1a<std::size_t>(Span{ reinterpret_cast<std::byte const*>(m_octets.data()), kOctetsCount * sizeof(std::uint8_t) });
 }
 
 constexpr MacAddress& MacAddress::operator=(MacAddress t_other) noexcept

@@ -231,7 +231,7 @@ constexpr bool Span<TElement>::operator!=(Span t_other) const noexcept
 }
 
 template<typename TElement>
-constexpr typename Span<TElement>::Reference Span<TElement>::operator[](std::size_t t_index) const noexcept
+constexpr typename Span<TElement>::ReferenceType Span<TElement>::operator[](std::size_t t_index) const noexcept
 {
 	return *(m_pBegin + t_index);
 }

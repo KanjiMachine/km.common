@@ -10,7 +10,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
-#include <string_view>
 #include <type_traits>
 
 namespace km
@@ -46,30 +45,15 @@ constexpr int strncasecmp(char const* t_szLeft, char const* t_szRight, std::size
 //! @return The length of t_szString.
 constexpr std::size_t strlen(char const* t_szString) noexcept;
 
+//! Constexpr variant of std::wcslen.
+//! @param t_szString The string.
+//! @return The length of t_szString.
+constexpr std::size_t wcslen(wchar_t const* t_szString) noexcept;
+
 //! Constexpr variant of std::isspace that is locale-independent.
 //! @param t_ch The char to check.
 //! @return A non-zero value if t_ch is a whitespace character, 0 otherwise.
 constexpr int isspace(int t_ch) noexcept;
-
-//! Trim leading and trailing whitespace chars from a string view.
-//! Whitespace is detected in a locale-independent manner.
-//! @param t_view The string to trim.
-//! @return A string view over t_view, with leading and trailing whitespaces removed.
-template<typename TChar>
-constexpr std::basic_string_view<TChar> trim(std::basic_string_view<TChar> t_view) noexcept;
-
-//! Trim leading and trailing whitespace chars from a string.
-//! Whitespace is detected in a locale-independent manner.
-//! @param t_string The string to trim.
-//! @return An string view over t_string, with leading and trailing whitespaces removed.
-//! @note This function can be actually constexpr-evaluated starting from C++20, as it requires
-//!       std::basic_string::data() and std::basic_string::size() to be constexpr (as well as the constructor).
-template<typename TChar, typename TTraits, typename TAllocator>
-constexpr std::basic_string_view<TChar> trim(std::basic_string<TChar, TTraits, TAllocator> const& t_string) noexcept;
-
-//! Disable trim with temporary strings, since std::string_view doesn't own the referenced memory.
-template<typename TChar, typename TTraits, typename TAllocator>
-std::basic_string_view<TChar> trim(std::basic_string<TChar, TTraits, TAllocator> const&&) = delete;
 
 //! Compute the size of a C-style array.
 //! @param t_array The array.

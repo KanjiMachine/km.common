@@ -86,13 +86,22 @@ constexpr int strncasecmp(char const* t_szLeft, char const* t_szRight, std::size
 
 constexpr std::size_t strlen(char const* t_szString) noexcept
 {
-  std::size_t length = 0;
-  while (*t_szString)
+  char const* pEnd = t_szString;
+  while (*pEnd)
   {
-    ++length;
-    ++t_szString;
+    ++pEnd;
   }
-  return length;
+  return pEnd - t_szString;
+}
+
+constexpr std::size_t wcslen(wchar_t const* t_szString) noexcept
+{
+  wchar_t const* pEnd = t_szString;
+  while (*pEnd)
+  {
+    ++pEnd;
+  }
+  return pEnd - t_szString;
 }
 
 constexpr int isspace(int t_ch) noexcept
@@ -104,30 +113,6 @@ constexpr int isspace(int t_ch) noexcept
     || (c == '\r')  // Carriage return (0x0d)
     || (c == '\t')  // Horizontal tab (0x09)
     || (c == '\v'); // Vertical tab (0x0b)
-}
-
-template<typename TChar>
-constexpr std::basic_string_view<TChar> trim(std::basic_string_view<TChar> t_view) noexcept
-{
-  std::size_t left = 0;
-  while ((left < t_view.size()) && isspace((unsigned char)(t_view[left])))
-  {
-    ++left;
-  }
-
-  std::size_t right = t_view.size() - 1;
-  while ((right >= left) && isspace((unsigned char)(t_view[right])))
-  {
-    --right;
-  }
-
-  return { t_view.data() + left, (right - left + 1) };
-}
-
-template<typename TChar, typename TTraits, typename TAllocator>
-constexpr std::basic_string_view<TChar> trim(std::basic_string<TChar, TTraits, TAllocator> const& t_string) noexcept
-{
-  return trim(std::basic_string_view<TChar>{ t_string.data(), t_string.size() });
 }
 
 template<typename T, std::size_t KSize>

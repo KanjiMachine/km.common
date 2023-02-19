@@ -12,6 +12,7 @@
 #include "Endian.h"
 #include "Hash/Fnv1a.h"
 #include "SpanUtils.h"
+#include "StringViewUtils.h"
 
 // C++
 #include <array>
@@ -135,17 +136,17 @@ constexpr Uuid Uuid::Nil() noexcept
   return {};
 }
 
-constexpr std::optional<Uuid> Uuid::FromString(std::string_view t_string) noexcept
+constexpr std::optional<Uuid> Uuid::FromString(ConstStringView t_string) noexcept
 {
-  constexpr std::size_t kByteCount{ ByteArrayLength() };
-  constexpr std::size_t kLength{ CanonicalStringLength() };
-  if (t_string.length() != kLength)
+  // Check that the string view has the correct size.
+  constexpr std::size_t kLength = CanonicalStringLength();
+  if (t_string.GetLength() != kLength)
   {
-    // Invalid format.
     return {};
   }
 
   // The content of kNilUuidCanonicalFormat drives the parsing logic.
+  constexpr std::size_t kByteCount = ByteArrayLength();
   std::uint64_t highPart = 0;
   std::uint64_t lowPart = 0;
   std::size_t j = 0;
@@ -190,7 +191,7 @@ constexpr std::optional<Uuid> Uuid::FromString(std::string_view t_string) noexce
 
   if (j != (2 * kByteCount))
   {
-    // This should never happen; it means that the reference string has an incorrect format (it must contain exactly 2*byteCount '0's).
+    // This should never happen; it means that the reference string has an incorrect format (it must contain exactly 2*kByteCount '0's).
     return {};
   }
 
@@ -347,21 +348,28 @@ constexpr MacAddress Uuid::GetNode() const noexcept
   }
 }
 
-constexpr void Uuid::ToString(char* t_szOutString) const noexcept
+constexpr bool Uuid::ToString(StringView t_string) const noexcept
 {
+  // Check that the string buffer is big enough.
+  constexpr std::size_t kLength = CanonicalStringLength();
+  if (t_string.GetLength() < kLength)
+  {
+    return false;
+  }
+
   // The steps here are the opposite of what FromString() does (iterate in reverse order).
   constexpr std::size_t kByteCount = ByteArrayLength();
-  constexpr std::size_t kLength = CanonicalStringLength();
   std::uint64_t highPart = m_highPart;
   std::uint64_t lowPart = m_lowPart;
-  std::size_t j = 2 * kByteCount - 1;
+  std::size_t j = 2 * kByteCount;
   for (std::size_t i = kLength; i-- > 0;)
   {
-    char& c = t_szOutString[i];
+    char& c = t_string[i];
     char const ref = detail_Uuid::kNilUuidCanonicalFormat[i];
     if (ref == '0')
     {
       // Put an hex digit.
+      --j;
       int d;
       if (j < kByteCount)
       {
@@ -376,7 +384,6 @@ constexpr void Uuid::ToString(char* t_szOutString) const noexcept
         lowPart >>= 4;
       }
       c = hexDigitToChar(d);
-      --j;
     }
     else
     {
@@ -384,6 +391,14 @@ constexpr void Uuid::ToString(char* t_szOutString) const noexcept
       c = ref;
     }
   }
+
+  if (j != 0)
+  {
+    // This should never happen; it means that the reference string has an incorrect format (it must contain exactly 2*kByteCount '0's).
+    return false;
+  }
+
+  return true;
 }
 
 inline std::string Uuid::ToString() const
@@ -391,7 +406,11 @@ inline std::string Uuid::ToString() const
   constexpr std::size_t kLength = CanonicalStringLength();
   // Using brace initialization would pick the std::initializer_list constructor, which has different semantics.
   std::string result(kLength, '\0');
-  ToString(result.data());
+  if (!ToString(toStringView(result)))
+  {
+    return {};
+  }
+
   return result;
 }
 

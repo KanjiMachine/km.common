@@ -7,6 +7,7 @@
 #pragma once
 
 #include "Platform.h"
+#include "StringView.h"
 
 // C++
 #include <array>
@@ -15,7 +16,6 @@
 #include <functional>
 #include <optional>
 #include <string>
-#include <string_view>
 
 #if !KM_HAS_UINT8
 #error km::MacAddress requires 8-bit integer type std::uint8_t, but the target platform doesn't define it.
@@ -75,7 +75,7 @@ public:
   //! This is similar to operator""_mac, but if t_string is not a valid MAC address then it returns the zero address, no exception is thrown.
   //! @param t_string The string representation of a MAC address to be converted.
   //! @return A valid optional containing the MAC address object corresponding to t_string on success; an invalid optional otherwise.
-  static constexpr std::optional<MacAddress> FromString(std::string_view t_string) noexcept;
+  static constexpr std::optional<MacAddress> FromString(ConstStringView t_string) noexcept;
 
   //! @return true if this address represents a locally administered address (LLA), false otherwise.
   constexpr bool IsLla() const noexcept;
@@ -92,9 +92,9 @@ public:
   constexpr std::uint8_t GetOctet(std::size_t t_index) const noexcept;
 
   //! Convert this MAC address to its string representation (IEEE 802).
-  //! @param t_szOutString Where to write the string representation of this MAC address; the buffer must be big enough to contain the representation.
+  //! @param t_string Where to write the string representation of this MAC address; the buffer must be big enough to contain the representation.
   //! @return true if the string representation was written successfully; false otherwise (e.g. string buffer too small).
-  constexpr void ToString(char* t_szOutString) const noexcept;
+  constexpr bool ToString(StringView t_string) const noexcept;
 
   //! Convert this MAC address to its string representation (IEEE 802).
   //! @return An std::string containing the string representation of this MAC address.

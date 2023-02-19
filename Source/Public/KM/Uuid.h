@@ -9,6 +9,7 @@
 #include "MacAddress.h"
 #include "Platform.h"
 #include "Span.h"
+#include "StringView.h"
 #include "Time.h"
 
 // C++
@@ -17,7 +18,6 @@
 #include <functional>
 #include <optional>
 #include <string>
-#include <string_view>
 #include <vector>
 
 #if !KM_HAS_UINT64
@@ -75,7 +75,7 @@ public:
   //! This is similar to operator""_uuid, but if the given string is not a valid UUID representation then it returns the nil UUID, no exception is thrown.
   //! @param t_string The string representation of an UUID to be converted.
   //! @return A valid optional containing the UUID object corresponding to t_string on success; an invalid optional otherwise.
-  static constexpr std::optional<Uuid> FromString(std::string_view t_string) noexcept;
+  static constexpr std::optional<Uuid> FromString(ConstStringView t_string) noexcept;
 
   //! Construct an Uuid object from an array of bytes.
   //! The bytes in an UUID are stored in network byte order (big-endian); however, for UUID variant 2, the first 3 fields of the canonical representation are stored little-endian.
@@ -116,10 +116,9 @@ public:
   constexpr MacAddress GetNode() const noexcept;
 
   //! Convert this UUID to its string representation using the canonical format 8-4-4-4-12.
-  //! The string representation is written to t_szOutString, which must be big enough to contain the representation.
-  //! @see CanonicalStringLength().
-  //! @param t_szOutString Buffer where to write the string representation of this UUID.
-  constexpr void ToString(char* t_szOutString) const noexcept;
+  //! @param t_string Where to write the string representation of this UUID; the buffer must be big enough to contain the representation.
+  //! @return true if the string representation was written successfully; false otherwise (e.g. string buffer too small).
+  constexpr bool ToString(StringView t_string) const noexcept;
 
   //! Convert this UUID to its string representation using the canonical format 8-4-4-4-12.
   //! @return An std::string containing the string representation of this UUID.
