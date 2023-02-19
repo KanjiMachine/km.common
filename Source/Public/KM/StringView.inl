@@ -11,6 +11,7 @@
 #include "Hash/Fnv1a.h"
 
 // C++
+#include <algorithm>
 #include <utility>
 
 namespace km
@@ -22,27 +23,55 @@ constexpr typename BasicStringView<TChar, TCharTraits>::SizeType BasicStringView
 }
 
 template<typename TChar, typename TCharTraits>
+constexpr BasicStringView<TChar, TCharTraits> BasicStringView<TChar, TCharTraits>::SubString(SizeType t_fromPos, SizeType t_length) const noexcept
+{
+	std::size_t const length = GetLength();
+	if ((t_length == 0) || (t_fromPos >= length))
+	{
+		return {};
+	}
+
+	return { GetData() + t_fromPos, std::min(t_length, length - t_fromPos) };
+}
+
+template<typename TChar, typename TCharTraits>
+constexpr typename BasicStringView<TChar, TCharTraits>::SizeType BasicStringView<TChar, TCharTraits>::FindFirstOf(TChar t_char, SizeType t_fromPos) const noexcept
+{
+	TChar const* const pBegin = GetData();
+	TChar const* const pEnd = pBegin + GetLength();
+	for (TChar const* pCurrent = pBegin + t_fromPos; pCurrent < pEnd; ++pCurrent)
+	{
+		if (*pCurrent == t_char)
+		{
+			return pCurrent - pBegin;
+		}
+	}
+
+	return kNoPosition;
+}
+
+template<typename TChar, typename TCharTraits>
 constexpr void BasicStringView<TChar, TCharTraits>::Swap(BasicStringView& t_other) noexcept
 {
-	Span::Swap(t_other);
+	Base::Swap(t_other);
 }
 
 template<typename TChar, typename TCharTraits>
 constexpr std::size_t BasicStringView<TChar, TCharTraits>::GetHash() const noexcept
 {
-	return hash::fnv1a(Span{ reinterpret_cast<std::byte const*>(GetData()), GetLength() });
+	return hash::fnv1a<std::size_t>({ reinterpret_cast<std::byte const*>(GetData()), GetLength() });
 }
 
 template<typename TChar, typename TCharTraits>
 constexpr bool BasicStringView<TChar, TCharTraits>::operator==(BasicStringView t_other) const noexcept
 {
-	return Span::operator==(t_other);
+	return Base::operator==(t_other);
 }
 
 template<typename TChar, typename TCharTraits>
 constexpr bool BasicStringView<TChar, TCharTraits>::operator!=(BasicStringView t_other) const noexcept
 {
-	return Span::operator!=(t_other);
+	return Base::operator!=(t_other);
 }
 
 template<typename TChar, typename TCharTraits>
@@ -122,5 +151,35 @@ template<typename TChar, typename TCharTraits>
 constexpr TChar* data(BasicStringView<TChar, TCharTraits> const& t_container) noexcept
 {
 	return t_container.GetData();
+}
+
+inline namespace literals
+{
+constexpr ConstStringView operator""_sv(char const* t_szString, std::size_t t_length) noexcept
+{
+	return { t_szString, t_length };
+}
+
+constexpr ConstWStringView operator""_sv(wchar_t const* t_szString, std::size_t t_length) noexcept
+{
+	return { t_szString, t_length };
+}
+
+#if KM_HAS_CHAR8
+constexpr ConstU8StringView operator""_sv(char8_t const* t_szString, std::size_t t_length) noexcept
+{
+  return { t_szString, t_length };
+}
+#endif
+
+constexpr ConstU16StringView operator""_sv(char16_t const* t_szString, std::size_t t_length) noexcept
+{
+	return { t_szString, t_length };
+}
+
+constexpr ConstU32StringView operator""_sv(char32_t const* t_szString, std::size_t t_length) noexcept
+{
+	return { t_szString, t_length };
+}
 }
 }

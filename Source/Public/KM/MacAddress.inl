@@ -214,7 +214,7 @@ constexpr void MacAddress::Swap(MacAddress& t_other) noexcept
 
 constexpr std::size_t MacAddress::GetHash() const noexcept
 {
-  return hash::fnv1a<std::size_t>(Span{ reinterpret_cast<std::byte const*>(m_octets.data()), kOctetsCount * sizeof(std::uint8_t) });
+  return hash::fnv1a<std::size_t>({ reinterpret_cast<std::byte const*>(m_octets.data()), kOctetsCount * sizeof(std::uint8_t) });
 }
 
 constexpr MacAddress& MacAddress::operator=(MacAddress t_other) noexcept

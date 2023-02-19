@@ -8,12 +8,12 @@
 
 #include "../BitMask.h"
 #include "../Span.h"
+#include "../StringView.h"
 
 // C++
 #include <memory>
 #include <ostream>
 #include <string>
-#include <string_view>
 #include <type_traits>
 #include <unordered_map>
 #include <vector>
@@ -62,11 +62,11 @@ public:
   //! @brief Pointer type to a member function that handles a flag.
   using FnFlagSetter = bool (TParameters::*)(std::ostream&);
   //! @brief Pointer type to a member variable that handles a (maybe optional) single argument.
-  using PArgumentVariable = std::string_view (TParameters::*);
+  using PArgumentVariable = ConstStringView (TParameters::*);
   //! @brief Pointer type to a member variable that handles a (maybe optional) multi-argument (either a list of positional arguments or an optional argument that can be specified multiple times).
-  using PMultiArgumentVariable = std::vector<std::string_view> (TParameters::*);
+  using PMultiArgumentVariable = std::vector<ConstStringView> (TParameters::*);
   //! @brief Pointer type to a member function that handles a (maybe optional) argument.
-  using FnArgumentSetter = bool (TParameters::*)(std::ostream&, std::string_view);
+  using FnArgumentSetter = bool (TParameters::*)(std::ostream&, ConstStringView);
 
 private:
   struct IArgumentHandler;
@@ -101,16 +101,16 @@ private:
 public:
   //! @brief Construct a command line parser.
   //! @param t_errorStream The stream used to output error messages.
-  Parser(std::string_view t_programName, std::ostream& t_errorStream);
+  Parser(ConstStringView t_programName, std::ostream& t_errorStream);
 
-  void SetProgramTitle(std::string_view t_programTitle)             { m_programTitle = t_programTitle; }
-  void SetProgramDescription(std::string_view t_programDescription) { m_programDescription = t_programDescription; }
-  void SetProgramFootNotes(std::string_view t_programFootNotes)     { m_programFootNotes = t_programFootNotes; }
+  void SetProgramTitle(ConstStringView t_programTitle);
+  void SetProgramDescription(ConstStringView t_programDescription);
+  void SetProgramFootNotes(ConstStringView t_programFootNotes);
 
-  void SetHelpOutputStream(std::ostream& t_outputStream) { m_pHelpOutputStream = &t_outputStream; }
-  void ShowHelpOnParseFailure(bool t_show = true)        { m_showHelpOnParseFailure = t_show; }
+  void SetHelpOutputStream(std::ostream& t_outputStream);
+  void ShowHelpOnParseFailure(bool t_show = true);
 
-  EParseResult Parse(TParameters& t_outParameters, km::Span<std::string_view const> t_commandLineArguments) const;
+  EParseResult Parse(TParameters& t_outParameters, km::Span<ConstStringView const> t_commandLineArguments) const;
   EParseResult Parse(TParameters& t_outParameters, char const* const* t_argv) const;
 
   Option AddHelpOption(HelpOptionSettings t_settings = EHelpOptionSetting::Default);
@@ -119,13 +119,13 @@ public:
   Option AddOptionalFlag(PMultiFlagVariable t_pOptionVariable);
   Option AddOptionalFlag(FnFlagSetter t_fnOptionSetter);
 
-  Option AddOptionalArgument(PArgumentVariable t_pOptionVariable, std::string_view t_argumentName);
-  Option AddOptionalArgument(PMultiArgumentVariable t_pOptionVariable, std::string_view t_argumentName);
-  Option AddOptionalArgument(FnArgumentSetter t_fnOptionSetter, std::string_view t_argumentName);
+  Option AddOptionalArgument(PArgumentVariable t_pOptionVariable, ConstStringView t_argumentName);
+  Option AddOptionalArgument(PMultiArgumentVariable t_pOptionVariable, ConstStringView t_argumentName);
+  Option AddOptionalArgument(FnArgumentSetter t_fnOptionSetter, ConstStringView t_argumentName);
 
-  void AddPositionalArgument(PArgumentVariable t_pArgumentVariable, std::string_view t_argumentName);
-  void AddPositionalArgument(PMultiArgumentVariable t_pArgumentVariable, std::string_view t_argumentName);
-  void AddPositionalArgument(FnArgumentSetter t_fnArgumentSetter, std::string_view t_argumentName, bool t_isMultiArgument = false);
+  void AddPositionalArgument(PArgumentVariable t_pArgumentVariable, ConstStringView t_argumentName);
+  void AddPositionalArgument(PMultiArgumentVariable t_pArgumentVariable, ConstStringView t_argumentName);
+  void AddPositionalArgument(FnArgumentSetter t_fnArgumentSetter, ConstStringView t_argumentName, bool t_isMultiArgument = false);
 
   //! @brief Print the help message.
   //! @param t_outputStream The output stream where the help message will be displayed.
@@ -133,20 +133,20 @@ public:
 
 private:
   bool         CanAddPositionalArgument() const;
-  EParseResult ParseInternal(TParameters& t_outParameters, km::Span<std::string_view const> t_commandLineArguments) const;
+  EParseResult ParseInternal(TParameters& t_outParameters, km::Span<ConstStringView const> t_commandLineArguments) const;
 
 private:
-  std::ostream&                                     m_errorStream;
-  std::ostream*                                     m_pHelpOutputStream;
-  bool                                              m_showHelpOnParseFailure;
-  std::string                                       m_programName;
-  std::string                                       m_programTitle;
-  std::string                                       m_programDescription;
-  std::string                                       m_programFootNotes;
-  std::vector<PositionalArgumentInfo>               m_positionalArguments;
-  std::vector<OptionInfo>                           m_optionalArguments;
-  std::unordered_map<char, std::size_t>             m_optionalArgumentsByShortOption;
-  std::unordered_map<std::string_view, std::size_t> m_optionalArgumentsByLongOption;
+  std::ostream&                                    m_errorStream;
+  std::ostream*                                    m_pHelpOutputStream;
+  bool                                             m_showHelpOnParseFailure;
+  std::string                                      m_programName;
+  std::string                                      m_programTitle;
+  std::string                                      m_programDescription;
+  std::string                                      m_programFootNotes;
+  std::vector<PositionalArgumentInfo>              m_positionalArguments;
+  std::vector<OptionInfo>                          m_optionalArguments;
+  std::unordered_map<char, std::size_t>            m_optionalArgumentsByShortOption;
+  std::unordered_map<ConstStringView, std::size_t> m_optionalArgumentsByLongOption;
 };
 }
 

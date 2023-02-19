@@ -56,7 +56,7 @@ constexpr typename Fnv1a<T, E>::ValueType Fnv1a<T, E>::Basis() noexcept
 }
 
 template<typename T, typename E>
-constexpr Fnv1a<T, E>& Fnv1a<T, E>::ProcessBytes(Span<std::byte const> t_bytes) & noexcept
+constexpr Fnv1a<T, E>& Fnv1a<T, E>::Process(Span<std::byte const> t_bytes) & noexcept
 {
   constexpr ValueType kFnvPrime = Prime();
   for (std::byte b : t_bytes)
@@ -69,34 +69,34 @@ constexpr Fnv1a<T, E>& Fnv1a<T, E>::ProcessBytes(Span<std::byte const> t_bytes) 
 }
 
 template<typename T, typename E>
-constexpr Fnv1a<T, E> Fnv1a<T, E>::ProcessBytes(Span<std::byte const> t_bytes) && noexcept
+constexpr Fnv1a<T, E> Fnv1a<T, E>::Process(Span<std::byte const> t_bytes) && noexcept
 {
-  return ProcessBytes(t_bytes);
+  return Process(t_bytes);
 }
 
 template<typename T, typename E>
 template<typename U, typename>
-constexpr Fnv1a<T, E>& Fnv1a<T, E>::ProcessObject(U const& t_object) & noexcept
+constexpr Fnv1a<T, E>& Fnv1a<T, E>::Process(ObjectTag, U const& t_object) & noexcept
 {
-  return ProcessBytes({ reinterpret_cast<std::byte const*>(&t_object), sizeof(U) });
+  return Process({ reinterpret_cast<std::byte const*>(&t_object), sizeof(U) });
 }
 
 template<typename T, typename E>
 template<typename U, typename>
-constexpr Fnv1a<T, E> Fnv1a<T, E>::ProcessObject(U const& t_object) && noexcept
+constexpr Fnv1a<T, E> Fnv1a<T, E>::Process(ObjectTag, U const& t_object) && noexcept
 {
-  return ProcessBytes({ reinterpret_cast<std::byte const*>(&t_object), sizeof(U) });
+  return Process(kObject, t_object);
 }
 
 template<typename T, typename>
 constexpr T fnv1a(Span<std::byte const> t_bytes) noexcept
 {
-  return Fnv1a<T>{}.ProcessBytes(t_bytes).Finalize();
+  return Fnv1a<T>{}.Process(t_bytes).Finalize();
 }
 
 template<typename T, typename U, typename>
-constexpr T fnv1a(U const& t_object) noexcept
+constexpr T fnv1a(ObjectTag, U const& t_object) noexcept
 {
-  return Fnv1a<T>{}.ProcessObject(t_object).Finalize();
+  return Fnv1a<T>{}.Process(kObject, t_object).Finalize();
 }
 }

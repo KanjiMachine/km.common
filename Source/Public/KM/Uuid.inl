@@ -453,8 +453,8 @@ constexpr void Uuid::Swap(Uuid& t_other) noexcept
 constexpr std::size_t Uuid::GetHash() const noexcept
 {
   return hash::Fnv1a<std::size_t>{}
-    .ProcessObject(m_highPart)
-    .ProcessObject(m_lowPart)
+    .Process(hash::kObject, m_highPart)
+    .Process(hash::kObject, m_lowPart)
     .Finalize();
 }
 

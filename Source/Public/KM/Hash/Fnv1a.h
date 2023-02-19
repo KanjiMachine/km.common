@@ -15,6 +15,12 @@
 //! @brief Namespace hosting constexpr hashing classes and functions.
 namespace km::hash
 {
+//! @brief Tag type that selects hashing of an object's object representation.
+struct ObjectTag {};
+
+//! @brief Tag constant for hashing an object's object representation.
+inline constexpr ObjectTag kObject;
+
 //! @brief Incremental hasher class that implements the Fowler-Noll-Vo hashing algorithm FNV-1a.
 //! @tparam T The hash result type; it must be an integral type.
 template<typename T, typename = std::enable_if_t<std::is_integral_v<T>>>
@@ -38,24 +44,24 @@ public:
 	//! @brief Feed a span of bytes to this hasher.
 	//! @param t_bytes The span of bytes to process.
 	//! @return this.
-	constexpr Fnv1a& ProcessBytes(Span<std::byte const> t_bytes) & noexcept;
+	constexpr Fnv1a& Process(Span<std::byte const> t_bytes) & noexcept;
 
 	//! @brief Feed a span of bytes to this hasher.
 	//! @param t_bytes The span of bytes to process.
 	//! @return this.
-	constexpr Fnv1a ProcessBytes(Span<std::byte const> t_bytes) && noexcept;
+	constexpr Fnv1a Process(Span<std::byte const> t_bytes) && noexcept;
 
 	//! @brief Feed a trivially copyable object to this hasher.
 	//! @param t_object The object whose object representation will be processed.
 	//! @return this.
 	template<typename U, typename = std::enable_if_t<std::is_trivially_copyable_v<U>>>
-	constexpr Fnv1a& ProcessObject(U const& t_object) & noexcept;
+	constexpr Fnv1a& Process(ObjectTag, U const& t_object) & noexcept;
 
 	//! @brief Feed a trivially copyable object to this hasher.
 	//! @param t_object The object whose object representation will be processed.
 	//! @return this.
 	template<typename U, typename = std::enable_if_t<std::is_trivially_copyable_v<U>>>
-	constexpr Fnv1a ProcessObject(U const& t_object) && noexcept;
+	constexpr Fnv1a Process(ObjectTag, U const& t_object) && noexcept;
 
 	//! @brief Get the hash value computed so far.
 	//! @return The computed hash value.
@@ -76,8 +82,8 @@ constexpr T fnv1a(Span<std::byte const> t_bytes) noexcept;
 //! @tparam T The hash result type.
 //! @param t_object The object whose object representation will be processed.
 //! @return The FNV-1a hash of the given object's object representation.
-template<typename T, typename U, typename = std::enable_if_t<std::is_integral_v<T> && std::is_trivially_copyable_v<U> && !std::is_same_v<U, Span<std::byte const>>>>
-constexpr T fnv1a(U const& t_object) noexcept;
+template<typename T, typename U, typename = std::enable_if_t<std::is_integral_v<T> && std::is_trivially_copyable_v<U>>>
+constexpr T fnv1a(ObjectTag, U const& t_object) noexcept;
 }
 
 #include "Fnv1a.inl"

@@ -24,7 +24,7 @@ template<typename TParameters>
 struct Parser<TParameters>::IArgumentHandler
 {
   virtual ~IArgumentHandler() {}
-  virtual bool Handle(HandlerContext& t_context, std::string_view t_value) = 0;
+  virtual bool Handle(HandlerContext& t_context, ConstStringView t_value) = 0;
 };
 
 //! @brief Data structure passed to IArgumentHandler::Handle().
@@ -49,7 +49,7 @@ public:
   {
   }
 
-  virtual bool Handle(HandlerContext& t_context, std::string_view /*t_argument*/) override
+  virtual bool Handle(HandlerContext& t_context, ConstStringView /*t_argument*/) override
   {
     if (m_pArgumentVariable == nullptr)
     {
@@ -74,7 +74,7 @@ public:
   {
   }
 
-  virtual bool Handle(HandlerContext& t_context, std::string_view /*t_argument*/) override
+  virtual bool Handle(HandlerContext& t_context, ConstStringView /*t_argument*/) override
   {
     if (m_pArgumentVariable == nullptr)
     {
@@ -99,7 +99,7 @@ public:
   {
   }
 
-  virtual bool Handle(HandlerContext& t_context, std::string_view /*t_argument*/) override
+  virtual bool Handle(HandlerContext& t_context, ConstStringView /*t_argument*/) override
   {
     if (m_fnArgumentSetter == nullptr)
     {
@@ -123,7 +123,7 @@ public:
   {
   }
 
-  virtual bool Handle(HandlerContext& t_context, std::string_view t_argument) override
+  virtual bool Handle(HandlerContext& t_context, ConstStringView t_argument) override
   {
     if (m_pArgumentVariable == nullptr)
     {
@@ -148,7 +148,7 @@ public:
   {
   }
 
-  virtual bool Handle(HandlerContext& t_context, std::string_view t_argument) override
+  virtual bool Handle(HandlerContext& t_context, ConstStringView t_argument) override
   {
     if (m_pArgumentVariable == nullptr)
     {
@@ -173,7 +173,7 @@ public:
   {
   }
 
-  virtual bool Handle(HandlerContext& t_context, std::string_view t_argument) override
+  virtual bool Handle(HandlerContext& t_context, ConstStringView t_argument) override
   {
     if (m_fnArgumentSetter == nullptr)
     {
@@ -192,7 +192,7 @@ template<typename TParameters>
 class Parser<TParameters>::HelpHandler : public Parser<TParameters>::IArgumentHandler
 {
 public:
-  virtual bool Handle(HandlerContext& t_context, std::string_view /*t_argument*/) override
+  virtual bool Handle(HandlerContext& t_context, ConstStringView /*t_argument*/) override
   {
     t_context.helpRequested = true;
     return true;
@@ -200,11 +200,11 @@ public:
 };
 
 template<typename TParameters>
-Parser<TParameters>::Parser(std::string_view t_programName, std::ostream& t_errorStream) :
+Parser<TParameters>::Parser(ConstStringView t_programName, std::ostream& t_errorStream) :
   m_errorStream(t_errorStream),
   m_pHelpOutputStream(&t_errorStream),
   m_showHelpOnParseFailure(false),
-  m_programName(t_programName),
+  m_programName(toStdString(t_programName)),
   m_positionalArguments(),
   m_optionalArguments(),
   m_optionalArgumentsByShortOption(),
@@ -213,7 +213,37 @@ Parser<TParameters>::Parser(std::string_view t_programName, std::ostream& t_erro
 }
 
 template<typename TParameters>
-EParseResult Parser<TParameters>::Parse(TParameters& t_outParameters, km::Span<std::string_view const> t_commandLineArguments) const
+void Parser<TParameters>::SetProgramTitle(ConstStringView t_programTitle)
+{
+  m_programTitle = toStdString(t_programTitle);
+}
+
+template<typename TParameters>
+void Parser<TParameters>::SetProgramDescription(ConstStringView t_programDescription)
+{
+  m_programDescription = toStdString(t_programDescription);
+}
+
+template<typename TParameters>
+void Parser<TParameters>::SetProgramFootNotes(ConstStringView t_programFootNotes)
+{
+  m_programFootNotes = toStdString(t_programFootNotes);
+}
+
+template<typename TParameters>
+void Parser<TParameters>::SetHelpOutputStream(std::ostream& t_outputStream)
+{
+  m_pHelpOutputStream = &t_outputStream;
+}
+
+template<typename TParameters>
+void Parser<TParameters>::ShowHelpOnParseFailure(bool t_show)
+{
+  m_showHelpOnParseFailure = t_show;
+}
+
+template<typename TParameters>
+EParseResult Parser<TParameters>::Parse(TParameters& t_outParameters, km::Span<ConstStringView const> t_commandLineArguments) const
 {
   EParseResult const result = ParseInternal(t_outParameters, t_commandLineArguments);
 
@@ -236,7 +266,7 @@ EParseResult Parser<TParameters>::Parse(TParameters& t_outParameters, char const
     ++count;
   }
 
-  std::vector<std::string_view> commandLineArguments;
+  std::vector<ConstStringView> commandLineArguments;
   commandLineArguments.reserve(count);
 
   for (char const* const* pszCommandLineArgument = t_argv; *pszCommandLineArgument != nullptr; ++pszCommandLineArgument)
@@ -250,19 +280,18 @@ EParseResult Parser<TParameters>::Parse(TParameters& t_outParameters, char const
 template<typename TParameters>
 Option<TParameters> Parser<TParameters>::AddHelpOption(HelpOptionSettings t_settings)
 {
-  using namespace std::string_view_literals;
-
   OptionInfo info;
   info.pHandler = std::make_unique<HelpHandler>();
   m_optionalArguments.push_back(std::move(info));
 
   Option option{ *this, m_optionalArguments.size() - 1 };
-  option.WithDescription("Show this help message."sv);
+  option.WithDescription("Show this help message."_sv);
   if (t_settings & EHelpOptionSetting::UseDefaultShortLongOption)
   {
     // Add the default short and long options for the help message.
-    option.WithShortOption('h');
-    option.WithLongOption("help"sv);
+    option
+      .WithShortOption('h')
+      .WithLongOption("help"_sv);
   }
 
   return option;
@@ -296,40 +325,40 @@ Option<TParameters> Parser<TParameters>::AddOptionalFlag(FnFlagSetter t_fnOption
 }
 
 template<typename TParameters>
-Option<TParameters> Parser<TParameters>::AddOptionalArgument(PArgumentVariable t_pOptionVariable, std::string_view t_argumentName)
+Option<TParameters> Parser<TParameters>::AddOptionalArgument(PArgumentVariable t_pOptionVariable, ConstStringView t_argumentName)
 {
   OptionInfo info;
   info.hasArgument = true;
-  info.argumentName = t_argumentName;
+  info.argumentName = toStdString(t_argumentName);
   info.pHandler = std::make_unique<ArgumentVariableHandler>(t_pOptionVariable);
   m_optionalArguments.push_back(std::move(info));
   return Option{ *this, m_optionalArguments.size() - 1 };
 }
 
 template<typename TParameters>
-Option<TParameters> Parser<TParameters>::AddOptionalArgument(PMultiArgumentVariable t_pOptionVariable, std::string_view t_argumentName)
+Option<TParameters> Parser<TParameters>::AddOptionalArgument(PMultiArgumentVariable t_pOptionVariable, ConstStringView t_argumentName)
 {
   OptionInfo info;
   info.hasArgument = true;
-  info.argumentName = t_argumentName;
+  info.argumentName = toStdString(t_argumentName);
   info.pHandler = std::make_unique<MultiArgumentVariableHandler>(t_pOptionVariable);
   m_optionalArguments.push_back(std::move(info));
   return Option{ *this, m_optionalArguments.size() - 1 };
 }
 
 template<typename TParameters>
-Option<TParameters> Parser<TParameters>::AddOptionalArgument(FnArgumentSetter t_fnOptionSetter, std::string_view t_argumentName)
+Option<TParameters> Parser<TParameters>::AddOptionalArgument(FnArgumentSetter t_fnOptionSetter, ConstStringView t_argumentName)
 {
   OptionInfo info;
   info.hasArgument = true;
-  info.argumentName = t_argumentName;
+  info.argumentName = toStdString(t_argumentName);
   info.pHandler = std::make_unique<ArgumentSetterHandler>(t_fnOptionSetter);
   m_optionalArguments.push_back(std::move(info));
   return Option{ *this, m_optionalArguments.size() - 1 };
 }
 
 template<typename TParameters>
-void Parser<TParameters>::AddPositionalArgument(PArgumentVariable t_pArgumentVariable, std::string_view t_argumentName)
+void Parser<TParameters>::AddPositionalArgument(PArgumentVariable t_pArgumentVariable, ConstStringView t_argumentName)
 {
   if (!CanAddPositionalArgument())
   {
@@ -338,13 +367,13 @@ void Parser<TParameters>::AddPositionalArgument(PArgumentVariable t_pArgumentVar
   }
 
   PositionalArgumentInfo info;
-  info.argumentName = t_argumentName;
+  info.argumentName = toStdString(t_argumentName);
   info.pHandler = std::make_unique<ArgumentVariableHandler>(t_pArgumentVariable);
   m_positionalArguments.push_back(std::move(info));
 }
 
 template<typename TParameters>
-void Parser<TParameters>::AddPositionalArgument(PMultiArgumentVariable t_pArgumentVariable, std::string_view t_argumentName)
+void Parser<TParameters>::AddPositionalArgument(PMultiArgumentVariable t_pArgumentVariable, ConstStringView t_argumentName)
 {
   if (!CanAddPositionalArgument())
   {
@@ -353,14 +382,14 @@ void Parser<TParameters>::AddPositionalArgument(PMultiArgumentVariable t_pArgume
   }
 
   PositionalArgumentInfo info;
-  info.argumentName = t_argumentName;
+  info.argumentName = toStdString(t_argumentName);
   info.isMultiArgument = true;
   info.pHandler = std::make_unique<MultiArgumentVariableHandler>(t_pArgumentVariable);
   m_positionalArguments.push_back(std::move(info));
 }
 
 template<typename TParameters>
-void Parser<TParameters>::AddPositionalArgument(FnArgumentSetter t_fnArgumentSetter, std::string_view t_argumentName, bool t_isMultiArgument)
+void Parser<TParameters>::AddPositionalArgument(FnArgumentSetter t_fnArgumentSetter, ConstStringView t_argumentName, bool t_isMultiArgument)
 {
   if (!CanAddPositionalArgument())
   {
@@ -369,7 +398,7 @@ void Parser<TParameters>::AddPositionalArgument(FnArgumentSetter t_fnArgumentSet
   }
 
   PositionalArgumentInfo info;
-  info.argumentName = t_argumentName;
+  info.argumentName = toStdString(t_argumentName);
   info.isMultiArgument = t_isMultiArgument;
   info.pHandler = std::make_unique<ArgumentSetterHandler>(t_fnArgumentSetter);
   m_positionalArguments.push_back(std::move(info));
@@ -377,15 +406,15 @@ void Parser<TParameters>::AddPositionalArgument(FnArgumentSetter t_fnArgumentSet
 
 namespace detail_Parser
 {
-inline std::string Replace(std::string const& t_string, std::string_view t_what, std::string_view t_with)
+inline std::string Replace(std::string const& t_string, ConstStringView t_what, ConstStringView t_with)
 {
   std::string result{ t_string };
 
-  if (!t_what.empty())
+  if (!t_what.IsEmpty())
   {
-    for (std::string::size_type pos{}; (pos = result.find(t_what, pos)) != std::string::npos; pos += t_with.length())
+    for (std::string::size_type pos{}; (pos = result.find(t_what.GetData(), pos, t_what.GetLength())) != std::string::npos; pos += t_with.GetLength())
     {
-      result.replace(pos, t_what.size(), t_with);
+      result.replace(pos, t_what.GetLength(), t_with.GetData(), t_with.GetLength());
     }
   }
 
@@ -396,8 +425,6 @@ inline std::string Replace(std::string const& t_string, std::string_view t_what,
 template<typename TParameters>
 void Parser<TParameters>::PrintHelp(std::ostream& t_outputStream) const
 {
-  using namespace std::string_view_literals;
-
   constexpr std::size_t kOptionalArgumentsCountUsageThreshold = 12;
 
   // Categorize the available options and positional arguments.
@@ -577,7 +604,7 @@ void Parser<TParameters>::PrintHelp(std::ostream& t_outputStream) const
     for (PositionalArgumentInfo const& info : positionalArguments)
     {
       // Description needs to be properly indented.
-      t_outputStream << "  <" << info.argumentName << ">:\n    " << detail_Parser::Replace(info.description, "\n"sv, "\n    "sv) << "\n\n";
+      t_outputStream << "  <" << info.argumentName << ">:\n    " << detail_Parser::Replace(info.description, "\n"_sv, "\n    "_sv) << "\n\n";
     }
   }
 
@@ -629,7 +656,7 @@ void Parser<TParameters>::PrintHelp(std::ostream& t_outputStream) const
       }
 
       // Description needs to be properly indented.
-      t_outputStream << ":\n    " << detail_Parser::Replace(info.description, "\n"sv, "\n    ") << "\n\n";
+      t_outputStream << ":\n    " << detail_Parser::Replace(info.description, "\n"_sv, "\n    "_sv) << "\n\n";
     }
   }
 
@@ -651,10 +678,8 @@ bool Parser<TParameters>::CanAddPositionalArgument() const
 }
 
 template<typename TParameters>
-EParseResult Parser<TParameters>::ParseInternal(TParameters& t_outParameters, km::Span<std::string_view const> t_commandLineArguments) const
+EParseResult Parser<TParameters>::ParseInternal(TParameters& t_outParameters, km::Span<ConstStringView const> t_commandLineArguments) const
 {
-  using namespace std::string_view_literals;
-
   enum class EState
   {
     ParseAny,
@@ -671,23 +696,23 @@ EParseResult Parser<TParameters>::ParseInternal(TParameters& t_outParameters, km
 
   for (std::size_t i = 0, count = t_commandLineArguments.GetSize(); i < count; ++i)
   {
-    std::string_view const argument = t_commandLineArguments[i];
+    ConstStringView const argument = t_commandLineArguments[i];
     switch (state)
     {
     case EState::ParseAny:
-      if (argument == "--"sv)
+      if (argument == "--"_sv)
       {
         // End of optional arguments.
         state = EState::ParseOnlyPositionalArguments;
       }
-      else if ((argument.size() >= 2) && (argument[0] == '-'))
+      else if ((argument.GetLength() >= 2) && (argument[0] == '-'))
       {
         // Option.
-        if ((argument.size() >= 3) && (argument[1] == '-'))
+        if ((argument.GetLength() >= 3) && (argument[1] == '-'))
         {
           // Long option.
-          std::size_t const longOptionNameEndOffset = argument.find_first_of('=', 2);
-          std::string_view const longOption = argument.substr(2, longOptionNameEndOffset - 2);
+          std::size_t const longOptionNameEndOffset = argument.FindFirstOf('=', 2);
+          ConstStringView const longOption = argument.SubString(2, longOptionNameEndOffset - 2);
           auto const it = m_optionalArgumentsByLongOption.find(longOption);
           if (it == m_optionalArgumentsByLongOption.cend())
           {
@@ -714,9 +739,9 @@ EParseResult Parser<TParameters>::ParseInternal(TParameters& t_outParameters, km
           if (optionInfo.hasArgument)
           {
             // Long options might have the value specified after '='.
-            if (longOptionNameEndOffset != std::string_view::npos)
+            if (longOptionNameEndOffset != ConstStringView::npos)
             {
-              std::string_view const longOptionValue = argument.substr(longOptionNameEndOffset + 1);
+              ConstStringView const longOptionValue = argument.SubString(longOptionNameEndOffset + 1);
               if (!optionInfo.pHandler->Handle(context, longOptionValue))
               {
                 // The handler encountered an error.
@@ -745,7 +770,7 @@ EParseResult Parser<TParameters>::ParseInternal(TParameters& t_outParameters, km
           // Short option.
           // Parse each char in the rest of the string as separate sub-options.
           // If the parsed options require arguments, then the next tokens will be considered as arguments.
-          for (char shortOption : argument.substr(1))
+          for (char shortOption : argument.SubString(1))
           {
             auto const it = m_optionalArgumentsByShortOption.find(shortOption);
             if (it == m_optionalArgumentsByShortOption.cend())

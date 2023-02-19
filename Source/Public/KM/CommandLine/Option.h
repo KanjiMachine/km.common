@@ -6,9 +6,10 @@
 
 #pragma once
 
+#include "../StringView.h"
+
 // C++
 #include <memory>
-#include <string_view>
 
 namespace km::command_line
 {
@@ -28,21 +29,21 @@ public:
   using OptionInfo = typename Parser::OptionInfo;
 
 public:
-  Option& WithDescription(std::string_view t_description) &;
-  Option WithDescription(std::string_view t_description) &&;
+  Option& WithDescription(ConstStringView t_description) &;
+  Option WithDescription(ConstStringView t_description) &&;
 
   Option& WithShortOption(char t_shortOption) &;
   Option WithShortOption(char t_shortOption) &&;
 
-  Option& WithLongOption(std::string_view t_longOption) &;
-  Option WithLongOption(std::string_view t_longOption) &&;
+  Option& WithLongOption(ConstStringView t_longOption) &;
+  Option WithLongOption(ConstStringView t_longOption) &&;
 
 private:
   explicit Option(Parser& t_parser, std::size_t t_optionInfoIndex);
 
-  void SetDescription(std::string_view t_description);
+  void SetDescription(ConstStringView t_description);
   void SetShortOption(char t_shortOption);
-  void SetLongOption(std::string_view t_longOption);
+  void SetLongOption(ConstStringView t_longOption);
 
 private:
   Parser&     m_parser;

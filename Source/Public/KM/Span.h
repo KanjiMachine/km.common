@@ -184,10 +184,10 @@ public:
 	constexpr void Swap(Span& t_other) noexcept;
 
 	//! @brief Equality operator for spans of the same type.
-	constexpr bool operator==(Span t_other) const noexcept;
+	constexpr bool operator==(Span) const noexcept;
 
 	//! @brief Inequality operator for spans of the same type.
-	constexpr bool operator!=(Span t_other) const noexcept;
+	constexpr bool operator!=(Span) const noexcept;
 
 	//! @brief Array element access operator for spans.
 	constexpr ReferenceType operator[](std::size_t t_index) const noexcept;

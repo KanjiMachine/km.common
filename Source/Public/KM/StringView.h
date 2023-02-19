@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include "Platform.h"
 #include "Span.h"
 
 // C++
@@ -14,21 +15,76 @@
 namespace km
 {
 template<typename TChar, typename TCharTraits = std::char_traits<std::remove_const_t<TChar>>>
+class BasicStringView;
+
+//! @brief Mutable view over a sequence of characters.
+using StringView = BasicStringView<char>;
+
+//! @brief Non-mutable view over a sequence of characters.
+using ConstStringView = BasicStringView<char const>;
+
+//! @brief Mutable view over a sequence of wide characters.
+using WStringView = BasicStringView<wchar_t>;
+
+//! @brief Non-mutable view over a sequence of wide characters.
+using ConstWStringView = BasicStringView<wchar_t const>;
+
+#if KM_HAS_CHAR8
+//! @brief Mutable view over a sequence of UTF-8 characters.
+using U8StringView = BasicStringView<char8_t>;
+
+//! @brief Non-mutable view over a sequence of UTF-8 characters.
+using ConstU8StringView = BasicStringView<char8_t const>;
+#endif
+
+//! @brief Mutable view over a sequence of UTF-16 characters.
+using U16StringView = BasicStringView<char16_t>;
+
+//! @brief Non-mutable view over a sequence of UTF-16 characters.
+using ConstU16StringView = BasicStringView<char16_t const>;
+
+//! @brief Mutable view over a sequence of UTF-32 characters.
+using U32StringView = BasicStringView<char32_t>;
+
+//! @brief Non-mutable view over a sequence of UTF-32 characters.
+using ConstU32StringView = BasicStringView<char32_t const>;
+
+inline namespace literals
+{
+//! @brief String view literal operator for string literals.
+constexpr ConstStringView operator""_sv(char const* t_szString, std::size_t t_length) noexcept;
+
+//! @brief String view literal operator for wide char string literals.
+constexpr ConstWStringView operator""_sv(wchar_t const* t_szString, std::size_t t_length) noexcept;
+
+#if KM_HAS_CHAR8
+//! @brief String view literal operator for UTF-8 string literals.
+constexpr ConstU8StringView operator""_sv(char8_t const* t_szString, std::size_t t_length) noexcept;
+#endif
+
+//! @brief String view literal operator for UTF-16 string literals.
+constexpr ConstU16StringView operator""_sv(char16_t const* t_szString, std::size_t t_length) noexcept;
+
+//! @brief String view literal operator for UTF-32 string literals.
+constexpr ConstU32StringView operator""_sv(char32_t const* t_szString, std::size_t t_length) noexcept;
+}
+
+template<typename TChar, typename TCharTraits>
 class BasicStringView : private Span<TChar>
 {
-	using Span = Span<TChar>;
+	using Base = Span<TChar>;
 
 public:
 	using Traits = TCharTraits;
-	using Iterator = typename Span::Iterator;
-	using ConstIterator = typename Span::ConstIterator;
-	using ReverseIterator = typename Span::ReverseIterator;
-	using ConstReverseIterator = typename Span::ConstReverseIterator;
-	using ValueType = typename Span::ValueType;
-	using ReferenceType = typename Span::ReferenceType;
-	using ConstReferenceType = typename Span::ConstReferenceType;
-	using DifferenceType = typename Span::DifferenceType;
-	using SizeType = typename Span::SizeType;
+	using Iterator = typename Base::Iterator;
+	using ConstIterator = typename Base::ConstIterator;
+	using ReverseIterator = typename Base::ReverseIterator;
+	using ConstReverseIterator = typename Base::ConstReverseIterator;
+	using ValueType = typename Base::ValueType;
+	using ReferenceType = typename Base::ReferenceType;
+	using ConstReferenceType = typename Base::ConstReferenceType;
+	using DifferenceType = typename Base::DifferenceType;
+	using SizeType = typename Base::SizeType;
 
 	// STL-like names for the above, in order to fulfill the Container named requirement.
 	using traits_type = Traits;
@@ -43,25 +99,42 @@ public:
 	using size_type = SizeType;
 
 public:
-	using Span::Span;
+	static constexpr SizeType kNoPosition = SizeType(-1);
+	// STL-like name.
+	static constexpr SizeType npos = kNoPosition;
 
-	using Span::GetBeginIterator;
-	using Span::GetEndIterator;
-	using Span::GetConstBeginIterator;
-	using Span::GetConstEndIterator;
-	using Span::GetReverseBeginIterator;
-	using Span::GetReverseEndIterator;
-	using Span::GetConstReverseBeginIterator;
-	using Span::GetConstReverseEndIterator;
-	using Span::GetData;
-	using Span::GetSize;
-	using Span::IsEmpty;
-	using Span::operator[];
+public:
+	using Base::Base;
+
+	using Base::GetBeginIterator;
+	using Base::GetEndIterator;
+	using Base::GetConstBeginIterator;
+	using Base::GetConstEndIterator;
+	using Base::GetReverseBeginIterator;
+	using Base::GetReverseEndIterator;
+	using Base::GetConstReverseBeginIterator;
+	using Base::GetConstReverseEndIterator;
+	using Base::GetData;
+	using Base::GetSize;
+	using Base::IsEmpty;
+	using Base::operator[];
 
 	//! @brief Get the length of this string view.
 	//! It's the same as GetSize()
 	//! @return The length of this string view.
 	constexpr SizeType GetLength() const noexcept;
+
+	//! @brief Get a sub-string of this string view.
+	//! @param t_fromPos Where the sub-string should start.
+	//! @param t_length How long the sub-string should be; if t_length == kNoPosition, then the sub-string will extend to the end of this string view.
+	//! @return The corresponding sub-string on success; an empty string view otherwise.
+	constexpr BasicStringView SubString(SizeType t_fromPos = 0, SizeType t_length = kNoPosition) const noexcept;
+
+	//! @brief Find the first occurrence of a char in the string view.
+	//! @param t_char The char to search for.
+	//! @param t_fromPos From where to start the search.
+	//! @return The index of the first occurrence of t_char on success; kNoPosition otherwise.
+	constexpr SizeType FindFirstOf(TChar t_char, SizeType t_fromPos = 0) const noexcept;
 
 	//! @brief Swap this string view with another string view.
 	//! @param t_other The string view to swap with.
@@ -131,17 +204,6 @@ constexpr bool empty(BasicStringView<TChar, TCharTraits> const& t_container) noe
 //! @brief ADL overload for std::data() that provides compatibility with STL containers/strings.
 template<typename TChar, typename TCharTraits>
 constexpr TChar* data(BasicStringView<TChar, TCharTraits> const& t_container) noexcept;
-
-using StringView = BasicStringView<char>;
-using WStringView = BasicStringView<wchar_t>;
-//using U8StringView = BasicStringView<char8_t>;
-using U16StringView = BasicStringView<char16_t>;
-using U32StringView = BasicStringView<char32_t>;
-using ConstStringView = BasicStringView<char const>;
-using ConstWStringView = BasicStringView<wchar_t const>;
-//using ConstU8StringView = BasicStringView<char8_t const>;
-using ConstU16StringView = BasicStringView<char16_t const>;
-using ConstU32StringView = BasicStringView<char32_t const>;
 }
 
 //! Specialization of std::hash for km::BasicStringView.

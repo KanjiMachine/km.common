@@ -83,7 +83,7 @@ constexpr void BitMask<TEnum>::Swap(BitMask& t_value) noexcept
 template<typename TEnum>
 constexpr std::size_t BitMask<TEnum>::GetHash() const noexcept
 {
-  return hash::fnv1a<std::size_t>(m_value);
+  return hash::fnv1a<std::size_t>(hash::kObject, m_value);
 }
 
 template<typename TEnum>

@@ -9,10 +9,15 @@
 #include "StringView.h"
 
 // C++
+#include <ostream>
 #include <string>
 
 namespace km
 {
+//! @brief Stream insertion operator that behaves like a FormattedOutputFunction.
+template<typename TChar, typename TCharTraits>
+std::basic_ostream<TChar, TCharTraits>& operator<<(std::basic_ostream<TChar, TCharTraits>&, BasicStringView<TChar const, TCharTraits>);
+
 //! @brief Create a string view for a C-style string.
 //! @param t_szString The string to create the view for.
 //! @return A string view over t_szString.
@@ -42,6 +47,12 @@ BasicStringView<TChar const, TCharTraits> toStringView(std::basic_string<TChar, 
 //! @return A const string view over t_string.
 template<typename TChar, typename TCharTraits, typename TAllocator>
 BasicStringView<TChar const, TCharTraits> toConstStringView(std::basic_string<TChar, TCharTraits, TAllocator> const& t_string);
+
+//! @brief Create an STL string from a string view.
+//! @param t_string The string view to convert to an STL string.
+//! @return An STL string with the same content as t_string.
+template<typename TChar, typename TCharTraits>
+std::basic_string<std::remove_const_t<TChar>, TCharTraits> toStdString(BasicStringView<TChar, TCharTraits> t_string);
 
 //! Trim leading and trailing whitespace chars from a string view.
 //! Whitespace is detected in a locale-independent manner.

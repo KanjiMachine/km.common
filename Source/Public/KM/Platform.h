@@ -56,4 +56,9 @@
 #ifdef UINT64_MAX
 //! @brief If this macro is defined, then the target platform provides std::uint64_t.
 #define KM_HAS_UINT64 1
+
+#if __cpp_char8_t >= 201811L
+//! @brief If this macro is defined, then char8_t is available.
+#define KM_HAS_CHAR8 1
+#endif
 #endif
