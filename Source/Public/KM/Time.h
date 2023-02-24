@@ -134,7 +134,7 @@ public:
 
   //! @brief Compute an hash for this object.
   //! @return The hash for this object.
-  constexpr std::size_t GetHash() const noexcept;
+  std::size_t GetHash() const noexcept;
 
   //! Copy-assignment operator.
   constexpr Time& operator=(Time) noexcept;
@@ -194,7 +194,7 @@ static_assert(NanoSeconds::kHasSeconds, "NanoSeconds must be able to store secon
 template<typename TStorageType, TStorageType KUnitsPerDay>
 struct std::hash<km::Time<TStorageType, KUnitsPerDay>>
 {
-  constexpr std::size_t operator()(km::Time<TStorageType, KUnitsPerDay> t_value) const noexcept { return t_value.GetHash(); }
+  std::size_t operator()(km::Time<TStorageType, KUnitsPerDay> t_value) const noexcept { return t_value.GetHash(); }
 };
 
 #include "Time.inl"

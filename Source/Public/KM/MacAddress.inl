@@ -14,7 +14,6 @@
 #include "StringViewUtils.h"
 
 // C++
-#include <cstring>
 #include <utility>
 #include <version>
 
@@ -43,10 +42,13 @@ constexpr MacAddress::MacAddress(std::uint8_t t_octet0, std::uint8_t t_octet1, s
   static_assert(kOctetsCount == 6, "km::MacAddress() constructor with std::uint8_t assumes kOctetsCount == 6. Please update the constructor.");
 }
 
-inline MacAddress::MacAddress(MacAddress&& t_other) noexcept :
-  m_octets{ t_other.m_octets }
+constexpr MacAddress::MacAddress(MacAddress&& t_other) noexcept :
+  m_octets{}
 {
-  std::memset(&t_other.m_octets, 0, kOctetsCount);
+  for (std::size_t i = 0; i < kOctetsCount; ++i)
+  {
+    m_octets[i] = std::exchange(t_other.m_octets[i], 0);
+  }
 }
 
 constexpr std::size_t MacAddress::StringLength() noexcept
@@ -70,7 +72,7 @@ constexpr std::optional<MacAddress> MacAddress::FromString(ConstStringView t_str
   }
 
   // The content of kZeroMacAddressString drives the parsing logic.
-  std::array<std::uint8_t, kOctetsCount> octets{};
+  std::uint8_t octets[kOctetsCount] = {};
   std::size_t j = 0;
   for (std::size_t i = 0; i < kLength; ++i)
   {
@@ -212,23 +214,22 @@ constexpr void MacAddress::Swap(MacAddress& t_other) noexcept
   swap(m_octets, t_other.m_octets);
 }
 
-constexpr std::size_t MacAddress::GetHash() const noexcept
+inline std::size_t MacAddress::GetHash() const noexcept
 {
-  return hash::fnv1a<std::size_t>({ reinterpret_cast<std::byte const*>(m_octets.data()), kOctetsCount * sizeof(std::uint8_t) });
+  return hash::fnv1a<std::size_t>(hash::kObject, m_octets);
 }
 
 constexpr MacAddress& MacAddress::operator=(MacAddress t_other) noexcept
 {
-  m_octets = t_other.m_octets;
+  for (std::size_t i = 0; i < kOctetsCount; ++i)
+  {
+    m_octets[i] = t_other.m_octets[i];
+  }
   return *this;
 }
 
 constexpr bool MacAddress::operator==(MacAddress t_other) const noexcept
 {
-  // std::array<>::operator== is constexpr since C++20.
-#if __cpp_lib_array_constexpr >= 201811
-  return m_octets == t_other.m_octets;
-#else
   for (std::size_t i = 0; i < kOctetsCount; ++i)
   {
     if (m_octets[i] != t_other.m_octets[i])
@@ -238,7 +239,6 @@ constexpr bool MacAddress::operator==(MacAddress t_other) const noexcept
   }
 
   return true;
-#endif
 }
 
 constexpr bool MacAddress::operator!=(MacAddress t_other) const noexcept

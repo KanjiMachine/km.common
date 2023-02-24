@@ -490,9 +490,9 @@ constexpr void Time<TStorageType, KUnitsPerDay>::Swap(Time& t_other) noexcept
 }
 
 template<typename TStorageType, TStorageType KUnitsPerDay>
-constexpr std::size_t Time<TStorageType, KUnitsPerDay>::GetHash() const noexcept
+std::size_t Time<TStorageType, KUnitsPerDay>::GetHash() const noexcept
 {
-  return hash::fnv1a<std::size_t>(m_units);
+  return hash::fnv1a<std::size_t>(hash::kObject, m_units);
 }
 
 template<typename TStorageType, TStorageType KUnitsPerDay>

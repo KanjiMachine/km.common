@@ -76,14 +76,14 @@ constexpr Fnv1a<T, E> Fnv1a<T, E>::Process(Span<std::byte const> t_bytes) && noe
 
 template<typename T, typename E>
 template<typename U, typename>
-constexpr Fnv1a<T, E>& Fnv1a<T, E>::Process(ObjectTag, U const& t_object) & noexcept
+Fnv1a<T, E>& Fnv1a<T, E>::Process(ObjectTag, U const& t_object) & noexcept
 {
   return Process({ reinterpret_cast<std::byte const*>(&t_object), sizeof(U) });
 }
 
 template<typename T, typename E>
 template<typename U, typename>
-constexpr Fnv1a<T, E> Fnv1a<T, E>::Process(ObjectTag, U const& t_object) && noexcept
+Fnv1a<T, E> Fnv1a<T, E>::Process(ObjectTag, U const& t_object) && noexcept
 {
   return Process(kObject, t_object);
 }
@@ -95,7 +95,7 @@ constexpr T fnv1a(Span<std::byte const> t_bytes) noexcept
 }
 
 template<typename T, typename U, typename>
-constexpr T fnv1a(ObjectTag, U const& t_object) noexcept
+T fnv1a(ObjectTag, U const& t_object) noexcept
 {
   return Fnv1a<T>{}.Process(kObject, t_object).Finalize();
 }

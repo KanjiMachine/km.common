@@ -21,7 +21,7 @@
 #include <vector>
 
 #if !KM_HAS_UINT64
-#error km::Uuid requires 64-bit integer type std::uint64_t, but the target platform doesn't define it.
+#error "km::Uuid requires 64-bit integer type std::uint64_t, but the target platform doesn't define it."
 #endif
 
 #if KM_HAS_INT64
@@ -81,8 +81,7 @@ public:
   //! The bytes in an UUID are stored in network byte order (big-endian); however, for UUID variant 2, the first 3 fields of the canonical representation are stored little-endian.
   //! @param t_bytes Span of bytes from which to construct the object.
   //! @return A valid optional containing the UUID object corresponding to t_bytes on success; an invalid optional otherwise.
-  //! @todo We need C++20 in order to make this constexpr.
-  static /*constexpr*/ std::optional<Uuid> FromByteArray(Span<std::byte const> t_bytes) noexcept;
+  static std::optional<Uuid> FromByteArray(Span<std::byte const> t_bytes) noexcept;
 
   //! Generates a random UUID (version 4, variant 1).
   //! @return A randomly-generated UUID.
@@ -130,8 +129,7 @@ public:
   //! @see FromByteArray() about the endianness of the data in the resulting byte span.
   //! @param t_bytes Byte span where to write the bytes of this UUID.
   //! @return true if the span was big enough to contain the representation; false otherwise.
-  //! @todo We need C++20 in order to make this constexpr.
-  /*constexpr*/ bool ToByteArray(Span<std::byte> t_bytes) const noexcept;
+  bool ToByteArray(Span<std::byte> t_bytes) const noexcept;
 
   //! Convert this UUID to a sequence of bytes.
   //! @see FromByteArray() about the endianness of the data in the resulting byte vector.
@@ -144,7 +142,7 @@ public:
 
   //! @brief Compute an hash for this object.
   //! @return The hash for this object.
-  constexpr std::size_t GetHash() const noexcept;
+  std::size_t GetHash() const noexcept;
 
   //! @brief Copy assignment operator.
   constexpr Uuid& operator=(Uuid) noexcept;
@@ -179,7 +177,7 @@ constexpr void swap(Uuid& t_left, Uuid& t_right) noexcept;
 template<>
 struct std::hash<km::Uuid>
 {
-  constexpr std::size_t operator()(km::Uuid t_value) const noexcept { return t_value.GetHash(); }
+  std::size_t operator()(km::Uuid t_value) const noexcept { return t_value.GetHash(); }
 };
 
 #include "Uuid.inl"

@@ -77,7 +77,7 @@ constexpr BasicStringView<TChar, std::char_traits<std::remove_const_t<TChar>>> t
 	}
 	else
 	{
-		static_assert(!std::is_same<TChar, TChar>, "km::toStringView(): Unsupported char type.");
+		static_assert(!std::is_same_v<TChar, TChar>, "km::toStringView(): Unsupported char type.");
 	}
 }
 

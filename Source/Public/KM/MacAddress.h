@@ -10,7 +10,6 @@
 #include "StringView.h"
 
 // C++
-#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -18,7 +17,7 @@
 #include <string>
 
 #if !KM_HAS_UINT8
-#error km::MacAddress requires 8-bit integer type std::uint8_t, but the target platform doesn't define it.
+#error "km::MacAddress requires 8-bit integer type std::uint8_t, but the target platform doesn't define it."
 #endif
 
 namespace km
@@ -62,7 +61,7 @@ public:
   constexpr MacAddress(MacAddress const&) noexcept = default;
 
   //! Move constructor.
-  MacAddress(MacAddress&&) noexcept;
+  constexpr MacAddress(MacAddress&&) noexcept;
 
   //! @return The length of a string representation of a MAC address (IEEE 802).
   static constexpr std::size_t StringLength() noexcept;
@@ -106,7 +105,7 @@ public:
 
   //! @brief Compute an hash for this object.
   //! @return The hash for this object.
-  constexpr std::size_t GetHash() const noexcept;
+  std::size_t GetHash() const noexcept;
 
   //! @brief Copy assignment operator.
   constexpr MacAddress& operator=(MacAddress) noexcept;
@@ -121,7 +120,7 @@ public:
   constexpr bool operator<(MacAddress) const noexcept;
 
 private:
-  std::array<std::uint8_t, kOctetsCount> m_octets;
+  std::uint8_t m_octets[kOctetsCount];
 };
 
 //! @brief Swap two MAC address objects.
@@ -134,7 +133,7 @@ constexpr void swap(MacAddress& t_left, MacAddress& t_right) noexcept;
 template<>
 struct std::hash<km::MacAddress>
 {
-  constexpr std::size_t operator()(km::MacAddress t_value) const noexcept { return t_value.GetHash(); }
+  std::size_t operator()(km::MacAddress t_value) const noexcept { return t_value.GetHash(); }
 };
 
 #include "MacAddress.inl"

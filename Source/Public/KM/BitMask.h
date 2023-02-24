@@ -72,7 +72,7 @@ public:
 
   //! @brief Compute an hash for this object.
   //! @return The hash for this object.
-  constexpr std::size_t GetHash() const noexcept;
+  std::size_t GetHash() const noexcept;
 
   //! @brief Copy assignment operator.
   constexpr BitMask& operator=(BitMask t_other) noexcept;
@@ -171,7 +171,7 @@ constexpr std::uint64_t bit64(int t_position) noexcept;
 template<typename TEnum>
 struct std::hash<km::BitMask<TEnum>>
 {
-  constexpr std::size_t operator()(km::BitMask<TEnum> t_value) const noexcept { return t_value.GetHash(); }
+  std::size_t operator()(km::BitMask<TEnum> t_value) const noexcept { return t_value.GetHash(); }
 };
 
 #include "BitMask.inl"

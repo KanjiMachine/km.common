@@ -104,7 +104,18 @@ public:
 	static constexpr SizeType npos = kNoPosition;
 
 public:
-	using Base::Base;
+	//! @brief Construct an empty string view.
+	constexpr BasicStringView() noexcept;
+
+	//! @brief Construct a string view.
+	//! @param t_szString Pointer to the first character in the string.
+	//! @param t_length Length of the string.
+	constexpr BasicStringView(TChar* t_szString, std::size_t t_length) noexcept;
+
+	//! @brief Converting constructor that creates a string view from a string literal.
+	//! @param t_string The string literal.
+	template<std::size_t KLength>
+	constexpr BasicStringView(TChar(&t_string)[KLength]) noexcept;
 
 	using Base::GetBeginIterator;
 	using Base::GetEndIterator;
@@ -142,7 +153,7 @@ public:
 
 	//! @brief Compute an hash for this string view.
 	//! @return The hash for this string view.
-	constexpr std::size_t GetHash() const noexcept;
+	std::size_t GetHash() const noexcept;
 
 	//! @brief Equality operator for string views of the same type.
 	constexpr bool operator==(BasicStringView) const noexcept;
@@ -210,7 +221,7 @@ constexpr TChar* data(BasicStringView<TChar, TCharTraits> const& t_container) no
 template<typename TChar, typename TCharTraits>
 struct std::hash<km::BasicStringView<TChar, TCharTraits>>
 {
-  constexpr std::size_t operator()(km::BasicStringView<TChar, TCharTraits> t_value) const noexcept { return t_value.GetHash(); }
+  std::size_t operator()(km::BasicStringView<TChar, TCharTraits> t_value) const noexcept { return t_value.GetHash(); }
 };
 
 #include "StringView.inl"

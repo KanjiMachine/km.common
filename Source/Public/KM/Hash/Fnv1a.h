@@ -55,13 +55,13 @@ public:
 	//! @param t_object The object whose object representation will be processed.
 	//! @return this.
 	template<typename U, typename = std::enable_if_t<std::is_trivially_copyable_v<U>>>
-	constexpr Fnv1a& Process(ObjectTag, U const& t_object) & noexcept;
+	Fnv1a& Process(ObjectTag, U const& t_object) & noexcept;
 
 	//! @brief Feed a trivially copyable object to this hasher.
 	//! @param t_object The object whose object representation will be processed.
 	//! @return this.
 	template<typename U, typename = std::enable_if_t<std::is_trivially_copyable_v<U>>>
-	constexpr Fnv1a Process(ObjectTag, U const& t_object) && noexcept;
+	Fnv1a Process(ObjectTag, U const& t_object) && noexcept;
 
 	//! @brief Get the hash value computed so far.
 	//! @return The computed hash value.
@@ -83,7 +83,7 @@ constexpr T fnv1a(Span<std::byte const> t_bytes) noexcept;
 //! @param t_object The object whose object representation will be processed.
 //! @return The FNV-1a hash of the given object's object representation.
 template<typename T, typename U, typename = std::enable_if_t<std::is_integral_v<T> && std::is_trivially_copyable_v<U>>>
-constexpr T fnv1a(ObjectTag, U const& t_object) noexcept;
+T fnv1a(ObjectTag, U const& t_object) noexcept;
 }
 
 #include "Fnv1a.inl"

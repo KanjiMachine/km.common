@@ -8,6 +8,7 @@
 
 // C++
 #include <cstdint>
+#include <version>
 
 // Compiler detection.
 
@@ -57,8 +58,11 @@
 //! @brief If this macro is defined, then the target platform provides std::uint64_t.
 #define KM_HAS_UINT64 1
 
+// Availability tests for various C++ standard features introduced after C++17.
+
+// [C++20] char8_t
 #if __cpp_char8_t >= 201811L
-//! @brief If this macro is defined, then char8_t is available.
+//! @brief If this macro is defined, then char8_t is available [C++20].
 #define KM_HAS_CHAR8 1
 #endif
 #endif

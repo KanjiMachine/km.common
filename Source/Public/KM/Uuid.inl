@@ -202,7 +202,7 @@ constexpr std::optional<Uuid> Uuid::FromString(ConstStringView t_string) noexcep
   return result;
 }
 
-inline /*constexpr*/ std::optional<Uuid> Uuid::FromByteArray(Span<std::byte const> t_bytes) noexcept
+inline std::optional<Uuid> Uuid::FromByteArray(Span<std::byte const> t_bytes) noexcept
 {
   static_assert(CHAR_BIT == 8, "km::Uuid::FromByteArray() assumes 8-bit bytes, but a byte on the target platform has a different size.");
 
@@ -414,7 +414,7 @@ inline std::string Uuid::ToString() const
   return result;
 }
 
-inline /*constexpr*/ bool Uuid::ToByteArray(Span<std::byte> t_bytes) const noexcept
+inline bool Uuid::ToByteArray(Span<std::byte> t_bytes) const noexcept
 {
   static_assert(CHAR_BIT == 8, "km::Uuid::ToByteArray() assumes 8-bit bytes, but a byte on the target platform has a different size.");
 
@@ -450,7 +450,7 @@ constexpr void Uuid::Swap(Uuid& t_other) noexcept
   swap(m_lowPart, t_other.m_lowPart);
 }
 
-constexpr std::size_t Uuid::GetHash() const noexcept
+inline std::size_t Uuid::GetHash() const noexcept
 {
   return hash::Fnv1a<std::size_t>{}
     .Process(hash::kObject, m_highPart)
