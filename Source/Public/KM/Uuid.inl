@@ -480,6 +480,21 @@ constexpr bool Uuid::operator<(Uuid t_other) const noexcept
   return (m_highPart < t_other.m_highPart) || ((m_highPart == t_other.m_highPart) && (m_lowPart < t_other.m_lowPart));
 }
 
+constexpr bool Uuid::operator<=(Uuid t_other) const noexcept
+{
+  return (m_highPart < t_other.m_highPart) || ((m_highPart == t_other.m_highPart) && (m_lowPart <= t_other.m_lowPart));
+}
+
+constexpr bool Uuid::operator>(Uuid t_other) const noexcept
+{
+  return !operator<=(t_other);
+}
+
+constexpr bool Uuid::operator>=(Uuid t_other) const noexcept
+{
+  return !operator<(t_other);
+}
+
 constexpr void swap(Uuid& t_left, Uuid& t_right) noexcept
 {
   t_left.Swap(t_right);

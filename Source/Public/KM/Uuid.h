@@ -55,6 +55,7 @@ public:
   //! Construct a nil UUID.
   //! It's the same as Nil().
   constexpr Uuid() noexcept;
+
   constexpr Uuid(Uuid const&) noexcept = default;
   constexpr Uuid(Uuid&&) noexcept;
 
@@ -144,17 +145,13 @@ public:
   //! @return The hash for this object.
   std::size_t GetHash() const noexcept;
 
-  //! @brief Copy assignment operator.
   constexpr Uuid& operator=(Uuid) noexcept;
-
-  //! @brief Equality operator.
   constexpr bool operator==(Uuid) const noexcept;
-
-  //! @brief Inequality operator.
   constexpr bool operator!=(Uuid) const noexcept;
-
-  //! @brief Less-than operator.
   constexpr bool operator<(Uuid) const noexcept;
+  constexpr bool operator<=(Uuid) const noexcept;
+  constexpr bool operator>(Uuid) const noexcept;
+  constexpr bool operator>=(Uuid) const noexcept;
 
 private:
   //! Construct an UUID from the given high part and low part values.

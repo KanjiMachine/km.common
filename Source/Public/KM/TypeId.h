@@ -6,251 +6,237 @@
 
 #pragma once
 
-#include "Platform.h"
+#include "BitMask.h"
 
 // C++
-#include <cstdint>
 #include <functional>
-
-#if !KM_HAS_UINT64
-#error km::TypeId requires 64-bit integer type std::uint64_t, but the target platform doesn't define it.
-#endif
-
-#define KM_TYPEID(type) (::km::TypeId::Of<type>())
-#define KM_CVRTYPEID(type) (::km::CvrTypeId::Of<type>())
 
 namespace km
 {
+class CvrTypeId;
+
+//! @brief Lightweight and undecorated type identifier.
+//! A type identifier object can be either invalid (not representing any type) or holding an implementation-defined value that represents a specific C++ type.
+//! Type identifiers for different types are guaranteed to be different.
+//! A type identifier is guaranteed to be stable only inside the same program execution, so they're not suitable for any kind of serialization;
+//! they should be used only as run-time identifiers within the same program instance.
+//! @see CvrTypeId
 class TypeId
 {
-public:
-  using ValueType = std::uint64_t;
+  friend class CvrTypeId;
 
 public:
+  //! @brief Construct an invalid type identifier.
+  constexpr TypeId() noexcept;
+
+  constexpr TypeId(TypeId const&) noexcept = default;
+  constexpr TypeId(TypeId&&) noexcept;
+
+  //! @brief Construct an invalid type identifier.
+  //! @return An invalid type identifier.
+  static constexpr TypeId Invalid() noexcept;
+
+  //! @brief Construct a type identifier for the given type.
+  //! @tparam T The type whose identifier will be created.
+  //! @return A type identifier for T.
   template<typename T>
-  static constexpr TypeId Of();
-  static constexpr TypeId FromString(char const* t_szValue);
+  static TypeId Of() noexcept;
 
-public:
-  constexpr TypeId();
+  //! @brief Check whether this type identifier is valid or not.
+  //! @return true if it's valid; false otherwise.
+  constexpr bool IsValid() const noexcept;
 
-  constexpr bool IsValid() const { return m_value != 0; }
+  //! @brief Check whether this type identifier represents a specific type.
+  //! @tparam T The type to check against this identifier.
+  //! @return true if this type identifier represents the type T; false otherwise.
   template<typename T>
-  constexpr bool Is() const { return (*this) == Of<T>(); }
-  constexpr ValueType GetValue() const { return m_value; }
-  constexpr operator ValueType() const { return GetValue(); }
+  bool Is() const noexcept;
 
-  constexpr bool operator==(TypeId t_other) const { return m_value == t_other.m_value; }
-  constexpr bool operator!=(TypeId t_other) const { return m_value != t_other.m_value; }
+  //! @brief Swap this object with another object.
+  //! @param t_other The object to swap with.
+  constexpr void Swap(TypeId& t_other) noexcept;
+
+  //! @brief Compute an hash for this object.
+  //! @return The hash for this object.
+  std::size_t GetHash() const noexcept;
+
+  constexpr TypeId& operator=(TypeId) noexcept;
+  constexpr bool operator==(TypeId) const noexcept;
+  constexpr bool operator!=(TypeId) const noexcept;
+  constexpr bool operator<(TypeId) const noexcept;
+  constexpr bool operator<=(TypeId) const noexcept;
+  constexpr bool operator>(TypeId) const noexcept;
+  constexpr bool operator>=(TypeId) const noexcept;
 
 private:
+  //! @brief Construct a type identifier from a pointer.
+  //! @param t_pId The pointer representing the type.
+  explicit constexpr TypeId(void const* t_pId) noexcept;
+
+  //! @brief Internal implementation of the method Of().
   template<typename T>
-  static constexpr ValueType ValueOf();
+  static TypeId Of_() noexcept;
 
 private:
-  constexpr TypeId(ValueType t_value);
-
-private:
-  ValueType m_value;
+  void const* m_pId;
 };
 
+//! @brief Lightweight type identifier similar to TypeId that holds additional info about cvr-qualifiers.
+//! The same usage recommendations and restrictions that apply to TypeId apply to CvrTypeId as well.
+//! @see TypeId
 class CvrTypeId
 {
+  enum class ECvrFlag
+  {
+    None = 0,
+    Const = bit(0),
+    Volatile = bit(1),
+    Reference = bit(2),
+    RValueReference = bit(3)
+  };
+  KM_DEFINE_CLASS_BITMASK_TYPE(CvrFlags, ECvrFlag)
+
 public:
+  //! @brief Construct an invalid type identifier.
+  constexpr CvrTypeId() noexcept;
+
+  //! @brief Construct a type identifier.
+  //! @param t_typeId The unqualified type identifier.
+  //! @param t_isConst If true, then this type identifier will be const qualified.
+  //! @param t_isVolatile If true, then this type identifier will be volatile qualified.
+  //! @param t_isReference If true, then this type identifier will be a reference type.
+  //! @param t_isRValueReference If true and t_isReference is also true, then this type identifier will be an rvalue reference type.
+  constexpr CvrTypeId(TypeId t_typeId, bool t_isConst = false, bool t_isVolatile = false, bool t_isReference = false, bool t_isRValueReference = false) noexcept;
+
+  constexpr CvrTypeId(CvrTypeId const&) noexcept = default;
+  constexpr CvrTypeId(CvrTypeId&&) noexcept = default;
+
+  //! @brief Construct an invalid type identifier.
+  //! @return An invalid type identifier.
+  static constexpr CvrTypeId Invalid() noexcept;
+
+  //! @brief Construct a type identifier for the given type, including its cvr-qualifiers.
+  //! @tparam T The type whose identifier will be created.
+  //! @return A type identifier for T.
   template<typename T>
-  static constexpr CvrTypeId Of();
+  static CvrTypeId Of() noexcept;
 
-  static constexpr CvrTypeId From(TypeId t_typeId);
+  //! @brief Check whether this type identifier is valid or not.
+  //! @return true if it's valid; false otherwise.
+  constexpr bool IsValid() const noexcept;
 
-public:
-  constexpr CvrTypeId();
-  constexpr CvrTypeId(TypeId t_typeId, bool t_isConst, bool t_isVolatile, bool t_isReference, bool t_isRValueReference);
-
-  constexpr bool IsValid() const { return m_typeId.IsValid(); }
+  //! @brief Check whether this type identifier represents a specific type, including its cvr-qualifiers.
+  //! @tparam T The type to check against this identifier.
+  //! @return true if this type identifier represents the type T; false otherwise.
   template<typename T>
-  constexpr bool Is() const { return (*this) == Of<T>(); }
-  constexpr TypeId GetUnqualifiedTypeId() const { return m_typeId; }
-  constexpr bool IsConst() const { return m_isConst; }
-  constexpr bool IsVolatile() const { return m_isVolatile; }
-  constexpr bool IsReference() const { return m_isReference; }
-  constexpr bool IsLValueReference() const { return m_isReference && !m_isRValueReference; }
-  constexpr bool IsRValueReference() const { return m_isRValueReference; } // m_isRValueReference implies m_isReference.
-  constexpr bool IsCvrQualified() const;
-  constexpr bool IsPure() const { return !IsCvrQualified(); }
-  //! @return true if this is the same as cvrTypeId without cvr qualifiers and can be converted to cvrTypeId without the need of const_cast<>, false otherwise.
-  constexpr bool IsCvrConvertibleTo(CvrTypeId t_cvrTypeId) const;
-  template<typename T>
-  constexpr bool IsCvrConvertibleTo() const;
+  bool Is() const noexcept;
 
-  constexpr CvrTypeId AddConst() const;
-  constexpr CvrTypeId RemoveConst() const;
+  //! @brief Get the unqualified type identifier associated to this one.
+  //! @return The unqualified type identifier associated to this.
+  constexpr TypeId GetUnqualifiedTypeId() const noexcept;
 
-  constexpr CvrTypeId AddVolatile() const;
-  constexpr CvrTypeId RemoveVolatile() const;
+  //! @brief Check if this type identifier has no cvr-qualifiers.
+  //! @return true if this type identifier is valid and has no cvr-qualifiers; false otherwise.
+  constexpr bool IsPure() const noexcept;
 
-  constexpr bool operator==(CvrTypeId const& t_other) const;
-  constexpr bool operator!=(CvrTypeId const& t_other) const { return !(*this == t_other); }
+  //! @brief Check if this type identifier is const qualified.
+  //! @return true if this type identifier is valid and const qualified; false otherwise.
+  constexpr bool IsConst() const noexcept;
+
+  //! @brief Check if this type identifier is volatile qualified.
+  //! @return true if this type identifier is valid and volatile qualified; false otherwise.
+  constexpr bool IsVolatile() const noexcept;
+
+  //! @brief Check if this type identifier is a reference type.
+  //! @return true if this type identifier is a valid reference type; false otherwise.
+  constexpr bool IsReference() const noexcept;
+
+  //! @brief Check if this type identifier is a lvalue reference type.
+  //! @return true if this type identifier is a valid lvalue reference type; false otherwise.
+  constexpr bool IsLValueReference() const noexcept;
+
+  //! @brief Check if this type identifier is a rvalue reference type.
+  //! @return true if this type identifier is a valid rvalue reference type; false otherwise.
+  constexpr bool IsRValueReference() const noexcept;
+
+  //! @brief Create a new type identifier that is the const qualified version of this.
+  //! @return A const qualified version of this type identifier.
+  constexpr CvrTypeId WithConst() const noexcept;
+
+  //! @brief Create a new type identifier that is the non-const qualified version of this.
+  //! @return A non-const qualified version of this type identifier.
+  constexpr CvrTypeId WithoutConst() const noexcept;
+
+  //! @brief Create a new type identifier that is the volatile qualified version of this.
+  //! @return A volatile qualified version of this type identifier.
+  constexpr CvrTypeId WithVolatile() const noexcept;
+
+  //! @brief Create a new type identifier that is the non-volatile qualified version of this.
+  //! @return A non-volatile qualified version of this type identifier.
+  constexpr CvrTypeId WithoutVolatile() const noexcept;
+
+  //! @brief Create a new type identifier that is the lvalue reference version of this.
+  //! @return A lvalue reference version of this type identifier.
+  constexpr CvrTypeId WithLValueReference() const noexcept;
+
+  //! @brief Create a new type identifier that is the rvalue reference version of this.
+  //! @return A rvalue reference version of this type identifier.
+  constexpr CvrTypeId WithRValueReference() const noexcept;
+
+  //! @brief Create a new type identifier that is the non-reference version of this.
+  //! @return A non-reference version of this type identifier.
+  constexpr CvrTypeId WithoutReference() const noexcept;
+
+  //! @brief Swap this object with another object.
+  //! @param t_other The object to swap with.
+  constexpr void Swap(CvrTypeId& t_other) noexcept;
+
+  //! @brief Compute an hash for this object.
+  //! @return The hash for this object.
+  std::size_t GetHash() const noexcept;
+
+  constexpr CvrTypeId& operator=(CvrTypeId) noexcept;
+  constexpr bool operator==(CvrTypeId) const noexcept;
+  constexpr bool operator!=(CvrTypeId) const noexcept;
+  constexpr bool operator<(CvrTypeId) const noexcept;
+  constexpr bool operator<=(CvrTypeId) const noexcept;
+  constexpr bool operator>(CvrTypeId) const noexcept;
+  constexpr bool operator>=(CvrTypeId) const noexcept;
+
+private:
+  //! @brief Create a type identifier with the given type and cvr-qualifiers.
+  //! @param t_typeId The unqualified type identifier.
+  //! @param t_cvrFlags The cvr-qualifiers.
+  constexpr CvrTypeId(TypeId t_typeId, CvrFlags t_cvrFlags) noexcept;
 
 private:
   TypeId m_typeId;
-  bool m_isConst : 1;
-  bool m_isVolatile : 1;
-  bool m_isReference : 1;
-  bool m_isRValueReference : 1;
+  CvrFlags m_cvrFlags;
 };
 
-namespace detail_TypeId
-{
-constexpr std::uint64_t strhash(char const* t_szString)
-{
-  std::uint64_t result = 0x811c9dc5;
-  while (*t_szString != '\0')
-  {
-    result ^= *t_szString;
-    result *= 16777619;
-    ++t_szString;
-  }
-  return result;
-}
+//! @brief Swap two type identifiers.
+//! @param t_left The first type identifier.
+//! @param t_right The second type identifier.
+constexpr void swap(TypeId& t_left, TypeId& t_right);
+
+//! @brief Swap two cvr-qualified type identifiers.
+//! @param t_left The first type identifier.
+//! @param t_right The second type identifier.
+constexpr void swap(CvrTypeId& t_left, CvrTypeId& t_right);
 }
 
-constexpr TypeId::TypeId() :
-  m_value{}
-{}
-
-constexpr TypeId::TypeId(ValueType t_value) :
-  m_value{ t_value }
-{}
-
-template<typename T>
-constexpr TypeId TypeId::Of()
-{
-  // Cvr qualifiers are discarded.
-  return { ValueOf<std::remove_cv_t<std::remove_reference_t<T>>>() };
-}
-
-template<typename T>
-constexpr TypeId::ValueType TypeId::ValueOf()
-{
-#ifdef _MSC_VER
-  return detail::strhash(__FUNCSIG__);
-#else
-  return detail::strhash(__PRETTY_FUNCTION__);
-#endif
-}
-
-constexpr TypeId TypeId::FromString(char const* t_szValue)
-{
-  return { detail_TypeId::strhash(t_szValue) };
-}
-
-constexpr CvrTypeId::CvrTypeId() :
-  m_typeId(),
-  m_isConst(false),
-  m_isVolatile(false),
-  m_isReference(false),
-  m_isRValueReference(false)
-{}
-
-constexpr CvrTypeId::CvrTypeId(TypeId t_typeId, bool t_isConst, bool t_isVolatile, bool t_isReference, bool t_isRValueReference) :
-  m_typeId(t_typeId),
-  m_isConst(t_isConst),
-  m_isVolatile(t_isVolatile),
-  m_isReference(t_isReference || t_isRValueReference),
-  m_isRValueReference(t_isRValueReference)
-{}
-
-template<typename T>
-constexpr CvrTypeId CvrTypeId::Of()
-{
-  return {
-    TypeId::Of<T>(),
-    std::is_const_v<std::remove_reference_t<T>>,
-    std::is_volatile_v<std::remove_reference_t<T>>,
-    std::is_reference_v<T>,
-    std::is_rvalue_reference_v<T>
-  };
-}
-
-constexpr CvrTypeId CvrTypeId::From(TypeId t_typeId)
-{
-  return { t_typeId, false, false, false, false };
-}
-
-constexpr bool CvrTypeId::IsCvrQualified() const
-{
-  return m_isConst || m_isVolatile || m_isReference;
-}
-
-constexpr bool CvrTypeId::IsCvrConvertibleTo(CvrTypeId t_cvrTypeId) const
-{
-  if (m_typeId != t_cvrTypeId.m_typeId)
-  {
-    // Different types.
-    return false;
-  }
-
-  if (m_isConst && !t_cvrTypeId.m_isConst)
-  {
-    // const_cast<> required.
-    return false;
-  }
-
-  if (m_isVolatile && !t_cvrTypeId.m_isVolatile)
-  {
-    // const_cast<> required.
-    return false;
-  }
-
-  return true;
-}
-
-template<typename T>
-constexpr bool CvrTypeId::IsCvrConvertibleTo() const
-{
-  constexpr CvrTypeId kCvrTypeId = Of<T>();
-  return IsCvrConvertibleTo(kCvrTypeId);
-}
-
-constexpr CvrTypeId CvrTypeId::AddConst() const
-{
-  return { m_typeId, true, m_isVolatile, m_isReference, m_isRValueReference };
-}
-
-constexpr CvrTypeId CvrTypeId::RemoveConst() const
-{
-  return { m_typeId, false, m_isVolatile, m_isReference, m_isRValueReference };
-}
-
-constexpr CvrTypeId CvrTypeId::AddVolatile() const
-{
-  return { m_typeId, m_isConst, true, m_isReference, m_isRValueReference };
-}
-
-constexpr CvrTypeId CvrTypeId::RemoveVolatile() const
-{
-  return { m_typeId, m_isConst, false, m_isReference, m_isRValueReference };
-}
-
-constexpr bool CvrTypeId::operator==(CvrTypeId const& t_other) const
-{
-  return
-    (m_typeId == t_other.m_typeId) &&
-    (m_isConst == t_other.m_isConst) &&
-    (m_isVolatile == t_other.m_isVolatile) &&
-    (m_isReference == t_other.m_isReference) &&
-    (m_isRValueReference == t_other.m_isRValueReference);
-}
-
-}
-
-constexpr km::TypeId operator ""_km_type_id(char const* t_szValue)
-{
-  return km::TypeId::FromString(t_szValue);
-}
-
+//! Specialization of std::hash for km::TypeId.
 template<>
 struct std::hash<km::TypeId>
 {
-  std::size_t operator()(km::TypeId t_value) const { return std::hash<std::uint64_t>{}(t_value.GetValue()); }
+  std::size_t operator()(km::TypeId t_value) const { return t_value.GetHash(); }
 };
+
+//! Specialization of std::hash for km::CvrTypeId.
+template<>
+struct std::hash<km::CvrTypeId>
+{
+  std::size_t operator()(km::CvrTypeId t_value) const { return t_value.GetHash(); }
+};
+
+#include "TypeId.inl"

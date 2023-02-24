@@ -256,11 +256,26 @@ constexpr bool MacAddress::operator<(MacAddress t_other) const noexcept
   for (std::size_t i = 0; i < kOctetsCount; ++i)
   {
     shift -= 8;
-    thisAsUint64 |= m_octets[i] << shift;
-    otherAsUint64 |= t_other.m_octets[i] << shift;
+    thisAsUint64 |= std::uint64_t(m_octets[i]) << shift;
+    otherAsUint64 |= std::uint64_t(t_other.m_octets[i]) << shift;
   }
 
   return thisAsUint64 < otherAsUint64;
+}
+
+constexpr bool MacAddress::operator<=(MacAddress t_other) const noexcept
+{
+  return operator==(t_other) || operator<(t_other);
+}
+
+constexpr bool MacAddress::operator>(MacAddress t_other) const noexcept
+{
+  return !operator<=(t_other);
+}
+
+constexpr bool MacAddress::operator>=(MacAddress t_other) const noexcept
+{
+  return !operator<(t_other);
 }
 
 constexpr void swap(MacAddress& t_left, MacAddress& t_right) noexcept

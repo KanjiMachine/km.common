@@ -40,9 +40,17 @@ public:
   using ValueType = std::underlying_type_t<TEnum>;
 
 public:
+  //! @brief Construct a bitmask object holding no flags (zero).
   constexpr BitMask() noexcept;
+
+  //! @brief Construct a bitmask object holding an initial value.
+  //! @param t_value The initial value.
   constexpr BitMask(TEnum t_value) noexcept;
+
+  //! @brief Construct a bitmask object holding an initial value.
+  //! @param t_value The initial value.
   explicit constexpr BitMask(ValueType t_value) noexcept;
+
   constexpr BitMask(BitMask const& t_other) noexcept = default;
   constexpr BitMask(BitMask&& t_other) noexcept;
 

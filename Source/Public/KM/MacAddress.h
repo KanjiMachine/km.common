@@ -57,10 +57,7 @@ public:
   //! @param t_octet5 The value of the sixth and last octet.
   explicit constexpr MacAddress(std::uint8_t t_octet0, std::uint8_t t_octet1, std::uint8_t t_octet2, std::uint8_t t_octet3, std::uint8_t t_octet4, std::uint8_t t_octet5) noexcept;
 
-  //! Copy constructor.
   constexpr MacAddress(MacAddress const&) noexcept = default;
-
-  //! Move constructor.
   constexpr MacAddress(MacAddress&&) noexcept;
 
   //! @return The length of a string representation of a MAC address (IEEE 802).
@@ -107,17 +104,13 @@ public:
   //! @return The hash for this object.
   std::size_t GetHash() const noexcept;
 
-  //! @brief Copy assignment operator.
   constexpr MacAddress& operator=(MacAddress) noexcept;
-
-  //! @brief Equality operator.
   constexpr bool operator==(MacAddress) const noexcept;
-
-  //! @brief Inequality operator.
   constexpr bool operator!=(MacAddress) const noexcept;
-
-  //! @brief Less-than operator.
   constexpr bool operator<(MacAddress) const noexcept;
+  constexpr bool operator<=(MacAddress) const noexcept;
+  constexpr bool operator>(MacAddress) const noexcept;
+  constexpr bool operator>=(MacAddress) const noexcept;
 
 private:
   std::uint8_t m_octets[kOctetsCount];
