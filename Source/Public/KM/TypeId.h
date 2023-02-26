@@ -52,12 +52,12 @@ public:
   template<typename T>
   bool Is() const noexcept;
 
-  //! @brief Swap this object with another object.
-  //! @param t_other The object to swap with.
+  //! @brief Swap this type identifier object with another one.
+  //! @param t_other The type identifier object to swap with.
   constexpr void Swap(TypeId& t_other) noexcept;
 
-  //! @brief Compute an hash for this object.
-  //! @return The hash for this object.
+  //! @brief Compute the hash for this type identifier object.
+  //! @return The hash for this type identifier object.
   std::size_t GetHash() const noexcept;
 
   constexpr TypeId& operator=(TypeId) noexcept;
@@ -187,12 +187,12 @@ public:
   //! @return A non-reference version of this type identifier.
   constexpr CvrTypeId WithoutReference() const noexcept;
 
-  //! @brief Swap this object with another object.
-  //! @param t_other The object to swap with.
+  //! @brief Swap this type identifier object with another object.
+  //! @param t_other The type identifier object to swap with.
   constexpr void Swap(CvrTypeId& t_other) noexcept;
 
-  //! @brief Compute an hash for this object.
-  //! @return The hash for this object.
+  //! @brief Compute the hash for this type identifier object.
+  //! @return The hash for this type identifier object.
   std::size_t GetHash() const noexcept;
 
   constexpr CvrTypeId& operator=(CvrTypeId) noexcept;

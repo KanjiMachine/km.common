@@ -137,12 +137,12 @@ public:
   //! @return A vector containing the bytes of this UUID.
   std::vector<std::byte> ToByteArray() const;
 
-  //! @brief Swap this object with another object.
-  //! @param t_other The object to swap with.
+  //! @brief Swap this UUID object with another one.
+  //! @param t_other The UUID object to swap with.
   constexpr void Swap(Uuid& t_other) noexcept;
 
-  //! @brief Compute an hash for this object.
-  //! @return The hash for this object.
+  //! @brief Compute the hash for this UUID object.
+  //! @return The hash for this UUID object.
   std::size_t GetHash() const noexcept;
 
   constexpr Uuid& operator=(Uuid) noexcept;

@@ -96,12 +96,12 @@ public:
   //! @return An std::string containing the string representation of this MAC address.
   std::string ToString() const;
 
-  //! @brief Swap this object with another object.
-  //! @param t_other The object to swap with.
+  //! @brief Swap this MAC address object with another one.
+  //! @param t_other The MAC address object to swap with.
   constexpr void Swap(MacAddress& t_other) noexcept;
 
-  //! @brief Compute an hash for this object.
-  //! @return The hash for this object.
+  //! @brief Compute the hash for this MAC address object.
+  //! @return The hash for this MAC address object.
   std::size_t GetHash() const noexcept;
 
   constexpr MacAddress& operator=(MacAddress) noexcept;

@@ -40,14 +40,14 @@ public:
   using ValueType = std::underlying_type_t<TEnum>;
 
 public:
-  //! @brief Construct a bitmask object holding no flags (zero).
+  //! @brief Construct a bit mask object holding no flags (zero).
   constexpr BitMask() noexcept;
 
-  //! @brief Construct a bitmask object holding an initial value.
+  //! @brief Construct a bit mask object holding an initial value.
   //! @param t_value The initial value.
   constexpr BitMask(TEnum t_value) noexcept;
 
-  //! @brief Construct a bitmask object holding an initial value.
+  //! @brief Construct a bit mask object holding an initial value.
   //! @param t_value The initial value.
   explicit constexpr BitMask(ValueType t_value) noexcept;
 
@@ -74,44 +74,20 @@ public:
   //! @return this.
   constexpr BitMask& Remove(BitMask t_value) noexcept;
 
-  //! @brief Swap this object with another object.
-  //! @param t_other The object to swap with.
+  //! @brief Swap this bit mask object with another one.
+  //! @param t_other The bit mask object to swap with.
   constexpr void Swap(BitMask& t_other) noexcept;
 
-  //! @brief Compute an hash for this object.
-  //! @return The hash for this object.
+  //! @brief Compute the hash for this bit mask object.
+  //! @return The hash for this bit mask object.
   std::size_t GetHash() const noexcept;
 
-  //! @brief Copy assignment operator.
   constexpr BitMask& operator=(BitMask t_other) noexcept;
-
-  //! @brief Check if this bit mask has the same flags set as another bit mask.
-  //! @param t_other The value to compare against.
-  //! @return true if the same flags are set; false otherwise.
   constexpr bool operator==(BitMask t_other) const noexcept;
-
-  //! @brief Check if this bit mask has different flags set than another bit mask.
-  //! @param t_other The value to compare against.
-  //! @return true if different flags are set; false otherwise.
   constexpr bool operator!=(BitMask t_other) const noexcept;
-
-  //! @brief Construct a bit mask corresponding to this bit mask but with all the flags flipped (bitwise NOT).
-  //! @return A bit mask value containing the bitwise NOT of this.
   constexpr BitMask operator~() const noexcept;
-
-  //! @brief Construct a bit mask that contains the common flags between this and another bit mask (bitwise AND).
-  //! @param t_other The value to combine this bit mask with.
-  //! @return A bit mask value containing the bitwise AND between this and t_other.
   constexpr BitMask operator&(BitMask t_other) const noexcept;
-
-  //! @brief Construct a bit mask that contains all the flags set on this or another bit mask (bitwise OR).
-  //! @param t_other The value to combine this bit mask with.
-  //! @return A bit mask value containing the bitwise OR between this and t_other.
   constexpr BitMask operator|(BitMask t_other) const noexcept;
-
-  //! @brief Construct a bit mask by flipping all the flags in this bit mask that are set on another bit mask (bitwise XOR).
-  //! @param t_other The value to combine this bit mask with.
-  //! @return A bit mask value containing the bitwise XOR between this and t_other.
   constexpr BitMask operator^(BitMask t_other) const noexcept;
 
   //! @brief Construct a bit mask that is either this or a default bit mask value, depending on the enable parameter.
@@ -130,9 +106,9 @@ private:
 template<typename TEnum>
 constexpr BitMask<TEnum> operator*(bool t_enable, BitMask<TEnum> t_right) noexcept;
 
-//! @brief Swap two bit mask values of the same type.
-//! @param t_left The first bit mask value.
-//! @param t_right The second bit mask value.
+//! @brief Swap two bit mask objects of the same type.
+//! @param t_left The first bit mask object.
+//! @param t_right The second bit mask object.
 template<typename TEnum>
 constexpr void swap(BitMask<TEnum>& t_left, BitMask<TEnum>& t_right) noexcept;
 

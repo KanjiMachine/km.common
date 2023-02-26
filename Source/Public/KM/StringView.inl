@@ -18,20 +18,26 @@ namespace km
 {
 template<typename TChar, typename TCharTraits>
 constexpr BasicStringView<TChar, TCharTraits>::BasicStringView() noexcept :
-	Base()
+	Base{}
 {
 }
 
 template<typename TChar, typename TCharTraits>
 constexpr BasicStringView<TChar, TCharTraits>::BasicStringView(TChar* t_szString, std::size_t t_length) noexcept :
-	Base(t_szString, t_length)
+	Base{ t_szString, t_length }
 {
 }
 
 template<typename TChar, typename TCharTraits>
 template<std::size_t KLength>
 constexpr BasicStringView<TChar, TCharTraits>::BasicStringView(TChar(&t_string)[KLength]) noexcept :
-	Base(t_string, KLength - 1)
+	Base{ t_string, KLength - 1 }
+{
+}
+
+template<typename TChar, typename TCharTraits>
+constexpr BasicStringView<TChar, TCharTraits>::BasicStringView(BasicStringView&& t_other) noexcept :
+	Base{ std::move(t_other) }
 {
 }
 
@@ -79,6 +85,13 @@ template<typename TChar, typename TCharTraits>
 std::size_t BasicStringView<TChar, TCharTraits>::GetHash() const noexcept
 {
 	return hash::fnv1a<std::size_t>({ reinterpret_cast<std::byte const*>(GetData()), GetLength() });
+}
+
+template<typename TChar, typename TCharTraits>
+constexpr BasicStringView<TChar, TCharTraits>& BasicStringView<TChar, TCharTraits>::operator=(BasicStringView t_other) noexcept
+{
+	Base::operator=(t_other);
+	return *this;
 }
 
 template<typename TChar, typename TCharTraits>

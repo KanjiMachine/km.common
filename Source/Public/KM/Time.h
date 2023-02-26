@@ -128,12 +128,12 @@ public:
   //! @param t_remainderUnits Input parameter that will be filled with the fractional part of the second, in time units.
   constexpr void GetParts(StorageType& t_year, StorageType& t_month, StorageType& t_day, StorageType& t_hour, StorageType& t_minute, StorageType& t_second, StorageType& t_remainderUnits) const noexcept;
 
-  //! @brief Swap this object with another object.
-  //! @param t_other The object to swap with.
+  //! @brief Swap this time object with another one of the same type.
+  //! @param t_other The time object to swap with.
   constexpr void Swap(Time& t_other) noexcept;
 
-  //! @brief Compute an hash for this object.
-  //! @return The hash for this object.
+  //! @brief Compute the hash for this time object.
+  //! @return The hash for this time object.
   std::size_t GetHash() const noexcept;
 
   //! Copy-assignment operator.
@@ -149,7 +149,7 @@ private:
   StorageType m_units;
 };
 
-//! @brief Swap two time objects.
+//! @brief Swap two time objects of the same type.
 //! @param t_left The first time object.
 //! @param t_right The second time object.
 template<typename TStorageType, TStorageType KUnitsPerDay>

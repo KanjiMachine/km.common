@@ -27,6 +27,13 @@ constexpr SpanIterator<TElement>::SpanIterator(TElement* t_pCurrent, TElement* t
 }
 
 template<typename TElement>
+constexpr SpanIterator<TElement>::SpanIterator(SpanIterator&& t_other) noexcept :
+	m_pCurrent{ std::exchange(t_other.m_pCurrent, nullptr) },
+	m_pEnd{ std::exchange(t_other.m_pEnd, nullptr) }
+{
+}
+
+template<typename TElement>
 constexpr TElement* SpanIterator<TElement>::GetData() const noexcept
 {
 	return m_pCurrent;
@@ -38,6 +45,14 @@ constexpr void SpanIterator<TElement>::Swap(SpanIterator& t_other) noexcept
 	using std::swap;
 	swap(m_pCurrent, t_other.m_pCurrent);
 	swap(m_pEnd, t_other.m_pEnd);
+}
+
+template<typename TElement>
+constexpr SpanIterator<TElement>& SpanIterator<TElement>::operator=(SpanIterator t_other) noexcept
+{
+	m_pCurrent = t_other.m_pCurrent;
+	m_pEnd = t_other.m_pEnd;
+	return *this;
 }
 
 template<typename TElement>
@@ -143,6 +158,13 @@ constexpr Span<TElement>::Span(TElement (&t_array)[KSize]) noexcept :
 }
 
 template<typename TElement>
+constexpr Span<TElement>::Span(Span&& t_other) noexcept :
+	m_pBegin{ std::exchange(t_other.m_pBegin, nullptr) },
+	m_size{ std::exchange(t_other.m_size, 0) }
+{
+}
+
+template<typename TElement>
 constexpr typename Span<TElement>::Iterator Span<TElement>::GetBeginIterator() const noexcept
 {
 	return { m_pBegin, m_pBegin + m_size };
@@ -216,6 +238,14 @@ template<typename TElement>
 constexpr bool Span<TElement>::IsEmpty() const noexcept
 {
 	return (m_size == 0);
+}
+
+template<typename TElement>
+constexpr Span<TElement>& Span<TElement>::operator=(Span t_other) noexcept
+{
+	m_pBegin = t_other.m_pBegin;
+	m_size = t_other.m_size;
+	return *this;
 }
 
 template<typename TElement>

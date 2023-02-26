@@ -20,10 +20,10 @@ template<typename TElement>
 class SpanIterator
 {
 public:
-	using ValueType = TElement;
+	using ValueType = std::remove_cv_t<TElement>;
 	using DifferenceType = std::make_signed_t<std::size_t>;
-	using Pointer = ValueType*;
-	using Reference = ValueType&;
+	using Pointer = TElement*;
+	using Reference = TElement&;
 	using IteratorCategory = std::bidirectional_iterator_tag;
 
 	// STL-like names for the above, in order to fullfill the LegacyIterator named requirement.
@@ -38,48 +38,29 @@ public:
 	constexpr SpanIterator() noexcept;
 	constexpr SpanIterator(TElement* t_pCurrent, TElement* t_pEnd) noexcept;
 
+	constexpr SpanIterator(SpanIterator const&) noexcept = default;
+	constexpr SpanIterator(SpanIterator&&) noexcept;
+
 	//! @brief Get the data referenced by this iterator.
 	//! @return A pointer to the data referenced by this iterator.
 	constexpr TElement* GetData() const noexcept;
 
-	//! @brief Swap this iterator with another iterator.
-	//! @param t_other The iterator to swap with.
+	//! @brief Swap this iterator object with another one of the same type.
+	//! @param t_other The iterator object to swap with.
 	constexpr void Swap(SpanIterator& t_other) noexcept;
 
-	//! @brief Equality operator for iterators.
+	constexpr SpanIterator& operator=(SpanIterator) noexcept;
 	constexpr bool operator==(SpanIterator) const noexcept;
-
-	//! @brief Inequality operator for iterators.
 	constexpr bool operator!=(SpanIterator) const noexcept;
-
-	//! @brief Less-than operator for iterators.
 	constexpr bool operator<(SpanIterator) const noexcept;
-
-	//! @brief Less-or-equal-than operator for iterators.
 	constexpr bool operator<=(SpanIterator) const noexcept;
-
-	//! @brief Greater-than operator for iterators.
 	constexpr bool operator>(SpanIterator) const noexcept;
-
-	//! @brief Greater-or-equal-than operator for iterators.
 	constexpr bool operator>=(SpanIterator) const noexcept;
-
-	//! @brief Dereference operator for iterators.
 	constexpr Reference operator*() const noexcept;
-
-	//! @brief Pointer access operator for iterators.
 	constexpr Pointer operator->() const noexcept;
-
-	//! @brief Prefix increment operator for iterators.
 	constexpr SpanIterator& operator++() noexcept;
-
-	//! @brief Postfix increment operator for iterators.
 	constexpr SpanIterator operator++(int) noexcept;
-
-	//! @brief Prefix decrement operator for iterators.
 	constexpr SpanIterator& operator--() noexcept;
-
-	//! @brief Postfix decrement operator for iterators.
 	constexpr SpanIterator operator--(int) noexcept;
 
 	// @brief Conversion operator from non-const iterator to const iterator.
@@ -135,6 +116,9 @@ public:
 	template<std::size_t KSize>
 	constexpr Span(TElement (&t_array)[KSize]) noexcept;
 
+	constexpr Span(Span const&) noexcept = default;
+	constexpr Span(Span&&) noexcept;
+
 	//! @brief Get an iterator to the begin of the range represented by this span.
 	//! @return An iterator to the begin of the range.
 	constexpr Iterator GetBeginIterator() const noexcept;
@@ -179,17 +163,13 @@ public:
 	//! @return true if the span is empty; false otherwise.
 	constexpr bool IsEmpty() const noexcept;
 
-	//! @brief Swap this span with another span of the same type.
-	//! @param t_other The span to swap with.
+	//! @brief Swap this span object with another one of the same type.
+	//! @param t_other The span object to swap with.
 	constexpr void Swap(Span& t_other) noexcept;
 
-	//! @brief Equality operator for spans of the same type.
+	constexpr Span& operator=(Span) noexcept;
 	constexpr bool operator==(Span) const noexcept;
-
-	//! @brief Inequality operator for spans of the same type.
 	constexpr bool operator!=(Span) const noexcept;
-
-	//! @brief Array element access operator for spans.
 	constexpr ReferenceType operator[](std::size_t t_index) const noexcept;
 
 	// @brief Conversion operator from span of non-const elements to span of const elements.
@@ -201,13 +181,13 @@ private:
 	std::size_t m_size;
 };
 
-//! @brief Swap two span iterator objects.
+//! @brief Swap two span iterator objects of the same type.
 //! @param t_left The first span iterator object.
 //! @param t_right The second span iterator object.
 template<typename TElement>
 constexpr void swap(SpanIterator<TElement>& t_left, SpanIterator<TElement>& t_right) noexcept;
 
-//! @brief Swap two span objects.
+//! @brief Swap two span objects of the same type.
 //! @param t_left The first span object.
 //! @param t_right The second span object.
 template<typename TElement>

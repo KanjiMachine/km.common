@@ -117,6 +117,9 @@ public:
 	template<std::size_t KLength>
 	constexpr BasicStringView(TChar(&t_string)[KLength]) noexcept;
 
+	constexpr BasicStringView(BasicStringView const&) noexcept = default;
+	constexpr BasicStringView(BasicStringView&&) noexcept;
+
 	using Base::GetBeginIterator;
 	using Base::GetEndIterator;
 	using Base::GetConstBeginIterator;
@@ -147,18 +150,16 @@ public:
 	//! @return The index of the first occurrence of t_char on success; kNoPosition otherwise.
 	constexpr SizeType FindFirstOf(TChar t_char, SizeType t_fromPos = 0) const noexcept;
 
-	//! @brief Swap this string view with another string view.
-	//! @param t_other The string view to swap with.
+	//! @brief Swap this string view object with another one of the same type.
+	//! @param t_other The string view object to swap with.
 	constexpr void Swap(BasicStringView& t_other) noexcept;
 
-	//! @brief Compute an hash for this string view.
-	//! @return The hash for this string view.
+	//! @brief Compute the hash for this string view object.
+	//! @return The hash for this string view object.
 	std::size_t GetHash() const noexcept;
 
-	//! @brief Equality operator for string views of the same type.
+	constexpr BasicStringView& operator=(BasicStringView) noexcept;
 	constexpr bool operator==(BasicStringView) const noexcept;
-
-	//! @brief Inequality operator for string views of the same type.
 	constexpr bool operator!=(BasicStringView) const noexcept;
 
 	// @brief Conversion operator from span of non-const elements to span of const elements.
@@ -166,7 +167,7 @@ public:
 	constexpr operator BasicStringView<UChar, UCharTraits>() const noexcept;
 };
 
-//! @brief Swap two string view objects.
+//! @brief Swap two string view objects of the same type.
 //! @param t_left The first string view object.
 //! @param t_right The second string view object.
 template<typename TChar, typename TCharTraits>
