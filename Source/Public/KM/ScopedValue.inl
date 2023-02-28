@@ -8,6 +8,8 @@
 
 #include "ScopedValue.h"
 
+#include "ConstexprUtils.h"
+
 // C++
 #include <utility>
 
@@ -17,14 +19,14 @@ template<typename T>
 template<typename, typename>
 T DefaultScopedValueSetter<T>::operator()(T& t_object, T const& t_newValue)
 {
-	return std::exchange(t_object, t_newValue);
+	return km::exchange(t_object, t_newValue);
 }
 
 template<typename T>
 template<typename, typename>
 T DefaultScopedValueSetter<T>::operator()(T& t_object, T&& t_newValue)
 {
-	return std::exchange(t_object, std::move(t_newValue));
+	return km::exchange(t_object, std::move(t_newValue));
 }
 
 template<typename T, typename TSetter>

@@ -115,6 +115,14 @@ constexpr int isspace(int t_ch) noexcept
     || (c == '\v'); // Vertical tab (0x0b)
 }
 
+template<typename T, typename U>
+constexpr T exchange(T& t_object, U&& t_newValue) noexcept(std::conjunction_v<std::is_nothrow_move_constructible<T>, std::is_nothrow_assignable<T&, U>>)
+{
+  T oldValue = std::move(t_object);
+  t_object = std::forward<U>(t_newValue);
+  return oldValue;
+}
+
 template<typename T, std::size_t KSize>
 constexpr std::size_t arraySize(T const (&t_array)[KSize]) noexcept
 {

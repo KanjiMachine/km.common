@@ -8,6 +8,8 @@
 
 #include "Span.h"
 
+#include "ConstexprUtils.h"
+
 // C++
 #include <utility>
 
@@ -28,8 +30,8 @@ constexpr SpanIterator<TElement>::SpanIterator(TElement* t_pCurrent, TElement* t
 
 template<typename TElement>
 constexpr SpanIterator<TElement>::SpanIterator(SpanIterator&& t_other) noexcept :
-	m_pCurrent{ std::exchange(t_other.m_pCurrent, nullptr) },
-	m_pEnd{ std::exchange(t_other.m_pEnd, nullptr) }
+	m_pCurrent{ km::exchange(t_other.m_pCurrent, nullptr) },
+	m_pEnd{ km::exchange(t_other.m_pEnd, nullptr) }
 {
 }
 
@@ -159,8 +161,8 @@ constexpr Span<TElement>::Span(TElement (&t_array)[KSize]) noexcept :
 
 template<typename TElement>
 constexpr Span<TElement>::Span(Span&& t_other) noexcept :
-	m_pBegin{ std::exchange(t_other.m_pBegin, nullptr) },
-	m_size{ std::exchange(t_other.m_size, 0) }
+	m_pBegin{ km::exchange(t_other.m_pBegin, nullptr) },
+	m_size{ exchange(t_other.m_size, 0) }
 {
 }
 

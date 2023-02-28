@@ -55,6 +55,14 @@ constexpr std::size_t wcslen(wchar_t const* t_szString) noexcept;
 //! @return A non-zero value if t_ch is a whitespace character, 0 otherwise.
 constexpr int isspace(int t_ch) noexcept;
 
+//! @brief Constexpr variant of std::exchange.
+//! std::exchange becomes constexpr in C++20.
+//! @param t_object The object to assign.
+//! @param t_newValue The new value to assign to t_object.
+//! @return The old value of t_object.
+template<typename T, typename U = T>
+constexpr T exchange(T& t_object, U&& t_newValue) noexcept(std::conjunction_v<std::is_nothrow_move_constructible<T>, std::is_nothrow_assignable<T&, U>>);
+
 //! Compute the size of a C-style array.
 //! @param t_array The array.
 //! @return The array's size.

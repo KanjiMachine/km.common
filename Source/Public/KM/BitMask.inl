@@ -7,6 +7,7 @@
 #pragma once
 
 #include "BitMask.h"
+#include "ConstexprUtils.h"
 #include "Hash/Fnv1a.h"
 
 // C++
@@ -43,7 +44,7 @@ constexpr BitMask<TEnum>::BitMask(ValueType t_value) noexcept :
 
 template<typename TEnum>
 constexpr BitMask<TEnum>::BitMask(BitMask&& t_other) noexcept :
-  m_value{ std::exchange(t_other.m_value, ValueType{}) }
+  m_value{ km::exchange(t_other.m_value, ValueType{}) }
 {
 }
 

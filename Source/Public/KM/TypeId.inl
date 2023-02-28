@@ -8,6 +8,7 @@
 
 #include "TypeId.h"
 
+#include "ConstexprUtils.h"
 #include "Hash/Fnv1a.h"
 
 // C++
@@ -27,7 +28,7 @@ constexpr TypeId::TypeId(void const* t_pId) noexcept :
 }
 
 constexpr TypeId::TypeId(TypeId&& t_other) noexcept :
-  m_pId{ std::exchange(t_other.m_pId, nullptr) }
+  m_pId{ exchange(t_other.m_pId, nullptr) }
 {
 
 }

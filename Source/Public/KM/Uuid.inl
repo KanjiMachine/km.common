@@ -108,10 +108,8 @@ constexpr Uuid::Uuid() noexcept :
 }
 
 constexpr Uuid::Uuid(Uuid&& t_other) noexcept :
-  Uuid{
-    std::exchange(t_other.m_highPart, UINT64_C(0)),
-    std::exchange(t_other.m_lowPart, UINT64_C(0))
-  }
+  m_highPart{ exchange(t_other.m_highPart, UINT64_C(0)) },
+  m_lowPart{ exchange(t_other.m_lowPart, UINT64_C(0)) }
 {
 }
 

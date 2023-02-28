@@ -8,6 +8,7 @@
 
 #include "Id.h"
 
+#include "ConstexprUtils.h"
 #include "Hash/Fnv1a.h"
 
 // C++
@@ -29,7 +30,7 @@ constexpr Id<TTagType, KTagValue, TValueType, KInvalidValue>::Id(TValueType t_va
 
 template<typename TTagType, TTagType KTagValue, typename TValueType, TValueType KInvalidValue>
 constexpr Id<TTagType, KTagValue, TValueType, KInvalidValue>::Id(Id&& t_other) noexcept :
-  m_value{ std::exchange(t_other.m_value, KInvalidValue) }
+  m_value{ km::exchange(t_other.m_value, KInvalidValue) }
 {
 }
 

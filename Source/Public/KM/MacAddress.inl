@@ -47,7 +47,7 @@ constexpr MacAddress::MacAddress(MacAddress&& t_other) noexcept :
 {
   for (std::size_t i = 0; i < kOctetsCount; ++i)
   {
-    m_octets[i] = std::exchange(t_other.m_octets[i], 0);
+    m_octets[i] = exchange(t_other.m_octets[i], 0);
   }
 }
 

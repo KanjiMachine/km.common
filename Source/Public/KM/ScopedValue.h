@@ -42,7 +42,7 @@ struct ScopedValueTraits
 };
 }
 
-//! @brief Default value setter class implementation that performs move/copy assignment via std::exchange.
+//! @brief Default value setter class implementation that performs move/copy assignment via exchange.
 //! @tparam T The type on which the setter operates.
 template<typename T>
 struct DefaultScopedValueSetter
