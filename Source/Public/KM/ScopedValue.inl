@@ -15,79 +15,57 @@
 
 namespace km
 {
-template<typename T>
-template<typename, typename>
-T DefaultScopedValueSetter<T>::operator()(T& t_object, T const& t_newValue)
+template<typename TValue>
+template<typename UValue, typename>
+TValue DefaultScopedValueSetter<TValue>::operator()(TValue& t_object, UValue&& t_newValue)
 {
-	return km::exchange(t_object, t_newValue);
+	return km::exchange(t_object, std::forward<UValue>(t_newValue));
 }
 
-template<typename T>
-template<typename, typename>
-T DefaultScopedValueSetter<T>::operator()(T& t_object, T&& t_newValue)
-{
-	return km::exchange(t_object, std::move(t_newValue));
-}
-
-template<typename T, typename TSetter>
-template<typename, typename, typename>
-ScopedValue<T, TSetter>::ScopedValue(T& t_object, T const& t_newValue) :
-	TSetter(),
-	m_object(t_object),
-	m_previousValue(static_cast<TSetter&>(*this)(m_object, t_newValue))
+template<typename TValue, typename TSetter>
+template<typename UValue, typename, typename>
+ScopedValue<TValue, TSetter>::ScopedValue(TValue& t_object, UValue&& t_newValue) :
+	TSetter{},
+	m_object{ t_object },
+	m_previousValue{ TSetter::operator()(m_object, std::forward<UValue>(t_newValue)) }
 {
 }
 
-template<typename T, typename TSetter>
-template<typename, typename, typename>
-ScopedValue<T, TSetter>::ScopedValue(T& t_object, T&& t_newValue) :
-	TSetter(),
-	m_object(t_object),
-	m_previousValue(static_cast<TSetter&>(*this)(m_object, std::move(t_newValue)))
+template<typename TValue, typename TSetter>
+template<typename UValue, typename, typename>
+ScopedValue<TValue, TSetter>::ScopedValue(TValue& t_object, UValue&& t_newValue, TSetter const& t_setter) :
+	TSetter{ t_setter },
+	m_object{ t_object },
+	m_previousValue{ TSetter::operator()(m_object, std::forward<UValue>(t_newValue)) }
 {
 }
 
-template<typename T, typename TSetter>
-template<typename, typename, typename>
-ScopedValue<T, TSetter>::ScopedValue(T& t_object, T const& t_newValue, TSetter const& t_setter) :
-	TSetter(t_setter),
-	m_object(t_object),
-	m_previousValue(static_cast<TSetter&>(*this)(m_object, t_newValue))
+template<typename TValue, typename TSetter>
+template<typename UValue, typename, typename>
+ScopedValue<TValue, TSetter>::ScopedValue(TValue& t_object, UValue&& t_newValue, TSetter&& t_setter) :
+	TSetter{ std::move(t_setter) },
+	m_object{ t_object },
+	m_previousValue{ TSetter::operator()(m_object, std::forward<UValue>(t_newValue)) }
 {
 }
 
-template<typename T, typename TSetter>
-template<typename, typename, typename>
-ScopedValue<T, TSetter>::ScopedValue(T& t_object, T&& t_newValue, TSetter const& t_setter) :
-	TSetter(t_setter),
-	m_object(t_object),
-	m_previousValue(static_cast<TSetter&>(*this)(m_object, std::move(t_newValue)))
+template<typename TValue, typename TSetter>
+ScopedValue<TValue, TSetter>::~ScopedValue()
 {
-}
-
-template<typename T, typename TSetter>
-ScopedValue<T, TSetter>::~ScopedValue()
-{
-	// Prioritize move set over copy set.
-	if constexpr (traits::ScopedValueTraits<TSetter, T>::kHasMoveSet)
+	// Prioritize move over copy.
+	if constexpr (traits::IsScopedValueSetter<TSetter, TValue, TValue&&>::value)
 	{
-		static_cast<TSetter&>(*this)(m_object, std::move(m_previousValue));
+		TSetter::operator()(m_object, std::move(m_previousValue));
 	}
 	else
 	{
-		static_cast<TSetter&>(*this)(m_object, m_previousValue);
+		TSetter::operator()(m_object, m_previousValue);
 	}
 }
 
-template<typename T, typename>
-ScopedValue<T> makeScopedValue(T& t_object, T const& t_newValue)
+template<typename T, typename U, typename>
+ScopedValue<T> makeScopedValue(T& t_object, U&& t_newValue)
 {
-	return ScopedValue<T>{ t_object, t_newValue };
-}
-
-template<typename T, typename>
-ScopedValue<T> makeScopedValue(T& t_object, T&& t_newValue)
-{
-	return ScopedValue<T>{ t_object, std::move(t_newValue) };
+	return ScopedValue<T>{ t_object, std::forward<U>(t_newValue) };
 }
 }

@@ -14,7 +14,11 @@
 
 namespace km
 {
-//! @brief Stream insertion operator that behaves like a FormattedOutputFunction.
+//! @brief Stream insertion operator for km::BasicStringView that behaves like a FormattedOutputFunction.
+template<typename TChar, typename TCharTraits>
+std::basic_ostream<TChar, TCharTraits>& operator<<(std::basic_ostream<TChar, TCharTraits>&, BasicStringView<TChar, TCharTraits>);
+
+//! @brief Stream insertion operator for km::BasicStringView that behaves like a FormattedOutputFunction.
 template<typename TChar, typename TCharTraits>
 std::basic_ostream<TChar, TCharTraits>& operator<<(std::basic_ostream<TChar, TCharTraits>&, BasicStringView<TChar const, TCharTraits>);
 

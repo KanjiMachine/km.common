@@ -13,6 +13,12 @@
 namespace km
 {
 template<typename TChar, typename TCharTraits>
+std::basic_ostream<TChar, TCharTraits>& operator<<(std::basic_ostream<TChar, TCharTraits>& t_stream, BasicStringView<TChar, TCharTraits> t_string)
+{
+	return operator<<(t_stream, static_cast<BasicStringView<TChar const, TCharTraits>>(t_string));
+}
+
+template<typename TChar, typename TCharTraits>
 std::basic_ostream<TChar, TCharTraits>& operator<<(std::basic_ostream<TChar, TCharTraits>& t_stream, BasicStringView<TChar const, TCharTraits> t_string)
 {
 	std::size_t const streamWidth = t_stream.width();
