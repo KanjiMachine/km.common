@@ -54,7 +54,7 @@ public:
 
   //! @brief Swap this type identifier object with another one.
   //! @param t_other The type identifier object to swap with.
-  constexpr void Swap(TypeId& t_other) noexcept;
+  void Swap(TypeId& t_other) noexcept;
 
   //! @brief Compute the hash for this type identifier object.
   //! @return The hash for this type identifier object.
@@ -187,9 +187,20 @@ public:
   //! @return A non-reference version of this type identifier.
   constexpr CvrTypeId WithoutReference() const noexcept;
 
+  //! @brief Check if a type identifier is a potentially more cv-qualified version of this.
+  //! @param t_targetTypeId The type identifier to check.
+  //! @return true if it's the same as this or a more cv-qualified version of this; false otherwise.
+  constexpr bool IsCvConvertibleTo(CvrTypeId t_targetTypeId) const noexcept;
+
+  //! @brief Check if a type is a potentially more cv-qualified version of this.
+  //! @tparam T The type to check.
+  //! @return true if it's the same as this or a more cv-qualified version of this; false otherwise.
+  template<typename T>
+  constexpr bool IsCvConvertibleTo() const noexcept;
+
   //! @brief Swap this type identifier object with another object.
   //! @param t_other The type identifier object to swap with.
-  constexpr void Swap(CvrTypeId& t_other) noexcept;
+  void Swap(CvrTypeId& t_other) noexcept;
 
   //! @brief Compute the hash for this type identifier object.
   //! @return The hash for this type identifier object.
@@ -217,12 +228,12 @@ private:
 //! @brief Swap two type identifiers.
 //! @param t_left The first type identifier.
 //! @param t_right The second type identifier.
-constexpr void swap(TypeId& t_left, TypeId& t_right);
+void swap(TypeId& t_left, TypeId& t_right) noexcept;
 
 //! @brief Swap two cvr-qualified type identifiers.
 //! @param t_left The first type identifier.
 //! @param t_right The second type identifier.
-constexpr void swap(CvrTypeId& t_left, CvrTypeId& t_right);
+void swap(CvrTypeId& t_left, CvrTypeId& t_right) noexcept;
 }
 
 //! Specialization of std::hash for km::TypeId.

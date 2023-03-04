@@ -47,7 +47,7 @@ constexpr bool Id<TTagType, KTagValue, TValueType, KInvalidValue>::IsValid() con
 }
 
 template<typename TTagType, TTagType KTagValue, typename TValueType, TValueType KInvalidValue>
-constexpr void Id<TTagType, KTagValue, TValueType, KInvalidValue>::Swap(Id& t_other) noexcept
+void Id<TTagType, KTagValue, TValueType, KInvalidValue>::Swap(Id& t_other) noexcept
 {
   using std::swap;
   swap(m_value, t_other.m_value);
@@ -103,7 +103,7 @@ constexpr bool Id<TTagType, KTagValue, TValueType, KInvalidValue>::operator>=(Id
 }
 
 template<typename TTagType, TTagType KTagValue, typename TValueType, TValueType KInvalidValue>
-constexpr void swap(Id<TTagType, KTagValue, TValueType, KInvalidValue>& t_left, Id<TTagType, KTagValue, TValueType, KInvalidValue>& t_right) noexcept
+void swap(Id<TTagType, KTagValue, TValueType, KInvalidValue>& t_left, Id<TTagType, KTagValue, TValueType, KInvalidValue>& t_right) noexcept
 {
   t_left.Swap(t_right);
 }

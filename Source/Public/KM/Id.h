@@ -45,7 +45,7 @@ public:
 
   //! @brief Swap this identifier object with another one of the same type.
   //! @param t_other The identifier object to swap with.
-  constexpr void Swap(Id& t_other) noexcept;
+  void Swap(Id& t_other) noexcept;
 
   //! @brief Compute the hash for this identifier object.
   //! @return The hash for this identifier object.
@@ -67,7 +67,7 @@ private:
 //! @param t_left The first identifier object.
 //! @param t_right The second identifier object.
 template<typename TTagType, TTagType KTagValue, typename TValueType, TValueType KInvalidValue>
-constexpr void swap(Id<TTagType, KTagValue, TValueType, KInvalidValue>& t_left, Id<TTagType, KTagValue, TValueType, KInvalidValue>& t_right) noexcept;
+void swap(Id<TTagType, KTagValue, TValueType, KInvalidValue>& t_left, Id<TTagType, KTagValue, TValueType, KInvalidValue>& t_right) noexcept;
 }
 
 //! Specialization of std::hash for km::Id.

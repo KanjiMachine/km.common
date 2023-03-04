@@ -483,7 +483,7 @@ constexpr void Time<TStorageType, KUnitsPerDay>::GetParts(StorageType& t_year, S
 }
 
 template<typename TStorageType, TStorageType KUnitsPerDay>
-constexpr void Time<TStorageType, KUnitsPerDay>::Swap(Time& t_other) noexcept
+void Time<TStorageType, KUnitsPerDay>::Swap(Time& t_other) noexcept
 {
   using std::swap;
   swap(m_units, t_other.m_units);
@@ -514,7 +514,7 @@ constexpr Time<TStorageType, KUnitsPerDay> operator-(Time<TStorageType, KUnitsPe
 }
 
 template<typename TStorageType, TStorageType KUnitsPerDay>
-constexpr void swap(Time<TStorageType, KUnitsPerDay>& t_left, Time<TStorageType, KUnitsPerDay>& t_right) noexcept
+void swap(Time<TStorageType, KUnitsPerDay>& t_left, Time<TStorageType, KUnitsPerDay>& t_right) noexcept
 {
   t_left.Swap(t_right);
 }

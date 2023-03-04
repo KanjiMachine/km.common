@@ -62,7 +62,7 @@ bool TypeId::Is() const noexcept
   return operator==(Of<T>());
 }
 
-constexpr void TypeId::Swap(TypeId& t_other) noexcept
+void TypeId::Swap(TypeId& t_other) noexcept
 {
   using std::swap;
   swap(m_pId, t_other.m_pId);
@@ -226,7 +226,19 @@ constexpr CvrTypeId CvrTypeId::WithoutReference() const noexcept
   return { m_typeId, m_cvrFlags & ~(ECvrFlag::Reference | ECvrFlag::RValueReference) };
 }
 
-constexpr void CvrTypeId::Swap(CvrTypeId& t_other) noexcept
+constexpr bool CvrTypeId::IsCvConvertibleTo(CvrTypeId t_targetTypeId) const noexcept
+{
+  return (!(m_cvrFlags & ECvrFlag::Const) || (t_targetTypeId.m_cvrFlags & ECvrFlag::Const)) &&
+    (!(m_cvrFlags & ECvrFlag::Volatile) || (t_targetTypeId.m_cvrFlags & ECvrFlag::Volatile));
+}
+
+template<typename T>
+constexpr bool CvrTypeId::IsCvConvertibleTo() const noexcept
+{
+  return IsCvConvertibleTo(Of<T>());
+}
+
+void CvrTypeId::Swap(CvrTypeId& t_other) noexcept
 {
   using std::swap;
   swap(m_typeId, t_other.m_typeId);
@@ -278,12 +290,12 @@ constexpr bool CvrTypeId::operator>=(CvrTypeId t_other) const noexcept
   return !operator<(t_other);
 }
 
-constexpr void swap(TypeId& t_left, TypeId& t_right) noexcept
+void swap(TypeId& t_left, TypeId& t_right) noexcept
 {
 	t_left.Swap(t_right);
 }
 
-constexpr void swap(CvrTypeId& t_left, CvrTypeId& t_right) noexcept
+void swap(CvrTypeId& t_left, CvrTypeId& t_right) noexcept
 {
 	t_left.Swap(t_right);
 }

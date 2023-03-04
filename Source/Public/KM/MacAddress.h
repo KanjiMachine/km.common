@@ -98,7 +98,7 @@ public:
 
   //! @brief Swap this MAC address object with another one.
   //! @param t_other The MAC address object to swap with.
-  constexpr void Swap(MacAddress& t_other) noexcept;
+  void Swap(MacAddress& t_other) noexcept;
 
   //! @brief Compute the hash for this MAC address object.
   //! @return The hash for this MAC address object.
@@ -119,7 +119,7 @@ private:
 //! @brief Swap two MAC address objects.
 //! @param t_left The first MAC address object.
 //! @param t_right The second MAC address object.
-constexpr void swap(MacAddress& t_left, MacAddress& t_right) noexcept;
+void swap(MacAddress& t_left, MacAddress& t_right) noexcept;
 }
 
 //! Specialization of std::hash for km::MacAddress.

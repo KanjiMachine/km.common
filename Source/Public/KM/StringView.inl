@@ -76,7 +76,7 @@ constexpr typename BasicStringView<TChar, TCharTraits>::SizeType BasicStringView
 }
 
 template<typename TChar, typename TCharTraits>
-constexpr void BasicStringView<TChar, TCharTraits>::Swap(BasicStringView& t_other) noexcept
+void BasicStringView<TChar, TCharTraits>::Swap(BasicStringView& t_other) noexcept
 {
 	Base::Swap(t_other);
 }
@@ -114,7 +114,7 @@ constexpr BasicStringView<TChar, TCharTraits>::operator BasicStringView<UChar, U
 }
 
 template<typename TChar, typename TCharTraits>
-constexpr void swap(BasicStringView<TChar, TCharTraits>& t_left, BasicStringView<TChar, TCharTraits>& t_right) noexcept
+void swap(BasicStringView<TChar, TCharTraits>& t_left, BasicStringView<TChar, TCharTraits>& t_right) noexcept
 {
 	t_left.Swap(t_right);
 }

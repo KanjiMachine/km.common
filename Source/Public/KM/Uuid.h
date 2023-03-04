@@ -139,7 +139,7 @@ public:
 
   //! @brief Swap this UUID object with another one.
   //! @param t_other The UUID object to swap with.
-  constexpr void Swap(Uuid& t_other) noexcept;
+  void Swap(Uuid& t_other) noexcept;
 
   //! @brief Compute the hash for this UUID object.
   //! @return The hash for this UUID object.
@@ -167,7 +167,7 @@ private:
 //! @brief Swap two UUID objects.
 //! @param t_left The first UUID object.
 //! @param t_right The second UUID object.
-constexpr void swap(Uuid& t_left, Uuid& t_right) noexcept;
+void swap(Uuid& t_left, Uuid& t_right) noexcept;
 }
 
 //! Specialization of std::hash for km::Uuid.

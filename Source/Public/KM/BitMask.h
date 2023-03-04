@@ -76,7 +76,7 @@ public:
 
   //! @brief Swap this bit mask object with another one.
   //! @param t_other The bit mask object to swap with.
-  constexpr void Swap(BitMask& t_other) noexcept;
+  void Swap(BitMask& t_other) noexcept;
 
   //! @brief Compute the hash for this bit mask object.
   //! @return The hash for this bit mask object.
@@ -110,7 +110,7 @@ constexpr BitMask<TEnum> operator*(bool t_enable, BitMask<TEnum> t_right) noexce
 //! @param t_left The first bit mask object.
 //! @param t_right The second bit mask object.
 template<typename TEnum>
-constexpr void swap(BitMask<TEnum>& t_left, BitMask<TEnum>& t_right) noexcept;
+void swap(BitMask<TEnum>& t_left, BitMask<TEnum>& t_right) noexcept;
 
 //! @brief Construct an integer with only a specific bit set.
 //! @param t_position The position of the bit to set, in range [0, sizeof(int) * CHAR_BIT)

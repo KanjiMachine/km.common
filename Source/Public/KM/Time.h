@@ -130,7 +130,7 @@ public:
 
   //! @brief Swap this time object with another one of the same type.
   //! @param t_other The time object to swap with.
-  constexpr void Swap(Time& t_other) noexcept;
+  void Swap(Time& t_other) noexcept;
 
   //! @brief Compute the hash for this time object.
   //! @return The hash for this time object.
@@ -153,7 +153,7 @@ private:
 //! @param t_left The first time object.
 //! @param t_right The second time object.
 template<typename TStorageType, TStorageType KUnitsPerDay>
-constexpr void swap(Time<TStorageType, KUnitsPerDay>& t_left, Time<TStorageType, KUnitsPerDay>& t_right) noexcept;
+void swap(Time<TStorageType, KUnitsPerDay>& t_left, Time<TStorageType, KUnitsPerDay>& t_right) noexcept;
 
 //! Time type with a precision of 1 day.
 template<typename TStorageType>

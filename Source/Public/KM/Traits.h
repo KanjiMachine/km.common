@@ -23,6 +23,25 @@ struct type_identity
 template<typename T>
 using type_identity_t = typename type_identity<T>::type;
 
+//! @brief Boolean constant that can be used as condition for a static_assert() inside a template to explicitly state that the check should always fail if the containing code path is instantiated.
+//! Any template type parameter from the enclosing template can be used.
+template<typename>
+static constexpr bool kStaticError = false;
+
+//! @brief Logical XOR for trait classes, similar in purpose to std::conjunction.
+//! @tparam TLeft The trait type to use as left operand.
+//! @tparam TRight The trait type to use as right operand.
+template<typename TLeft, typename TRight>
+struct Xor : std::bool_constant<TLeft::value ^ TRight::value>
+{
+};
+
+//! @brief Logical XOR for trait classes, similar in purpose to std::conjunction_v.
+//! @tparam TLeft The trait type to use as left operand.
+//! @tparam TRight The trait type to use as right operand.
+template<typename TLeft, typename TRight>
+static constexpr bool kXor = Xor<TLeft, TRight>::value;
+
 template<typename T, typename U, typename... TOtherTypes>
 struct IsAny {};
 

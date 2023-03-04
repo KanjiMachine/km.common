@@ -42,7 +42,7 @@ constexpr TElement* SpanIterator<TElement>::GetData() const noexcept
 }
 
 template<typename TElement>
-constexpr void SpanIterator<TElement>::Swap(SpanIterator& t_other) noexcept
+void SpanIterator<TElement>::Swap(SpanIterator& t_other) noexcept
 {
 	using std::swap;
 	swap(m_pCurrent, t_other.m_pCurrent);
@@ -217,7 +217,7 @@ constexpr typename Span<TElement>::ConstReverseIterator Span<TElement>::GetConst
 }
 
 template<typename TElement>
-constexpr void Span<TElement>::Swap(Span& t_other) noexcept
+void Span<TElement>::Swap(Span& t_other) noexcept
 {
 	using std::swap;
 	swap(m_pBegin, t_other.m_pBegin);
@@ -276,13 +276,13 @@ constexpr Span<TElement>::operator Span<UElement>() const noexcept
 }
 
 template<typename TElement>
-constexpr void swap(SpanIterator<TElement>& t_left, SpanIterator<TElement>& t_right) noexcept
+void swap(SpanIterator<TElement>& t_left, SpanIterator<TElement>& t_right) noexcept
 {
 	t_left.Swap(t_right);
 }
 
 template<typename TElement>
-constexpr void swap(Span<TElement>& t_left, Span<TElement>& t_right) noexcept
+void swap(Span<TElement>& t_left, Span<TElement>& t_right) noexcept
 {
 	t_left.Swap(t_right);
 }

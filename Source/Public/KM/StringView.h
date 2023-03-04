@@ -152,7 +152,7 @@ public:
 
 	//! @brief Swap this string view object with another one of the same type.
 	//! @param t_other The string view object to swap with.
-	constexpr void Swap(BasicStringView& t_other) noexcept;
+	void Swap(BasicStringView& t_other) noexcept;
 
 	//! @brief Compute the hash for this string view object.
 	//! @return The hash for this string view object.
@@ -171,7 +171,7 @@ public:
 //! @param t_left The first string view object.
 //! @param t_right The second string view object.
 template<typename TChar, typename TCharTraits>
-constexpr void swap(BasicStringView<TChar, TCharTraits>& t_left, BasicStringView<TChar, TCharTraits>& t_right) noexcept;
+void swap(BasicStringView<TChar, TCharTraits>& t_left, BasicStringView<TChar, TCharTraits>& t_right) noexcept;
 
 //! @brief ADL overload for std::begin() that provides compatibility with STL containers/strings and range-based for loop.
 template<typename TChar, typename TCharTraits>

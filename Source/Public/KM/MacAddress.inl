@@ -208,7 +208,7 @@ inline std::string MacAddress::ToString() const
   return result;
 }
 
-constexpr void MacAddress::Swap(MacAddress& t_other) noexcept
+void MacAddress::Swap(MacAddress& t_other) noexcept
 {
   using std::swap;
   swap(m_octets, t_other.m_octets);
@@ -278,7 +278,7 @@ constexpr bool MacAddress::operator>=(MacAddress t_other) const noexcept
   return !operator<(t_other);
 }
 
-constexpr void swap(MacAddress& t_left, MacAddress& t_right) noexcept
+void swap(MacAddress& t_left, MacAddress& t_right) noexcept
 {
   t_left.Swap(t_right);
 }

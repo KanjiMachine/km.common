@@ -47,7 +47,7 @@ public:
 
 	//! @brief Swap this iterator object with another one of the same type.
 	//! @param t_other The iterator object to swap with.
-	constexpr void Swap(SpanIterator& t_other) noexcept;
+	void Swap(SpanIterator& t_other) noexcept;
 
 	constexpr SpanIterator& operator=(SpanIterator) noexcept;
 	constexpr bool operator==(SpanIterator) const noexcept;
@@ -165,7 +165,7 @@ public:
 
 	//! @brief Swap this span object with another one of the same type.
 	//! @param t_other The span object to swap with.
-	constexpr void Swap(Span& t_other) noexcept;
+	void Swap(Span& t_other) noexcept;
 
 	constexpr Span& operator=(Span) noexcept;
 	constexpr bool operator==(Span) const noexcept;
@@ -185,13 +185,13 @@ private:
 //! @param t_left The first span iterator object.
 //! @param t_right The second span iterator object.
 template<typename TElement>
-constexpr void swap(SpanIterator<TElement>& t_left, SpanIterator<TElement>& t_right) noexcept;
+void swap(SpanIterator<TElement>& t_left, SpanIterator<TElement>& t_right) noexcept;
 
 //! @brief Swap two span objects of the same type.
 //! @param t_left The first span object.
 //! @param t_right The second span object.
 template<typename TElement>
-constexpr void swap(Span<TElement>& t_left, Span<TElement>& t_right) noexcept;
+void swap(Span<TElement>& t_left, Span<TElement>& t_right) noexcept;
 
 //! @brief ADL overload for std::begin() that provides compatibility with STL containers and range-based for loop.
 template<typename TElement>

@@ -75,7 +75,7 @@ constexpr BitMask<TEnum>& BitMask<TEnum>::Remove(BitMask t_value) noexcept
 }
 
 template<typename TEnum>
-constexpr void BitMask<TEnum>::Swap(BitMask& t_value) noexcept
+void BitMask<TEnum>::Swap(BitMask& t_value) noexcept
 {
   using std::swap;
   swap(m_value, t_value.m_value);
@@ -143,7 +143,7 @@ constexpr BitMask<TEnum> operator*(bool t_enable, BitMask<TEnum> t_value) noexce
 }
 
 template<typename TEnum>
-constexpr void swap(BitMask<TEnum>& t_left, BitMask<TEnum>& t_right) noexcept
+void swap(BitMask<TEnum>& t_left, BitMask<TEnum>& t_right) noexcept
 {
   t_left.Swap(t_right);
 }
