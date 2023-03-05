@@ -228,7 +228,9 @@ constexpr CvrTypeId CvrTypeId::WithoutReference() const noexcept
 
 constexpr bool CvrTypeId::IsCvConvertibleTo(CvrTypeId t_targetTypeId) const noexcept
 {
-  return (!(m_cvrFlags & ECvrFlag::Const) || (t_targetTypeId.m_cvrFlags & ECvrFlag::Const)) &&
+  return
+    (m_typeId == t_targetTypeId.m_typeId) &&
+    (!(m_cvrFlags & ECvrFlag::Const) || (t_targetTypeId.m_cvrFlags & ECvrFlag::Const)) &&
     (!(m_cvrFlags & ECvrFlag::Volatile) || (t_targetTypeId.m_cvrFlags & ECvrFlag::Volatile));
 }
 
