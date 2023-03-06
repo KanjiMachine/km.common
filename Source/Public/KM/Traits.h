@@ -28,19 +28,33 @@ using type_identity_t = typename type_identity<T>::type;
 template<typename>
 static constexpr bool kStaticError = false;
 
-//! @brief Logical XOR for trait classes, similar in purpose to std::conjunction.
-//! @tparam TLeft The trait type to use as left operand.
-//! @tparam TRight The trait type to use as right operand.
-template<typename TLeft, typename TRight>
-struct Xor : std::bool_constant<TLeft::value ^ TRight::value>
+//! @brief Logical XOR for trait classes.
+//! All the trait types passed as argument are evaluated.
+//! @tparam TTraits The trait types to combine.
+template<typename ...TTraits>
+struct Xor : std::bool_constant<(false ^ ... ^ TTraits::value)>
 {
 };
 
-//! @brief Logical XOR for trait classes, similar in purpose to std::conjunction_v.
-//! @tparam TLeft The trait type to use as left operand.
-//! @tparam TRight The trait type to use as right operand.
-template<typename TLeft, typename TRight>
-static constexpr bool kXor = Xor<TLeft, TRight>::value;
+//! @brief Logical XOR for trait classes.
+//! All the trait types passed as argument are evaluated.
+//! @tparam TTraits The trait types to combine with a XOR operation.
+template<typename ...TTraits>
+static constexpr bool kXor = Xor<TTraits...>::value;
+
+//! @brief Check that only one trait class is active.
+//! All the trait types passed as argument are evaluated.
+//! @tparam TTraits The trait types to combine.
+template<typename ...TTraits>
+struct OnlyOne : std::bool_constant<((0 + ... + int(TTraits::value)) == 1)>
+{
+};
+
+//! @brief Check that only one trait class is active.
+//! All the trait types passed as argument are evaluated.
+//! @tparam TTraits The trait types to combine.
+template<typename ...TTraits>
+static constexpr bool kOnlyOne = OnlyOne<TTraits...>::value;
 
 template<typename T, typename U, typename... TOtherTypes>
 struct IsAny {};
