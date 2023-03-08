@@ -63,8 +63,6 @@ set(
 	"Traits.h"
 	"TriState.h"
 	"TriState.inl"
-	"TypeId.h"
-	"TypeId.inl"
 	"Uuid.h"
 	"Uuid.inl"
 	# Command line parsing utilities.
