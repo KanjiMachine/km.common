@@ -13,6 +13,12 @@
 #define KM_JOIN(T_PREFIX, T_SUFFIX) \
   KM_JOIN_(T_PREFIX, T_SUFFIX)
 
+//! @brief Macro that unpacks a list of arguments wrapped in parenthesis.
+//! If you need arguments that can contain commas, then you can require the arguments to be wrapped inside an additional pair of parenthesis, then do:
+//!   #define MY_MACRO(MY_ARG) KM_UNPACK MY_ARG
+//! to unpack the parenthesis during the final expansion.
+#define KM_UNPACK(...) __VA_ARGS__
+
 //! @brief Force the compiler/linker to not discard a variable/function even if it's not used.
 //! This attribute can be used to ensure that static variables whose initializers have side effects are never discarded.
 //! A note about the attributes:

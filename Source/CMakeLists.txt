@@ -76,6 +76,7 @@ set(
 )
 list(TRANSFORM PUBLIC_SOURCES PREPEND "${PUBLIC_PREFIX}/")
 
+# Other sources.
 set(
 	OTHER_SOURCES
 	"KM.Common.natvis"
@@ -83,13 +84,11 @@ set(
 
 target_sources(
 	km_common
-
 	PUBLIC FILE_SET HEADERS
-	BASE_DIRS "Public"
-	FILES ${PUBLIC_SOURCES}
-
+		BASE_DIRS "Public"
+		FILES ${PUBLIC_SOURCES}
 	PRIVATE
-	${OTHER_SOURCES}
+		${OTHER_SOURCES}
 )
 
 # Create IDE filters for source files, based on their path.
