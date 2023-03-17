@@ -1,5 +1,5 @@
 //!
-//! @file   KM/MathUtils.h
+//! @file   KM/MathUtils.inl
 //! @author KanjiMachine
 //! @brief  Generic math-related utility functions.
 //!

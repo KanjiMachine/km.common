@@ -47,6 +47,8 @@ set(
 	"MacroUtils.inl"
 	"MathUtils.h"
 	"MathUtils.inl"
+	"NumberToString.h"
+	"NumberToString.inl"
 	"Platform.h"
 	"ScopedValue.h"
 	"ScopedValue.inl"

@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include "Platform.h"
+
 // C++
 #include <cstddef>
 #include <type_traits>
@@ -22,6 +24,45 @@ struct type_identity
 //! Replacement of std::type_identity_t (C++20).
 template<typename T>
 using type_identity_t = typename type_identity<T>::type;
+
+//! @brief Trait class to determine whether a type is a char type or not.
+//! @tparam T The type to check.
+template<typename T>
+struct IsCharType : std::false_type
+{
+};
+
+template<>
+struct IsCharType<char> : std::true_type
+{
+};
+
+template<>
+struct IsCharType<wchar_t> : std::true_type
+{
+};
+
+#if KM_HAS_CHAR8
+template<>
+struct IsCharType<char8_t> : std::true_type
+{
+};
+#endif
+
+template<>
+struct IsCharType<char16_t> : std::true_type
+{
+};
+
+template<>
+struct IsCharType<char32_t> : std::true_type
+{
+};
+
+//! @brief Boolean trait to determine whether a type is a char type or not.
+//! @tparam T The type to check.
+template<typename T>
+static constexpr bool kIsCharType = IsCharType<T>::value;
 
 //! @brief Boolean constant that can be used as condition for a static_assert() inside a template to explicitly state that the check should always fail if the containing code path is instantiated.
 //! Any template type parameter from the enclosing template can be used.
