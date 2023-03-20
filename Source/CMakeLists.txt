@@ -39,6 +39,8 @@ set(
 	"ConstexprUtils.inl"
 	"Endian.h"
 	"Endian.inl"
+	"FormatString.h"
+	"FormatString.inl"
 	"Id.h"
 	"Id.inl"
 	"MacAddress.h"
