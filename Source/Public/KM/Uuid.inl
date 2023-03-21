@@ -368,7 +368,7 @@ constexpr bool Uuid::ToString(StringView t_string) const noexcept
     {
       // Put an hex digit.
       --j;
-      int d;
+      int d{};
       if (j < kByteCount)
       {
         // High part digit.
@@ -441,7 +441,7 @@ inline std::vector<std::byte> Uuid::ToByteArray() const
   return result;
 }
 
-void Uuid::Swap(Uuid& t_other) noexcept
+inline void Uuid::Swap(Uuid& t_other) noexcept
 {
   using std::swap;
   swap(m_highPart, t_other.m_highPart);
@@ -493,7 +493,7 @@ constexpr bool Uuid::operator>=(Uuid t_other) const noexcept
   return !operator<(t_other);
 }
 
-void swap(Uuid& t_left, Uuid& t_right) noexcept
+inline void swap(Uuid& t_left, Uuid& t_right) noexcept
 {
   t_left.Swap(t_right);
 }
