@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include "Common.h"
 #include "../Span.h"
 
 // C++
@@ -15,12 +16,6 @@
 //! @brief Namespace hosting constexpr hashing classes and functions.
 namespace km::hash
 {
-//! @brief Tag type that selects hashing of an object's object representation.
-struct ObjectTag {};
-
-//! @brief Tag constant for hashing an object's object representation.
-inline constexpr ObjectTag kObject;
-
 //! @brief Incremental hasher class that implements the Fowler-Noll-Vo hashing algorithm FNV-1a.
 //! @tparam T The hash result type; it must be an integral type.
 template<typename T, typename = std::enable_if_t<std::is_integral_v<T>>>

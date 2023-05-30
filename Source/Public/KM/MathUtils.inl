@@ -153,4 +153,12 @@ static_assert(diffNoOverflow<signed>(std::numeric_limits<signed>::min(), std::nu
 static_assert(diffNoOverflow<signed>(std::numeric_limits<signed>::max() - 1, -1) == std::numeric_limits<signed>::max(), "Wrong implementation for km::diffNoOverflow().");
 static_assert(diffNoOverflow<signed>(std::numeric_limits<signed>::max(), -1) == std::numeric_limits<signed>::max(), "Wrong implementation for km::diffNoOverflow().");
 static_assert(diffNoOverflow<signed>(std::numeric_limits<signed>::max(), std::numeric_limits<signed>::min()) == std::numeric_limits<signed>::max(), "Wrong implementation for km::diffNoOverflow().");
+
+template<typename T, typename>
+constexpr T rotl(T t_value, unsigned int t_count) noexcept
+{
+	constexpr unsigned int kMask = (std::numeric_limits<T>::digits - 1);
+	t_count &= kMask;
+	return (t_value << t_count) | (t_value >> ((-t_count) & kMask));
+}
 }

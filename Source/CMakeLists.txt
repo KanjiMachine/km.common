@@ -74,9 +74,12 @@ set(
 	"CommandLine/Option.inl"
 	"CommandLine/Parser.h"
 	"CommandLine/Parser.inl"
-	# Constexpr hash classes and functions (not part of the ConstexprUtils header).
+	# Hash classes and functions.
+	"Hash/Common.h"
 	"Hash/Fnv1a.h"
 	"Hash/Fnv1a.inl"
+	"Hash/Sha1.h"
+	"Hash/Sha1.inl"
 )
 list(TRANSFORM PUBLIC_SOURCES PREPEND "${PUBLIC_PREFIX}/")
 
