@@ -33,6 +33,8 @@ endif()
 # Public sources.
 set(
 	PUBLIC_SOURCES
+	"Base64.h"
+	"Base64.inl"
 	"BitMask.h"
 	"BitMask.inl"
 	"ConstexprUtils.h"
