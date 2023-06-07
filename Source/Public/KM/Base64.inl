@@ -9,6 +9,11 @@
 #include "Base64.h"
 
 #include "ConstexprUtils.h"
+#include "SpanUtils.h"
+#include "StringViewUtils.h"
+
+// C++
+#include <limits>
 
 namespace km
 {
@@ -67,45 +72,83 @@ constexpr int fromBase64Digit(char t_value) noexcept
 }
 }
 
-inline std::string toBase64(Span<std::byte const> t_data)
+std::size_t base64EncodedLength(Span<std::byte const> t_decodedData) noexcept
 {
-	// Compute the size of the buffer required for base64 encoding; 4 characters encode 3 bytes.
-	std::size_t const encodedSize = ((t_data.GetSize() + 2) / 3) << 2;
-	std::string result;
-	result.resize(encodedSize, '\0');
+	// 4 characters encode 3 bytes; the base64-encoded string's length is always a multiple of 4.
+	return ((t_decodedData.GetSize() + 2) / 3) << 2;
+}
+
+std::size_t base64DecodedLength(ConstStringView t_encodedData) noexcept
+{
+	// 4 characters encode 3 bytes.
+	if ((t_encodedData.GetLength() & 3) != 0)
+	{
+		// Not a valid base64-encoded string.
+		return std::numeric_limits<std::size_t>::max();
+	}
+
+	// An empty string translates to an empty buffer.
+	if (t_encodedData.IsEmpty())
+	{
+		return 0;
+	}
+
+	// The last 4 characters could be the encoding of less than 3 bytes.
+	std::size_t decodedSize = (t_encodedData.GetSize() >> 2) * 3;
+	if (t_encodedData[t_encodedData.GetSize() - 1] == '=')
+	{
+		--decodedSize;
+	}
+	if (t_encodedData[t_encodedData.GetSize() - 2] == '=')
+	{
+		--decodedSize;
+	}
+
+	return decodedSize;
+}
+
+bool toBase64(Span<std::byte const> t_decodedData, StringView t_encodedOutputData) noexcept
+{
+	std::size_t const encodedSize = base64EncodedLength(t_decodedData);
+	if (t_encodedOutputData.GetLength() < encodedSize)
+	{
+		// The buffer is not big enough.
+		return false;
+	}
 
 	// Convert all the full triplets.
 	std::size_t inOffset = 0;
 	std::size_t outOffset = 0;
-	while (inOffset + 2 < t_data.GetSize())
+	std::size_t const dataSize = t_decodedData.GetSize();
+	while (inOffset + 2 < dataSize)
 	{
 		std::uint32_t as24bitValue{};
-		as24bitValue |= (std::uint32_t(t_data[inOffset++]) << 16);
-		as24bitValue |= (std::uint32_t(t_data[inOffset++]) << 8);
-		as24bitValue |= std::uint32_t(t_data[inOffset++]);
+		as24bitValue |= (std::uint32_t(t_decodedData[inOffset++]) << 16);
+		as24bitValue |= (std::uint32_t(t_decodedData[inOffset++]) << 8);
+		as24bitValue |= std::uint32_t(t_decodedData[inOffset++]);
 
-		result[outOffset++] = detail_km::toBase64Digit((as24bitValue >> 18) & 0x0000003F);
-		result[outOffset++] = detail_km::toBase64Digit((as24bitValue >> 12) & 0x0000003F);
-		result[outOffset++] = detail_km::toBase64Digit((as24bitValue >> 6) & 0x0000003F);
-		result[outOffset++] = detail_km::toBase64Digit(as24bitValue & 0x0000003F);
+		t_encodedOutputData[outOffset++] = detail_km::toBase64Digit((as24bitValue >> 18) & 0x0000003F);
+		t_encodedOutputData[outOffset++] = detail_km::toBase64Digit((as24bitValue >> 12) & 0x0000003F);
+		t_encodedOutputData[outOffset++] = detail_km::toBase64Digit((as24bitValue >> 6) & 0x0000003F);
+		t_encodedOutputData[outOffset++] = detail_km::toBase64Digit(as24bitValue & 0x0000003F);
 	}
 
 	// Handle the last incomplete triplet, if present.
-	if (inOffset < t_data.GetSize())
+	if (inOffset < dataSize)
 	{
-		switch (t_data.GetSize() - inOffset)
+		switch (dataSize - inOffset)
 		{
 		case 2:
 		{
 			// 16 bits encoded into 3 6-bit values plus padding.
 			std::uint32_t as24bitValue{};
-			as24bitValue |= (std::uint32_t(t_data[inOffset++]) << 16);
-			as24bitValue |= (std::uint32_t(t_data[inOffset++]) << 8);
+			as24bitValue |= (std::uint32_t(t_decodedData[inOffset++]) << 16);
+			as24bitValue |= (std::uint32_t(t_decodedData[inOffset++]) << 8);
 
-			result[outOffset++] = detail_km::toBase64Digit((as24bitValue >> 18) & 0x0000003F);
-			result[outOffset++] = detail_km::toBase64Digit((as24bitValue >> 12) & 0x0000003F);
-			result[outOffset++] = detail_km::toBase64Digit((as24bitValue >> 6) & 0x0000003F);
-			result[outOffset++] = '=';
+			t_encodedOutputData[outOffset++] = detail_km::toBase64Digit((as24bitValue >> 18) & 0x0000003F);
+			t_encodedOutputData[outOffset++] = detail_km::toBase64Digit((as24bitValue >> 12) & 0x0000003F);
+			t_encodedOutputData[outOffset++] = detail_km::toBase64Digit((as24bitValue >> 6) & 0x0000003F);
+			t_encodedOutputData[outOffset++] = '=';
 			break;
 		}
 
@@ -113,144 +156,169 @@ inline std::string toBase64(Span<std::byte const> t_data)
 		{
 			// 8 bits encoded into 2 6-bit values plus padding.
 			std::uint32_t as24bitValue{};
-			as24bitValue |= (std::uint32_t(t_data[inOffset++]) << 16);
+			as24bitValue |= (std::uint32_t(t_decodedData[inOffset++]) << 16);
 
-			result[outOffset++] = detail_km::toBase64Digit((as24bitValue >> 18) & 0x0000003F);
-			result[outOffset++] = detail_km::toBase64Digit((as24bitValue >> 12) & 0x0000003F);
-			result[outOffset++] = '=';
-			result[outOffset++] = '=';
+			t_encodedOutputData[outOffset++] = detail_km::toBase64Digit((as24bitValue >> 18) & 0x0000003F);
+			t_encodedOutputData[outOffset++] = detail_km::toBase64Digit((as24bitValue >> 12) & 0x0000003F);
+			t_encodedOutputData[outOffset++] = '=';
+			t_encodedOutputData[outOffset++] = '=';
 			break;
 		}
 
 		default:
 			// Algorithm error.
-			return {};
+			return false;
 		}
 	}
 
-	return result;
+	// Encoding successful.
+	return true;
 }
 
-inline std::vector<std::byte> fromBase64(ConstStringView t_data)
+bool fromBase64(ConstStringView t_encodedData, Span<std::byte> t_decodedOutputData) noexcept
 {
-	// Compute the size of the buffer required for base64 encoding; 4 characters encode 3 bytes.
-	if (t_data.IsEmpty() || ((t_data.GetLength() & 3) != 0))
+	std::size_t const decodedLength = base64DecodedLength(t_encodedData);
+	if ((decodedLength == std::numeric_limits<std::size_t>::max()) || (t_decodedOutputData.GetSize() < decodedLength))
+	{
+		// The output buffer is not big enough, or the input string is not valid base64-encoded data.
+		return false;
+	}
+
+	if (!t_encodedData.IsEmpty())
+	{
+		bool const hasPadding = (decodedLength % 3) != 0;
+
+		// Decode all the full triplets.
+		std::size_t inOffset = 0;
+		std::size_t outOffset = 0;
+		std::size_t endInOffset = t_encodedData.GetSize();
+		if (hasPadding)
+		{
+			// Process the last 4 chars separately.
+			endInOffset -= 4;
+		}
+		while (inOffset < endInOffset)
+		{
+			std::uint32_t as24bitValue{};
+			for (std::size_t i = 0; i < 4; ++i)
+			{
+				int value = detail_km::fromBase64Digit(t_encodedData[inOffset++]);
+				if (value < 0)
+				{
+					// Not a valid base64 digit.
+					return false;
+				}
+
+				as24bitValue <<= 6;
+				as24bitValue |= value;
+			}
+
+			t_decodedOutputData[outOffset++] = std::byte((as24bitValue >> 16) & 0xFF);
+			t_decodedOutputData[outOffset++] = std::byte((as24bitValue >> 8) & 0xFF);
+			t_decodedOutputData[outOffset++] = std::byte(as24bitValue & 0xFF);
+		}
+
+		// Handle the last incomplete triplet, if present.
+		if (outOffset < decodedLength)
+		{
+			switch (decodedLength - outOffset)
+			{
+			case 2:
+			{
+				// 16 bits encoded into 3 6-bit values plus padding.
+				std::uint32_t as24bitValue{};
+				for (std::size_t i = 0; i < 3; ++i)
+				{
+					int value = detail_km::fromBase64Digit(t_encodedData[inOffset++]);
+					if (value < 0)
+					{
+						// Not a valid base64 digit.
+						return false;
+					}
+
+					as24bitValue <<= 6;
+					as24bitValue |= value;
+				}
+				as24bitValue <<= 6;
+				if (as24bitValue & 0xFF0000FF)
+				{
+					// The least significant 8 bits must be 0.
+					return false;
+				}
+
+				t_decodedOutputData[outOffset++] = std::byte((as24bitValue >> 16) & 0xFF);
+				t_decodedOutputData[outOffset++] = std::byte((as24bitValue >> 8) & 0xFF);
+				break;
+			}
+
+			case 1:
+			{
+				// 8 bits encoded into 2 6-bit values plus padding.
+				std::uint32_t as24bitValue{};
+				for (std::size_t i = 0; i < 2; ++i)
+				{
+					int value = detail_km::fromBase64Digit(t_encodedData[inOffset++]);
+					if (value < 0)
+					{
+						// Not a valid base64 digit.
+						return false;
+					}
+
+					as24bitValue <<= 6;
+					as24bitValue |= value;
+				}
+				as24bitValue <<= 12;
+				if (as24bitValue & 0xFF00FFFF)
+				{
+					// The least significant 16 bits must be 0.
+					return false;
+				}
+
+				t_decodedOutputData[outOffset++] = std::byte((as24bitValue >> 16) & 0xFF);
+				break;
+			}
+
+			default:
+				// Algorithm error.
+				return false;
+			}
+		}
+	}
+
+	// Decoding successful.
+	return true;
+}
+
+inline std::optional<std::string> toBase64(Span<std::byte const> t_data)
+{
+	std::string result;
+	result.resize(base64EncodedLength(t_data), '\0');
+	if (!toBase64(t_data, toStringView(result)))
+	{
+		// Encoding failed.
+		return std::nullopt;
+	}
+
+	return std::make_optional<std::string>(std::move(result));
+}
+
+inline std::optional<std::vector<std::byte>> fromBase64(ConstStringView t_data)
+{
+	std::size_t const decodedLength = base64DecodedLength(t_data);
+	if (decodedLength == std::numeric_limits<std::size_t>::max())
 	{
 		// Not a valid base64-encoded string.
-		return {};
+		return std::nullopt;
 	}
 
-	std::size_t decodedSize = (t_data.GetSize() >> 2) * 3;
-	bool hasPadding = false;
-	if (t_data[t_data.GetSize() - 1] == '=')
-	{
-		--decodedSize;
-		hasPadding = true;
-	}
-	if (t_data[t_data.GetSize() - 2] == '=')
-	{
-		--decodedSize;
-		hasPadding = true;
-	}
 	std::vector<std::byte> result;
-	result.resize(decodedSize);
-
-	// Decode all the full triplets.
-	std::size_t inOffset = 0;
-	std::size_t outOffset = 0;
-	std::size_t endInOffset = t_data.GetSize();
-	if (hasPadding)
+	result.resize(decodedLength);
+	if (!fromBase64(t_data, toSpan(result)))
 	{
-		// Process the last 4 chars separately.
-		endInOffset -= 4;
-	}
-	while (inOffset < endInOffset)
-	{
-		std::uint32_t as24bitValue{};
-		for (std::size_t i = 0; i < 4; ++i)
-		{
-			int value = detail_km::fromBase64Digit(t_data[inOffset++]);
-			if (value < 0)
-			{
-				// Not a valid base64 digit.
-				return {};
-			}
-
-			as24bitValue <<= 6;
-			as24bitValue |= value;
-		}
-
-		result[outOffset++] = std::byte((as24bitValue >> 16) & 0xFF);
-		result[outOffset++] = std::byte((as24bitValue >> 8) & 0xFF);
-		result[outOffset++] = std::byte(as24bitValue & 0xFF);
+		// Decoding failed.
+		return std::nullopt;
 	}
 
-	// Handle the last incomplete triplet, if present.
-	if (outOffset < result.size())
-	{
-		switch (result.size() - outOffset)
-		{
-		case 2:
-		{
-			// 16 bits encoded into 3 6-bit values plus padding.
-			std::uint32_t as24bitValue{};
-			for (std::size_t i = 0; i < 3; ++i)
-			{
-				int value = detail_km::fromBase64Digit(t_data[inOffset++]);
-				if (value < 0)
-				{
-					// Not a valid base64 digit.
-					return {};
-				}
-
-				as24bitValue <<= 6;
-				as24bitValue |= value;
-			}
-			as24bitValue <<= 6;
-			if (as24bitValue & 0xFF0000FF)
-			{
-				// The least significant 8 bits must be 0.
-				return {};
-			}
-
-			result[outOffset++] = std::byte((as24bitValue >> 16) & 0xFF);
-			result[outOffset++] = std::byte((as24bitValue >> 8) & 0xFF);
-			break;
-		}
-
-		case 1:
-		{
-			// 8 bits encoded into 2 6-bit values plus padding.
-			std::uint32_t as24bitValue{};
-			for (std::size_t i = 0; i < 2; ++i)
-			{
-				int value = detail_km::fromBase64Digit(t_data[inOffset++]);
-				if (value < 0)
-				{
-					// Not a valid base64 digit.
-					return {};
-				}
-
-				as24bitValue <<= 6;
-				as24bitValue |= value;
-			}
-			as24bitValue <<= 12;
-			if (as24bitValue & 0xFF00FFFF)
-			{
-				// The least significant 16 bits must be 0.
-				return {};
-			}
-
-			result[outOffset++] = std::byte((as24bitValue >> 16) & 0xFF);
-			break;
-		}
-
-		default:
-			// Algorithm error.
-			return {};
-		}
-	}
-
-	return result;
+	return std::make_optional<std::vector<std::byte>>(std::move(result));
 }
 }
