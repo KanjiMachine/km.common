@@ -38,19 +38,19 @@ constexpr BasicStringView<TChar const, std::char_traits<std::remove_const_t<TCha
 //! @param t_string The string to create the view for.
 //! @return A string view over t_string.
 template<typename TChar, typename TCharTraits, typename TAllocator>
-BasicStringView<TChar, TCharTraits> toStringView(std::basic_string<TChar, TCharTraits, TAllocator>& t_string);
+BasicStringView<TChar, TCharTraits> toStringView(std::basic_string<TChar, TCharTraits, TAllocator>& t_string) noexcept;
 
 //! @brief Create a const string view for a const STL string.
 //! @param t_string The const string to create the view for.
 //! @return A const string view over t_string.
 template<typename TChar, typename TCharTraits, typename TAllocator>
-BasicStringView<TChar const, TCharTraits> toStringView(std::basic_string<TChar, TCharTraits, TAllocator> const& t_string);
+BasicStringView<TChar const, TCharTraits> toStringView(std::basic_string<TChar, TCharTraits, TAllocator> const& t_string) noexcept;
 
 //! @brief Create a const string view for an STL string.
 //! @param t_string The string to create the view for.
 //! @return A const string view over t_string.
 template<typename TChar, typename TCharTraits, typename TAllocator>
-BasicStringView<TChar const, TCharTraits> toConstStringView(std::basic_string<TChar, TCharTraits, TAllocator> const& t_string);
+BasicStringView<TChar const, TCharTraits> toConstStringView(std::basic_string<TChar, TCharTraits, TAllocator> const& t_string) noexcept;
 
 //! @brief Create an STL string from a string view.
 //! @param t_string The string view to convert to an STL string.
@@ -70,22 +70,22 @@ constexpr BasicStringView<TChar, TCharTraits> trim(BasicStringView<TChar, TCharT
 //! @param t_string The string to trim.
 //! @return A string view over t_string, with leading and trailing whitespaces removed.
 template<typename TChar, typename TCharTraits, typename TAllocator>
-BasicStringView<TChar, TCharTraits> trim(std::basic_string<TChar, TCharTraits, TAllocator>& t_string);
+BasicStringView<TChar, TCharTraits> trim(std::basic_string<TChar, TCharTraits, TAllocator>& t_string) noexcept;
 
 //! Trim leading and trailing whitespace chars from a string.
 //! Whitespace is detected in a locale-independent manner.
 //! @param t_string The string to trim.
 //! @return A string view over t_string, with leading and trailing whitespaces removed.
 template<typename TChar, typename TCharTraits, typename TAllocator>
-BasicStringView<TChar const, TCharTraits> trim(std::basic_string<TChar, TCharTraits, TAllocator> const& t_string);
+BasicStringView<TChar const, TCharTraits> trim(std::basic_string<TChar, TCharTraits, TAllocator> const& t_string) noexcept;
 
 //! Disable trim with temporary strings, since string views don't own the referenced memory.
 template<typename TChar, typename TCharTraits, typename TAllocator>
-BasicStringView<TChar, TCharTraits> trim(std::basic_string<TChar, TCharTraits, TAllocator>&&) = delete;
+BasicStringView<TChar, TCharTraits> trim(std::basic_string<TChar, TCharTraits, TAllocator>&&) noexcept = delete;
 
 //! Disable trim with temporary strings, since string views don't own the referenced memory.
 template<typename TChar, typename TCharTraits, typename TAllocator>
-BasicStringView<TChar const, TCharTraits> trim(std::basic_string<TChar, TCharTraits, TAllocator> const&&) = delete;
+BasicStringView<TChar const, TCharTraits> trim(std::basic_string<TChar, TCharTraits, TAllocator> const&&) noexcept = delete;
 }
 
 #include "StringViewUtils.inl"

@@ -94,7 +94,7 @@ constexpr BasicStringView<TChar const, std::char_traits<std::remove_const_t<TCha
 }
 
 template<typename TChar, typename TCharTraits, typename TAllocator>
-BasicStringView<TChar, TCharTraits> toStringView(std::basic_string<TChar, TCharTraits, TAllocator>& t_string)
+BasicStringView<TChar, TCharTraits> toStringView(std::basic_string<TChar, TCharTraits, TAllocator>& t_string) noexcept
 {
 	if (t_string.empty())
 	{
@@ -105,7 +105,7 @@ BasicStringView<TChar, TCharTraits> toStringView(std::basic_string<TChar, TCharT
 }
 
 template<typename TChar, typename TCharTraits, typename TAllocator>
-BasicStringView<TChar const, TCharTraits> toStringView(std::basic_string<TChar, TCharTraits, TAllocator> const& t_string)
+BasicStringView<TChar const, TCharTraits> toStringView(std::basic_string<TChar, TCharTraits, TAllocator> const& t_string) noexcept
 {
 	if (t_string.empty())
 	{
@@ -116,7 +116,7 @@ BasicStringView<TChar const, TCharTraits> toStringView(std::basic_string<TChar, 
 }
 
 template<typename TChar, typename TCharTraits, typename TAllocator>
-BasicStringView<TChar const, TCharTraits> toConstStringView(std::basic_string<TChar, TCharTraits, TAllocator> const& t_string)
+BasicStringView<TChar const, TCharTraits> toConstStringView(std::basic_string<TChar, TCharTraits, TAllocator> const& t_string) noexcept
 {
 	return toStringView(t_string);
 }
@@ -146,13 +146,13 @@ constexpr BasicStringView<TChar, TCharTraits> trim(BasicStringView<TChar, TCharT
 }
 
 template<typename TChar, typename TCharTraits, typename TAllocator>
-BasicStringView<TChar, TCharTraits> trim(std::basic_string<TChar, TCharTraits, TAllocator>& t_string)
+BasicStringView<TChar, TCharTraits> trim(std::basic_string<TChar, TCharTraits, TAllocator>& t_string) noexcept
 {
 	return trim(toStringView(t_string));
 }
 
 template<typename TChar, typename TCharTraits, typename TAllocator>
-BasicStringView<TChar const, TCharTraits> trim(std::basic_string<TChar, TCharTraits, TAllocator> const& t_string)
+BasicStringView<TChar const, TCharTraits> trim(std::basic_string<TChar, TCharTraits, TAllocator> const& t_string) noexcept
 {
 	return trim(toStringView(t_string));
 }

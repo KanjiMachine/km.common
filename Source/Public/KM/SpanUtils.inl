@@ -11,7 +11,7 @@
 namespace km
 {
 template<typename TElement, typename TAllocator>
-Span<TElement> toSpan(std::vector<TElement, TAllocator>& t_vector)
+Span<TElement> toSpan(std::vector<TElement, TAllocator>& t_vector) noexcept
 {
   if (t_vector.empty())
   {
@@ -22,7 +22,7 @@ Span<TElement> toSpan(std::vector<TElement, TAllocator>& t_vector)
 }
 
 template<typename TElement, typename TAllocator>
-Span<TElement const> toSpan(std::vector<TElement, TAllocator> const& t_vector)
+Span<TElement const> toSpan(std::vector<TElement, TAllocator> const& t_vector) noexcept
 {
   if (t_vector.empty())
   {
@@ -33,13 +33,13 @@ Span<TElement const> toSpan(std::vector<TElement, TAllocator> const& t_vector)
 }
 
 template<typename TElement, typename TAllocator>
-Span<TElement const> toConstSpan(std::vector<TElement, TAllocator> const& t_vector)
+Span<TElement const> toConstSpan(std::vector<TElement, TAllocator> const& t_vector) noexcept
 {
   return toSpan(t_vector);
 }
 
 template<typename TElement, std::size_t KSize>
-constexpr Span<TElement> toSpan(std::array<TElement, KSize>& t_array)
+constexpr Span<TElement> toSpan(std::array<TElement, KSize>& t_array) noexcept
 {
   if constexpr (KSize > 0)
   {
@@ -52,7 +52,7 @@ constexpr Span<TElement> toSpan(std::array<TElement, KSize>& t_array)
 }
 
 template<typename TElement, std::size_t KSize>
-constexpr Span<TElement const> toSpan(std::array<TElement, KSize> const& t_array)
+constexpr Span<TElement const> toSpan(std::array<TElement, KSize> const& t_array) noexcept
 {
   if constexpr (KSize > 0)
   {
@@ -65,7 +65,7 @@ constexpr Span<TElement const> toSpan(std::array<TElement, KSize> const& t_array
 }
 
 template<typename TElement, std::size_t KSize>
-constexpr Span<TElement const> toConstSpan(std::array<TElement, KSize> const& t_array)
+constexpr Span<TElement const> toConstSpan(std::array<TElement, KSize> const& t_array) noexcept
 {
   return toSpan(t_array);
 }
