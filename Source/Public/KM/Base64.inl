@@ -72,13 +72,13 @@ constexpr int fromBase64Digit(char t_value) noexcept
 }
 }
 
-std::size_t base64EncodedLength(Span<std::byte const> t_decodedData) noexcept
+constexpr std::size_t base64EncodedLength(Span<std::byte const> t_decodedData) noexcept
 {
 	// 4 characters encode 3 bytes; the base64-encoded string's length is always a multiple of 4.
 	return ((t_decodedData.GetSize() + 2) / 3) << 2;
 }
 
-std::size_t base64DecodedLength(ConstStringView t_encodedData) noexcept
+constexpr std::size_t base64DecodedLength(ConstStringView t_encodedData) noexcept
 {
 	// 4 characters encode 3 bytes.
 	if ((t_encodedData.GetLength() & 3) != 0)
@@ -107,7 +107,7 @@ std::size_t base64DecodedLength(ConstStringView t_encodedData) noexcept
 	return decodedSize;
 }
 
-bool toBase64(Span<std::byte const> t_decodedData, StringView t_encodedOutputData) noexcept
+inline bool toBase64(Span<std::byte const> t_decodedData, StringView t_encodedOutputData) noexcept
 {
 	std::size_t const encodedSize = base64EncodedLength(t_decodedData);
 	if (t_encodedOutputData.GetLength() < encodedSize)
@@ -175,7 +175,7 @@ bool toBase64(Span<std::byte const> t_decodedData, StringView t_encodedOutputDat
 	return true;
 }
 
-bool fromBase64(ConstStringView t_encodedData, Span<std::byte> t_decodedOutputData) noexcept
+inline bool fromBase64(ConstStringView t_encodedData, Span<std::byte> t_decodedOutputData) noexcept
 {
 	std::size_t const decodedLength = base64DecodedLength(t_encodedData);
 	if ((decodedLength == std::numeric_limits<std::size_t>::max()) || (t_decodedOutputData.GetSize() < decodedLength))

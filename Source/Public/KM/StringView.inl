@@ -61,6 +61,32 @@ constexpr BasicStringView<TChar, TCharTraits> BasicStringView<TChar, TCharTraits
 }
 
 template<typename TChar, typename TCharTraits>
+constexpr bool BasicStringView<TChar, TCharTraits>::StartsWith(BasicStringView t_prefix) const noexcept
+{
+	std::size_t const length = GetLength();
+	std::size_t const prefixLength = t_prefix.GetLength();
+	if (length < prefixLength)
+	{
+		return false;
+	}
+
+	return SubString(0, prefixLength) == t_prefix;
+}
+
+template<typename TChar, typename TCharTraits>
+constexpr bool BasicStringView<TChar, TCharTraits>::EndsWith(BasicStringView t_suffix) const noexcept
+{
+	std::size_t const length = GetLength();
+	std::size_t const suffixLength = t_suffix.GetLength();
+	if (length < suffixLength)
+	{
+		return false;
+	}
+
+	return SubString(length - suffixLength, suffixLength) == t_suffix;
+}
+
+template<typename TChar, typename TCharTraits>
 constexpr typename BasicStringView<TChar, TCharTraits>::SizeType BasicStringView<TChar, TCharTraits>::FindFirstOf(TChar t_char, SizeType t_fromPos) const noexcept
 {
 	TChar const* const pBegin = GetData();

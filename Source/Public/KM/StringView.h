@@ -159,6 +159,16 @@ public:
 	//! @return The corresponding sub-string on success; an empty string view otherwise.
 	constexpr BasicStringView SubString(SizeType t_fromPos = 0, SizeType t_length = kNoPosition) const noexcept;
 
+	//! @brief Check if this string starts with a given prefix.
+	//! @param t_prefix The prefix to check.
+	//! @return true if t_prefix is a prefix of this string; false otherwise.
+	constexpr bool StartsWith(BasicStringView t_prefix) const noexcept;
+
+	//! @brief Check if this string ends with a given suffix.
+	//! @param t_suffix The suffix to check.
+	//! @return true if t_suffix is a suffix of this string; false otherwise.
+	constexpr bool EndsWith(BasicStringView t_suffix) const noexcept;
+
 	//! @brief Find the first occurrence of a char in the string view.
 	//! @param t_char The char to search for.
 	//! @param t_fromPos From where to start the search.
