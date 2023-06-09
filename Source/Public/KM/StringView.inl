@@ -8,6 +8,7 @@
 
 #include "StringView.h"
 
+#include "ConstexprUtils.h"
 #include "Hash/Fnv1a.h"
 
 // C++
@@ -76,6 +77,26 @@ constexpr typename BasicStringView<TChar, TCharTraits>::SizeType BasicStringView
 }
 
 template<typename TChar, typename TCharTraits>
+constexpr BasicStringView<TChar, TCharTraits> BasicStringView<TChar, TCharTraits>::Trim() const noexcept
+{
+	std::size_t const length = GetLength();
+	TChar* const pBegin = GetData();
+	std::size_t left = 0;
+	while ((left < length) && isspace(static_cast<char>(pBegin[left])))
+	{
+		++left;
+	}
+
+	std::size_t right = length;
+	while ((right > left) && isspace(static_cast<char>(pBegin[right - 1])))
+	{
+		--right;
+	}
+
+	return { pBegin + left, (right - left) };
+}
+
+template<typename TChar, typename TCharTraits>
 void BasicStringView<TChar, TCharTraits>::Swap(BasicStringView& t_other) noexcept
 {
 	Base::Swap(t_other);
@@ -97,13 +118,19 @@ constexpr BasicStringView<TChar, TCharTraits>& BasicStringView<TChar, TCharTrait
 template<typename TChar, typename TCharTraits>
 constexpr bool BasicStringView<TChar, TCharTraits>::operator==(BasicStringView t_other) const noexcept
 {
-	return Base::operator==(t_other);
+	std::size_t const length = GetLength();
+	if (length != t_other.GetLength())
+	{
+		return false;
+	}
+
+	return (strncmp(GetData(), t_other.GetData(), length) == 0);
 }
 
 template<typename TChar, typename TCharTraits>
 constexpr bool BasicStringView<TChar, TCharTraits>::operator!=(BasicStringView t_other) const noexcept
 {
-	return Base::operator!=(t_other);
+	return !operator==(t_other);
 }
 
 template<typename TChar, typename TCharTraits>
@@ -192,15 +219,30 @@ constexpr ConstStringView operator""_sv(char const* t_szString, std::size_t t_le
 	return { t_szString, t_length };
 }
 
+constexpr ConstStringView operator""_tsv(char const* t_szString, std::size_t t_length) noexcept
+{
+	return ConstStringView{ t_szString, t_length }.Trim();
+}
+
 constexpr ConstWStringView operator""_sv(wchar_t const* t_szString, std::size_t t_length) noexcept
 {
 	return { t_szString, t_length };
+}
+
+constexpr ConstWStringView operator""_tsv(wchar_t const* t_szString, std::size_t t_length) noexcept
+{
+	return ConstWStringView{ t_szString, t_length }.Trim();
 }
 
 #if KM_HAS_CHAR8
 constexpr ConstU8StringView operator""_sv(char8_t const* t_szString, std::size_t t_length) noexcept
 {
   return { t_szString, t_length };
+}
+
+constexpr ConstU8StringView operator""_tsv(char8_t const* t_szString, std::size_t t_length) noexcept
+{
+	return ConstU8StringView{ t_szString, t_length }.Trim();
 }
 #endif
 
@@ -209,9 +251,19 @@ constexpr ConstU16StringView operator""_sv(char16_t const* t_szString, std::size
 	return { t_szString, t_length };
 }
 
+constexpr ConstU16StringView operator""_tsv(char16_t const* t_szString, std::size_t t_length) noexcept
+{
+	return ConstU16StringView{ t_szString, t_length }.Trim();
+}
+
 constexpr ConstU32StringView operator""_sv(char32_t const* t_szString, std::size_t t_length) noexcept
 {
 	return { t_szString, t_length };
+}
+
+constexpr ConstU32StringView operator""_tsv(char32_t const* t_szString, std::size_t t_length) noexcept
+{
+	return ConstU32StringView{ t_szString, t_length }.Trim();
 }
 }
 }

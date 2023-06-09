@@ -54,4 +54,17 @@
 		</Expand>
 	</Type>
 
+  <Type Name="km::BasicStringView&lt;*,*&gt;">
+    <DisplayString Condition="m_pBegin == nullptr">&lt;empty&gt;</DisplayString>
+    <DisplayString Condition="m_pBegin != nullptr">{m_pBegin,[m_size]na}</DisplayString>
+    <StringView>m_pBegin,[m_size]</StringView>
+    <Expand>
+      <Item Name="Length" ExcludeView="simple">m_size</Item>
+      <ArrayItems>
+        <Size>m_size</Size>
+        <ValuePointer>m_pBegin</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+
 </AutoVisualizer>

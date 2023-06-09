@@ -54,19 +54,34 @@ inline namespace literals
 //! @brief String view literal operator for string literals.
 constexpr ConstStringView operator""_sv(char const* t_szString, std::size_t t_length) noexcept;
 
+//! @brief String view literal operator for string literals that builds a trimmed string.
+constexpr ConstStringView operator""_tsv(char const* t_szString, std::size_t t_length) noexcept;
+
 //! @brief String view literal operator for wide char string literals.
 constexpr ConstWStringView operator""_sv(wchar_t const* t_szString, std::size_t t_length) noexcept;
+
+//! @brief String view literal operator for wide char string literals that builds a trimmed string.
+constexpr ConstWStringView operator""_tsv(wchar_t const* t_szString, std::size_t t_length) noexcept;
 
 #if KM_HAS_CHAR8
 //! @brief String view literal operator for UTF-8 string literals.
 constexpr ConstU8StringView operator""_sv(char8_t const* t_szString, std::size_t t_length) noexcept;
+
+//! @brief String view literal operator for UTF-8 string literals that builds a trimmed string.
+constexpr ConstU8StringView operator""_tsv(char8_t const* t_szString, std::size_t t_length) noexcept;
 #endif
 
 //! @brief String view literal operator for UTF-16 string literals.
 constexpr ConstU16StringView operator""_sv(char16_t const* t_szString, std::size_t t_length) noexcept;
 
+//! @brief String view literal operator for UTF-16 string literals that builds a trimmed string.
+constexpr ConstU16StringView operator""_tsv(char16_t const* t_szString, std::size_t t_length) noexcept;
+
 //! @brief String view literal operator for UTF-32 string literals.
 constexpr ConstU32StringView operator""_sv(char32_t const* t_szString, std::size_t t_length) noexcept;
+
+//! @brief String view literal operator for UTF-32 string literals that builds a trimmed string.
+constexpr ConstU32StringView operator""_tsv(char32_t const* t_szString, std::size_t t_length) noexcept;
 }
 
 template<typename TChar, typename TCharTraits>
@@ -149,6 +164,10 @@ public:
 	//! @param t_fromPos From where to start the search.
 	//! @return The index of the first occurrence of t_char on success; kNoPosition otherwise.
 	constexpr SizeType FindFirstOf(TChar t_char, SizeType t_fromPos = 0) const noexcept;
+
+	//! @brief Build a trimmed version of this string (with leading and trailing whitespaces removed).
+	//! @return This string, trimmed.
+	constexpr BasicStringView Trim() const noexcept;
 
 	//! @brief Swap this string view object with another one of the same type.
 	//! @param t_other The string view object to swap with.

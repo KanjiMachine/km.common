@@ -146,7 +146,7 @@ constexpr Span<TElement>::Span() noexcept :
 
 template<typename TElement>
 constexpr Span<TElement>::Span(TElement* t_pBegin, std::size_t t_size) noexcept :
-	m_pBegin{ t_pBegin },
+	m_pBegin{ (t_size > 0) ? t_pBegin : nullptr },
 	m_size{ t_size }
 {
 }
@@ -248,18 +248,6 @@ constexpr Span<TElement>& Span<TElement>::operator=(Span t_other) noexcept
 	m_pBegin = t_other.m_pBegin;
 	m_size = t_other.m_size;
 	return *this;
-}
-
-template<typename TElement>
-constexpr bool Span<TElement>::operator==(Span t_other) const noexcept
-{
-	return (m_pBegin == t_other.m_pBegin) && (m_size == t_other.m_size);
-}
-
-template<typename TElement>
-constexpr bool Span<TElement>::operator!=(Span t_other) const noexcept
-{
-	return !operator==(t_other);
 }
 
 template<typename TElement>

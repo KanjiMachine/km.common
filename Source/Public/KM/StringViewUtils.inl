@@ -130,19 +130,7 @@ std::basic_string<std::remove_const_t<TChar>, TCharTraits> toStdString(BasicStri
 template<typename TChar, typename TCharTraits>
 constexpr BasicStringView<TChar, TCharTraits> trim(BasicStringView<TChar, TCharTraits> t_string) noexcept
 {
-	std::size_t left = 0;
-	while ((left < t_string.GetLength()) && isspace((unsigned char)(t_string[left])))
-	{
-		++left;
-	}
-
-	std::size_t right = t_string.GetLength() - 1;
-	while ((right >= left) && isspace((unsigned char)(t_string[right])))
-	{
-		--right;
-	}
-
-	return { t_string.GetData() + left, (right - left + 1) };
+	return t_string.Trim();
 }
 
 template<typename TChar, typename TCharTraits, typename TAllocator>

@@ -168,8 +168,6 @@ public:
 	void Swap(Span& t_other) noexcept;
 
 	constexpr Span& operator=(Span) noexcept;
-	constexpr bool operator==(Span) const noexcept;
-	constexpr bool operator!=(Span) const noexcept;
 	constexpr ReferenceType operator[](std::size_t t_index) const noexcept;
 
 	// @brief Conversion operator from span of non-const elements to span of const elements.
