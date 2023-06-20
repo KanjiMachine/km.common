@@ -14,6 +14,16 @@
 
 namespace km::traits
 {
+//! @brief Check if a number is a power of 2 or not.
+//! This function can be used in constant evaluation.
+//! @param t_value The numeric value to check.
+//! @return true if it's a power of 2; false otherwise.
+template<typename T, typename = std::enable_if_t<std::is_unsigned_v<T>>>
+constexpr bool isPowerOf2(T t_value)
+{
+  return (t_value != 0) && ((t_value & (t_value - 1)) == 0);
+}
+
 //! Replacement of std::type_identity (C++20).
 template<typename T>
 struct type_identity

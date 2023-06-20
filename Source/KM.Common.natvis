@@ -67,4 +67,17 @@
     </Expand>
   </Type>
 
+  <Type Name="km::Span&lt;*&gt;">
+    <DisplayString Condition="m_pBegin == nullptr">&lt;empty&gt;</DisplayString>
+    <DisplayString Condition="m_pBegin != nullptr">{{ Size={m_size} }}</DisplayString>
+    <Expand>
+      <Item Name="Size" ExcludeView="simple">m_size</Item>
+      <ArrayItems>
+        <Size>m_size</Size>
+        <ValuePointer>m_pBegin</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+
+
 </AutoVisualizer>
