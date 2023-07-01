@@ -57,6 +57,7 @@
 #ifdef UINT64_MAX
 //! @brief If this macro is defined, then the target platform provides std::uint64_t.
 #define KM_HAS_UINT64 1
+#endif
 
 // Availability tests for various C++ standard features introduced after C++17.
 
@@ -65,4 +66,9 @@
 //! @brief If this macro is defined, then char8_t is available [C++20].
 #define KM_HAS_CHAR8 1
 #endif
+
+// [C++20] Efficient waiting on atomic values.
+#if __cpp_lib_atomic_wait >= 201907L
+//! @brief If this macro is defined, then wait() and notify_one()/notify_all() functions are available for atomic types [C++20].
+#define KM_HAS_ATOMIC_WAIT 1
 #endif

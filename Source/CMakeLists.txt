@@ -41,6 +41,8 @@ set(
 	"ConstexprUtils.inl"
 	"Endian.h"
 	"Endian.inl"
+	"Event.h"
+	"Event.inl"
 	"FormatString.h"
 	"FormatString.inl"
 	"Id.h"
