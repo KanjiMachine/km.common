@@ -1,0 +1,180 @@
+//!
+//! @file   km/uuid.h
+//! @author KanjiMachine
+//! @brief  Universally unique identifier (UUID).
+//!
+
+#pragma once
+
+#include "mac_address.h"
+#include "platform.h"
+#include "span.h"
+#include "string_view.h"
+#include "time.h"
+
+// C++
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <optional>
+#include <string>
+#include <vector>
+
+#if !KM_HAS_UINT64
+#error "km::Uuid requires 64-bit integer type std::uint64_t, but the target platform doesn't define it."
+#endif
+
+#if KM_HAS_INT64
+//! @brief If defined, then km::Uuid::Time is defined as a type based on km::Time.
+#define KM_UUID_HAS_TIME 1
+#endif
+
+namespace km
+{
+class Uuid;
+
+inline namespace literals
+{
+//! Converts the canonical string representation of an UUID (8-4-4-4-12) to a km::Uuid object.
+//! @param t_szString The UUID as string.
+//! @param t_length The length of t_szString.
+//! @return An Uuid object that corresponds to t_szString. If t_szString is not a valid representation of an UUID then it throws an exception.
+constexpr Uuid operator""_uuid(char const* t_szString, std::size_t t_length);
+}
+
+//! @brief Universally unique identifier (UUID).
+class Uuid
+{
+public:
+#if KM_UUID_HAS_TIME
+  //! @brief Time type used when extracting the time fields out of an UUID. It has a precision of 100 nanoseconds.
+  using Time = Time<std::int64_t, Date<std::int64_t>::kSecondsPerDay * 10000000>;
+#endif
+
+public:
+  //! Construct a nil UUID.
+  //! It's the same as Nil().
+  constexpr Uuid() noexcept;
+
+  constexpr Uuid(Uuid const&) noexcept = default;
+  constexpr Uuid(Uuid&&) noexcept;
+
+  //! Return the length in chars of a canonical representation of an UUID.
+  //! It's the minimum buffer length required by ToString(char*).
+  //! @return The length in chars of a canonical representation of an UUID.
+  static constexpr std::size_t CanonicalStringLength() noexcept;
+
+  //! Return the size of an UUID in bytes.
+  //! It's the minimum buffer length required by ToByteArray(uint8_t*).
+  //! @return The length in chars of a canonical representation of an UUID.
+  static constexpr std::size_t ByteArrayLength() noexcept;
+
+  //! @return The nil UUID (00000000-0000-0000-0000-000000000000).
+  static constexpr Uuid Nil() noexcept;
+
+  //! Construct an Uuid object from the string representation of an UUID.
+  //! This is similar to operator""_uuid, but if the given string is not a valid UUID representation then it returns the nil UUID, no exception is thrown.
+  //! @param t_string The string representation of an UUID to be converted.
+  //! @return A valid optional containing the UUID object corresponding to t_string on success; an invalid optional otherwise.
+  static constexpr std::optional<Uuid> FromString(ConstStringView t_string) noexcept;
+
+  //! Construct an Uuid object from an array of bytes.
+  //! The bytes in an UUID are stored in network byte order (big-endian); however, for UUID variant 2, the first 3 fields of the canonical representation are stored little-endian.
+  //! @param t_bytes Span of bytes from which to construct the object.
+  //! @return A valid optional containing the UUID object corresponding to t_bytes on success; an invalid optional otherwise.
+  static std::optional<Uuid> FromByteArray(Span<std::byte const> t_bytes) noexcept;
+
+  //! Generates a random UUID (version 4, variant 1).
+  //! @return A randomly-generated UUID.
+  static Uuid Random();
+
+  //! Return the UUID's version.
+  //! The standard defines the nil UUID (version 0) and 5 different versions, numbered from 1 to 5.
+  //! @return The UUID's version.
+  constexpr int GetVersion() const noexcept;
+
+  //! Return the UUID's variant.
+  //! The standard defines 3 variants, numbered from 0 to 2; the nil UUID is always variant 0.
+  //! @return The UUID's variant, or -1 if it's not recognized.
+  constexpr int GetVariant() const noexcept;
+
+#if KM_UUID_HAS_TIME
+  //! Return the time field of this UUID.
+  //! This field is part of the UUID version 1 and 2 specification, so it's not available for other versions.
+  //! @return The value of the time field, or invalid if the UUID is not version 1 or 2.
+  constexpr Time GetTime() const noexcept;
+#endif
+
+  //! Return the clock sequence field (clock_seq) of this UUID.
+  //! This field is part of the UUID version 1 and 2 specification, so it's not available for other versions.
+  //! @return The value of the clock_seq field, or 0 if the UUID is not version 1 or 2.
+  constexpr int GetClockSequence() const noexcept;
+
+  //! Return the node field of this UUID, as a MAC address.
+  //! This field is part of the UUID version 1 and 2 specification, so it's not available for other versions.
+  //! @return The value of the node field, or a zero MAC address if the UUID is not version 1 or 2.
+  constexpr MacAddress GetNode() const noexcept;
+
+  //! Convert this UUID to its string representation using the canonical format 8-4-4-4-12.
+  //! @param t_string Where to write the string representation of this UUID; the buffer must be big enough to contain the representation.
+  //! @return true if the string representation was written successfully; false otherwise (e.g. string buffer too small).
+  constexpr bool ToString(StringView t_string) const noexcept;
+
+  //! Convert this UUID to its string representation using the canonical format 8-4-4-4-12.
+  //! @return An std::string containing the string representation of this UUID.
+  std::string ToString() const;
+
+  //! Convert this UUID to a sequence of bytes.
+  //! The data is written to the given byte span, which must be big enough to contain the representation.
+  //! @see ByteArrayLength().
+  //! @see FromByteArray() about the endianness of the data in the resulting byte span.
+  //! @param t_bytes Byte span where to write the bytes of this UUID.
+  //! @return true if the span was big enough to contain the representation; false otherwise.
+  bool ToByteArray(Span<std::byte> t_bytes) const noexcept;
+
+  //! Convert this UUID to a sequence of bytes.
+  //! @see FromByteArray() about the endianness of the data in the resulting byte vector.
+  //! @return A vector containing the bytes of this UUID.
+  std::vector<std::byte> ToByteArray() const;
+
+  //! @brief Swap this UUID object with another one.
+  //! @param t_other The UUID object to swap with.
+  void Swap(Uuid& t_other) noexcept;
+
+  //! @brief Compute the hash for this UUID object.
+  //! @return The hash for this UUID object.
+  std::size_t GetHash() const noexcept;
+
+  constexpr Uuid& operator=(Uuid) noexcept;
+  constexpr bool operator==(Uuid) const noexcept;
+  constexpr bool operator!=(Uuid) const noexcept;
+  constexpr bool operator<(Uuid) const noexcept;
+  constexpr bool operator<=(Uuid) const noexcept;
+  constexpr bool operator>(Uuid) const noexcept;
+  constexpr bool operator>=(Uuid) const noexcept;
+
+private:
+  //! Construct an UUID from the given high part and low part values.
+  //! @param t_highPart The high part of the UUID (the first 64 bits).
+  //! @param t_lowPart The low part of the UUID (the last 64 bits).
+  constexpr Uuid(std::uint64_t t_highPart, std::uint64_t t_lowPart) noexcept;
+
+private:
+  std::uint64_t m_highPart;
+  std::uint64_t m_lowPart;
+};
+
+//! @brief Swap two UUID objects.
+//! @param t_left The first UUID object.
+//! @param t_right The second UUID object.
+void swap(Uuid& t_left, Uuid& t_right) noexcept;
+}
+
+//! Specialization of std::hash for km::Uuid.
+template<>
+struct std::hash<km::Uuid>
+{
+  std::size_t operator()(km::Uuid t_value) const noexcept { return t_value.GetHash(); }
+};
+
+#include "uuid.inl"

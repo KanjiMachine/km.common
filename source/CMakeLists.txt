@@ -1,0 +1,117 @@
+add_library(km_common INTERFACE)
+
+set_target_properties(
+	km_common PROPERTIES
+	PROJECT_LABEL "Common"
+	FOLDER "KM"
+	OUTPUT_NAME "KM.Common"
+	EXPORT_NAME "Common"
+)
+
+set(PUBLIC_PREFIX "public/km")
+target_include_directories(
+	km_common
+	INTERFACE
+		"$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/public>"
+		"$<INSTALL_INTERFACE:public>"
+)
+
+# Determine the target architecture's byte endianess at compile time.
+if(CMAKE_CXX_BYTE_ORDER STREQUAL "LITTLE_ENDIAN")
+	set(KM_ENDIAN 1)
+elseif(CMAKE_CXX_BYTE_ORDER STREQUAL "BIG_ENDIAN")
+	set(KM_ENDIAN 2)
+endif()
+if(KM_ENDIAN)
+	target_compile_definitions(
+		km_common
+		INTERFACE
+			"KM_ENDIAN=${KM_ENDIAN}"
+	)
+endif()
+
+# Public sources.
+set(
+	PUBLIC_SOURCES
+	"base64.h"
+	"base64.inl"
+	"bit_mask.h"
+	"bit_mask.inl"
+	"constexpr_utils.h"
+	"constexpr_utils.inl"
+	"endian.h"
+	"endian.inl"
+	"event.h"
+	"event.inl"
+	"format_string.h"
+	"format_string.inl"
+	"id.h"
+	"id.inl"
+	"mac_address.h"
+	"mac_address.inl"
+	"macro_utils.h"
+	"macro_utils.inl"
+	"math_utils.h"
+	"math_utils.inl"
+	"number_to_string.h"
+	"number_to_string.inl"
+	"platform.h"
+	"scoped_value.h"
+	"scoped_value.inl"
+	"span.h"
+	"span.inl"
+	"span_utils.h"
+	"span_utils.inl"
+	"string_view.h"
+	"string_view.inl"
+	"string_view_utils.h"
+	"string_view_utils.inl"
+	"time.h"
+	"time.inl"
+	"traits.h"
+	"tri_state.h"
+	"tri_state.inl"
+	"uuid.h"
+	"uuid.inl"
+	# Command line parsing utilities.
+	"command_line/option.h"
+	"command_line/option.inl"
+	"command_line/parser.h"
+	"command_line/parser.inl"
+	# Hash classes and functions.
+	"hash/common.h"
+	"hash/fnv1a.h"
+	"hash/fnv1a.inl"
+	"hash/sha1.h"
+	"hash/sha1.inl"
+)
+list(TRANSFORM PUBLIC_SOURCES PREPEND "${PUBLIC_PREFIX}/")
+
+# Other sources.
+set(
+	OTHER_SOURCES
+	"km.common.natvis"
+)
+
+target_sources(
+	km_common
+	PUBLIC FILE_SET HEADERS
+		BASE_DIRS "public"
+		FILES ${PUBLIC_SOURCES}
+	PRIVATE
+		${OTHER_SOURCES}
+)
+
+# Create IDE filters for source files, based on their path.
+source_group(
+	TREE "${CMAKE_CURRENT_SOURCE_DIR}/${PUBLIC_PREFIX}"
+	PREFIX "Public sources"
+	FILES ${PUBLIC_SOURCES}
+)
+
+km_install_target(km_common)
+
+add_dependencies(
+	km_common
+	km_cmake
+)
