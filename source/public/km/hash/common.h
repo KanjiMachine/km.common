@@ -9,9 +9,11 @@
 //! @brief Namespace hosting constexpr hashing classes and functions.
 namespace km::hash
 {
+
 //! @brief Tag type that selects hashing of an object's object representation.
-struct ObjectTag {};
+struct object_tag {};
 
 //! @brief Tag constant for hashing an object's object representation.
-inline constexpr ObjectTag kObject;
+inline constexpr object_tag object;
+
 }

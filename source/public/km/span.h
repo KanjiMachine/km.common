@@ -6,234 +6,223 @@
 
 #pragma once
 
-#include "traits.h"
-
 // C++
 #include <cstddef>
 #include <iterator>
 #include <type_traits>
 
+#include "traits.h"
+
 namespace km
 {
-//! @brief Iterator class for km::Span.
-template<typename TElement>
-class SpanIterator
+
+//! @brief Iterator class for km::span.
+//! This class fulfills the LegacyIterator named requirement.
+//! @tparam T The span element type.
+template<typename T>
+class span_iterator
 {
 public:
-	using ValueType = std::remove_cv_t<TElement>;
-	using DifferenceType = std::make_signed_t<std::size_t>;
-	using Pointer = TElement*;
-	using Reference = TElement&;
-	using IteratorCategory = std::bidirectional_iterator_tag;
-
-	// STL-like names for the above, in order to fullfill the LegacyIterator named requirement.
-	using value_type = ValueType;
-	using difference_type = DifferenceType;
-	using pointer = Pointer;
-	using reference = Reference;
-	using iterator_category = IteratorCategory;
+	using value_type = std::remove_cv_t<T>;
+	using difference_type = std::make_signed_t<std::size_t>;
+	using pointer = T*;
+	using reference = T&;
+	using iterator_category = std::bidirectional_iterator_tag;
 
 public:
 	//! @brief Construct an invalid iterator.
-	constexpr SpanIterator() noexcept;
-	constexpr SpanIterator(TElement* t_pCurrent, TElement* t_pEnd) noexcept;
+	constexpr span_iterator() noexcept;
+	constexpr span_iterator(pointer t_current, pointer t_end) noexcept;
 
-	constexpr SpanIterator(SpanIterator const&) noexcept = default;
-	constexpr SpanIterator(SpanIterator&&) noexcept;
+	constexpr span_iterator(span_iterator const&) noexcept = default;
+	constexpr span_iterator(span_iterator&&) noexcept;
 
 	//! @brief Get the data referenced by this iterator.
 	//! @return A pointer to the data referenced by this iterator.
-	constexpr TElement* GetData() const noexcept;
+	constexpr pointer get_data() const noexcept;
 
 	//! @brief Swap this iterator object with another one of the same type.
 	//! @param t_other The iterator object to swap with.
-	void Swap(SpanIterator& t_other) noexcept;
+	void swap(span_iterator& t_other) noexcept;
 
-	constexpr SpanIterator& operator=(SpanIterator) noexcept;
-	constexpr bool operator==(SpanIterator) const noexcept;
-	constexpr bool operator!=(SpanIterator) const noexcept;
-	constexpr bool operator<(SpanIterator) const noexcept;
-	constexpr bool operator<=(SpanIterator) const noexcept;
-	constexpr bool operator>(SpanIterator) const noexcept;
-	constexpr bool operator>=(SpanIterator) const noexcept;
-	constexpr Reference operator*() const noexcept;
-	constexpr Pointer operator->() const noexcept;
-	constexpr SpanIterator& operator++() noexcept;
-	constexpr SpanIterator operator++(int) noexcept;
-	constexpr SpanIterator& operator--() noexcept;
-	constexpr SpanIterator operator--(int) noexcept;
+	constexpr span_iterator& operator=(span_iterator) noexcept;
+	constexpr bool operator==(span_iterator) const noexcept;
+	constexpr bool operator!=(span_iterator) const noexcept;
+	constexpr bool operator<(span_iterator) const noexcept;
+	constexpr bool operator<=(span_iterator) const noexcept;
+	constexpr bool operator>(span_iterator) const noexcept;
+	constexpr bool operator>=(span_iterator) const noexcept;
+	constexpr reference operator*() const noexcept;
+	constexpr pointer operator->() const noexcept;
+	constexpr span_iterator& operator++() noexcept;
+	constexpr span_iterator operator++(int) noexcept;
+	constexpr span_iterator& operator--() noexcept;
+	constexpr span_iterator operator--(int) noexcept;
 
 	// @brief Conversion operator from non-const iterator to const iterator.
-	template<typename UElement, typename = std::enable_if_t<!std::is_same_v<TElement, UElement> && std::is_same_v<TElement const, UElement>>>
-	constexpr operator SpanIterator<UElement>() const noexcept;
+	template<typename U, typename = std::enable_if_t<!std::is_same_v<T, U> && std::is_same_v<T const, U>>>
+	constexpr operator span_iterator<U>() const noexcept;
 
 private:
-	TElement* m_pCurrent;
-	TElement* m_pEnd;
+	pointer m_current;
+	pointer m_end;
 };
 
 //! @brief View over a contiguous range of elements, similar to C++20 std::span with dynamic extents.
 //! This class is not meant as a drop-in replacement for std::span, as the provided interface is different;
 //! however, it provides compatibility with STL containers and certain language features like range-based for loops.
-template<typename TElement>
-class Span
+//! This class fulfills the Container named requirement.
+//! @tparam T The span element type.
+template<typename T>
+class span
 {
-	static_assert(!std::is_reference_v<TElement>, "Span elements cannot be of reference type.");
+	static_assert(!std::is_reference_v<T>, "km::span elements cannot be of reference type.");
 
 public:
-	using Iterator = SpanIterator<TElement>;
-	using ConstIterator = SpanIterator<TElement const>;
-	using ReverseIterator = std::reverse_iterator<Iterator>;
-	using ConstReverseIterator = std::reverse_iterator<ConstIterator>;
-	using ValueType = typename std::iterator_traits<Iterator>::value_type;
-	using ReferenceType = typename std::iterator_traits<Iterator>::reference;
-	using ConstReferenceType = typename std::iterator_traits<ConstIterator>::reference;
-	using DifferenceType = typename std::iterator_traits<Iterator>::difference_type;
-	using SizeType = std::make_unsigned_t<DifferenceType>;
-
-	// STL-like names for the above, in order to fulfill the Container named requirement.
-	using iterator = Iterator;
-	using const_iterator = ConstIterator;
-	using reverse_iterator = ReverseIterator;
-	using const_reverse_iterator = ConstReverseIterator;
-	using value_type = ValueType;
-	using reference = ReferenceType;
-	using const_reference = ConstReferenceType;
-	using difference_type = DifferenceType;
-	using size_type = SizeType;
+	using iterator = span_iterator<T>;
+	using const_iterator = span_iterator<T const>;
+	using reverse_iterator = std::reverse_iterator<iterator>;
+	using const_reverse_iterator = std::reverse_iterator<const_iterator>;
+	using value_type = T;
+	using pointer = T*;
+	using reference = T&;
+	using const_reference = T const&;
+	using difference_type = std::make_signed_t<std::size_t>;
+	using size_type = std::size_t;
 
 public:
 	//! @brief Construct an empty span.
-	constexpr Span() noexcept;
+	constexpr span() noexcept;
 
 	//! @brief Construct a span for a range of elements.
-	//! @param t_pBegin Pointer to the first element in the range.
+	//! @param t_begin Pointer to the first element in the range.
 	//! @param t_size Length of the range.
-	constexpr Span(TElement* t_pBegin, std::size_t t_size) noexcept;
+	constexpr span(pointer t_begin, size_type t_size) noexcept;
 
 	//! @brief Converting constructor that creates a span from a C-style array.
 	//! @param t_array The array to create a span for.
-	template<std::size_t KSize>
-	constexpr Span(TElement (&t_array)[KSize]) noexcept;
+	template<std::size_t Size>
+	constexpr span(T (&t_array)[Size]) noexcept;
 
-	constexpr Span(Span const&) noexcept = default;
-	constexpr Span(Span&&) noexcept;
+	constexpr span(span const&) noexcept = default;
+	constexpr span(span&&) noexcept;
 
 	//! @brief Get an iterator to the begin of the range represented by this span.
 	//! @return An iterator to the begin of the range.
-	constexpr Iterator GetBeginIterator() const noexcept;
+	constexpr iterator begin() const noexcept;
 
 	//! @brief Get an iterator to the end of the range represented by this span.
 	//! @return An iterator to the end of the range.
-	constexpr Iterator GetEndIterator() const noexcept;
+	constexpr iterator end() const noexcept;
 
 	//! @brief Get a const iterator to the begin of the range represented by this span.
 	//! @return A const iterator to the begin of the range.
-	constexpr ConstIterator GetConstBeginIterator() const noexcept;
+	constexpr const_iterator cbegin() const noexcept;
 
 	//! @brief Get a const iterator to the end of the range represented by this span.
 	//! @return A const iterator to the end of the range.
-	constexpr ConstIterator GetConstEndIterator() const noexcept;
+	constexpr const_iterator cend() const noexcept;
 
 	//! @brief Get a reversed iterator to the end of the range represented by this span.
 	//! @return A reversed iterator to the end of the range.
-	constexpr ReverseIterator GetReverseBeginIterator() const noexcept;
+	constexpr reverse_iterator rbegin() const noexcept;
 
 	//! @brief Get a reversed iterator to the begin of the range represented by this span.
 	//! @return A reversed iterator to the begin of the range.
-	constexpr ReverseIterator GetReverseEndIterator() const noexcept;
+	constexpr reverse_iterator rend() const noexcept;
 
 	//! @brief Get a const reversed iterator to the end of the range represented by this span.
 	//! @return A const reversed iterator to the end of the range.
-	constexpr ConstReverseIterator GetConstReverseBeginIterator() const noexcept;
+	constexpr const_reverse_iterator crbegin() const noexcept;
 
 	//! @brief Get a const reversed iterator to the begin of the range represented by this span.
 	//! @return A const reversed iterator to the begin of the range.
-	constexpr ConstReverseIterator GetConstReverseEndIterator() const noexcept;
+	constexpr const_reverse_iterator crend() const noexcept;
 
 	//! @brief Get a pointer to the first element of the range represented by this span.
 	//! @return A pointer to the first element of the range.
-	constexpr TElement* GetData() const noexcept;
+	constexpr pointer get_data() const noexcept;
 
 	//! @brief Get the size of the range represented by this span.
 	//! @return The size of the range.
-	constexpr SizeType GetSize() const noexcept;
+	constexpr size_type get_size() const noexcept;
 
 	//! @brief Check if the range represented by this span is empty or not.
 	//! @return true if the span is empty; false otherwise.
-	constexpr bool IsEmpty() const noexcept;
+	constexpr bool is_empty() const noexcept;
 
 	//! @brief Swap this span object with another one of the same type.
 	//! @param t_other The span object to swap with.
-	void Swap(Span& t_other) noexcept;
+	void swap(span& t_other) noexcept;
 
-	constexpr Span& operator=(Span) noexcept;
-	constexpr ReferenceType operator[](std::size_t t_index) const noexcept;
+	constexpr span& operator=(span) noexcept;
+	constexpr reference operator[](std::size_t t_index) const noexcept;
 
 	// @brief Conversion operator from span of non-const elements to span of const elements.
-	template<typename UElement, typename = std::enable_if_t<!std::is_same_v<TElement, UElement>&& std::is_same_v<TElement const, UElement>>>
-	constexpr operator Span<UElement>() const noexcept;
+	template<typename U, typename = std::enable_if_t<!std::is_same_v<T, U>&& std::is_same_v<T const, U>>>
+	constexpr operator span<U>() const noexcept;
 
 private:
-	TElement* m_pBegin;
-	std::size_t m_size;
+	pointer m_begin;
+	size_type m_size;
 };
 
 //! @brief Swap two span iterator objects of the same type.
 //! @param t_left The first span iterator object.
 //! @param t_right The second span iterator object.
-template<typename TElement>
-void swap(SpanIterator<TElement>& t_left, SpanIterator<TElement>& t_right) noexcept;
+template<typename T>
+void swap(span_iterator<T>& t_left, span_iterator<T>& t_right) noexcept;
 
 //! @brief Swap two span objects of the same type.
 //! @param t_left The first span object.
 //! @param t_right The second span object.
-template<typename TElement>
-void swap(Span<TElement>& t_left, Span<TElement>& t_right) noexcept;
+template<typename T>
+void swap(span<T>& t_left, span<T>& t_right) noexcept;
 
 //! @brief ADL overload for std::begin() that provides compatibility with STL containers and range-based for loop.
-template<typename TElement>
-constexpr typename Span<TElement>::Iterator begin(Span<TElement> const& t_container) noexcept;
+template<typename T>
+constexpr typename span<T>::iterator begin(span<T> const& t_container) noexcept;
 
 //! @brief ADL overload for std::end() that provides compatibility with STL containers and range-based for loop.
-template<typename TElement>
-constexpr typename Span<TElement>::Iterator end(Span<TElement> const& t_container) noexcept;
+template<typename T>
+constexpr typename span<T>::iterator end(span<T> const& t_container) noexcept;
 
 //! @brief ADL overload for std::cbegin() that provides compatibility with STL containers.
-template<typename TElement>
-constexpr typename Span<TElement>::ConstIterator cbegin(Span<TElement> const& t_container) noexcept;
+template<typename T>
+constexpr typename span<T>::const_iterator cbegin(span<T> const& t_container) noexcept;
 
 //! @brief ADL overload for std::cend() that provides compatibility with STL containers.
-template<typename TElement>
-constexpr typename Span<TElement>::ConstIterator cend(Span<TElement> const& t_container) noexcept;
+template<typename T>
+constexpr typename span<T>::const_iterator cend(span<T> const& t_container) noexcept;
 
 //! @brief ADL overload for std::rbegin() that provides compatibility with STL containers.
-template<typename TElement>
-constexpr typename Span<TElement>::ReverseIterator rbegin(Span<TElement> const& t_container) noexcept;
+template<typename T>
+constexpr typename span<T>::reverse_iterator rbegin(span<T> const& t_container) noexcept;
 
 //! @brief ADL overload for std::rend() that provides compatibility with STL containers.
-template<typename TElement>
-constexpr typename Span<TElement>::ReverseIterator rend(Span<TElement> const& t_container) noexcept;
+template<typename T>
+constexpr typename span<T>::reverse_iterator rend(span<T> const& t_container) noexcept;
 
 //! @brief ADL overload for std::crbegin() that provides compatibility with STL containers.
-template<typename TElement>
-constexpr typename Span<TElement>::ConstReverseIterator crbegin(Span<TElement> const& t_container) noexcept;
+template<typename T>
+constexpr typename span<T>::const_reverse_iterator crbegin(span<T> const& t_container) noexcept;
 
 //! @brief ADL overload for std::crend() that provides compatibility with STL containers.
-template<typename TElement>
-constexpr typename Span<TElement>::ConstReverseIterator crend(Span<TElement> const& t_container) noexcept;
+template<typename T>
+constexpr typename span<T>::const_reverse_iterator crend(span<T> const& t_container) noexcept;
 
 //! @brief ADL overload for std::size() that provides compatibility with STL containers.
-template<typename TElement>
-constexpr std::size_t size(Span<TElement> const& t_container) noexcept;
+template<typename T>
+constexpr typename span<T>::size_type size(span<T> const& t_container) noexcept;
 
 //! @brief ADL overload for std::empty() that provides compatibility with STL containers.
-template<typename TElement>
-constexpr bool empty(Span<TElement> const& t_container) noexcept;
+template<typename T>
+constexpr bool empty(span<T> const& t_container) noexcept;
 
 //! @brief ADL overload for std::data() that provides compatibility with STL containers.
-template<typename TElement>
-constexpr TElement* data(Span<TElement> const& t_container) noexcept;
+template<typename T>
+constexpr typename span<T>::pointer data(span<T> const& t_container) noexcept;
+
 }
 
 #include "span.inl"

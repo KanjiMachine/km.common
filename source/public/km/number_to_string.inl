@@ -8,8 +8,6 @@
 
 #include "number_to_string.h"
 
-#include "traits.h"
-
 // C++
 #include <charconv>
 #include <climits>
@@ -17,86 +15,87 @@
 
 namespace km
 {
-template<ENumberToStringFormat KFormat, typename T, typename>
-bool numberToString(StringView& t_string, T t_value)
+
+template<number_to_string_format Format, typename T, typename>
+bool number_to_string(string_view t_string, T t_value)
 {
 	if constexpr (std::is_floating_point_v<T>)
 	{
 		// We support only decimal notation for floating points.
-		static_assert(KFormat == ENumberToStringFormat::Decimal, "numberToString() only supports decimal format for floating point numbers.");
+		static_assert(Format == number_to_string_format::decimal, "km::number_to_string() supports only decimal format for floating point numbers.");
 
-		if (t_string.IsEmpty())
+		if (t_string.is_empty())
 		{
 			return false;
 		}
 
-		char* const pBegin = t_string.GetData();
-		char* const pEnd = pBegin + t_string.GetLength();
-		auto const [ pLast, ec ] = std::to_chars(pBegin, pEnd, t_value);
+		char* const begin = t_string.get_data();
+		char* const end = begin + t_string.get_length();
+		auto const [ last, ec ] = std::to_chars(begin, end, t_value);
 		if (ec != std::errc{})
 		{
 			return false;
 		}
 
 		// Trim out the part that hasn't been used.
-		t_string = t_string.SubString(0, pLast - pBegin);
+		t_string = t_string.substring(0, last - begin);
 	}
 	else
 	{
-		char* pBegin;
+		char* begin;
 		int base;
-		if constexpr (KFormat == ENumberToStringFormat::Decimal)
+		if constexpr (Format == number_to_string_format::decimal)
 		{
 			// Check that the buffer is valid.
-			if (t_string.IsEmpty())
+			if (t_string.is_empty())
 			{
 				return false;
 			}
-			pBegin = t_string.GetData();
+			begin = t_string.get_data();
 			base = 10;
 		}
-		else if constexpr (KFormat == ENumberToStringFormat::Hex)
+		else if constexpr (Format == number_to_string_format::hex)
 		{
 			// Check that there is enough space for the prefix '0x'.
-			if (t_string.GetSize() < 2)
+			if (t_string.get_length() < 2)
 			{
 				return false;
 			}
-			pBegin = t_string.GetData() + 2;
+			begin = t_string.get_data() + 2;
 			base = 16;
 		}
-		else if constexpr (KFormat == ENumberToStringFormat::Binary)
+		else if constexpr (Format == number_to_string_format::binary)
 		{
 			// Check that there is enough space for the prefix '0b'.
-			if (t_string.GetSize() < 2)
+			if (t_string.get_length() < 2)
 			{
 				return false;
 			}
-			pBegin = t_string.GetData() + 2;
+			begin = t_string.get_data() + 2;
 			base = 2;
 		}
-		else if constexpr (KFormat == ENumberToStringFormat::Octal)
+		else if constexpr (Format == number_to_string_format::octal)
 		{
 			// Check that there is enough space for the prefix '0'.
-			if (t_string.GetSize() < 1)
+			if (t_string.get_length() < 1)
 			{
 				return false;
 			}
-			pBegin = t_string.GetData() + 2;
+			begin = t_string.get_data() + 2;
 			base = 8;
 		}
-		char* const pEnd = t_string.GetData() + t_string.GetSize();
+		char* const end = t_string.get_data() + t_string.get_length();
 
-		auto const [ pLast, ec ] = std::to_chars(pBegin, pEnd, t_value, base);
+		auto const [ last, ec ] = std::to_chars(begin, end, t_value, base);
 		if (ec != std::errc{})
 		{
 			return false;
 		}
 
 		// Trim out the part that hasn't been used.
-		t_string = t_string.SubString(0, pLast - t_string.GetData());
+		t_string = t_string.substring(0, last - t_string.get_data());
 
-		if constexpr (KFormat == ENumberToStringFormat::Hex)
+		if constexpr (Format == number_to_string_format::hex)
 		{
 			// Write the hex prefix.
 			if constexpr (std::is_signed_v<T>)
@@ -120,7 +119,7 @@ bool numberToString(StringView& t_string, T t_value)
 				t_string[1] = 'x';
 			}
 		}
-		else if constexpr (KFormat == ENumberToStringFormat::Binary)
+		else if constexpr (Format == number_to_string_format::binary)
 		{
 			// Write the binary prefix.
 			if constexpr (std::is_signed_v<T>)
@@ -144,7 +143,7 @@ bool numberToString(StringView& t_string, T t_value)
 				t_string[1] = 'x';
 			}
 		}
-		else if constexpr (KFormat == ENumberToStringFormat::Octal)
+		else if constexpr (Format == number_to_string_format::octal)
 		{
 			// Write the octal prefix.
 			if constexpr (std::is_signed_v<T>)
@@ -171,20 +170,20 @@ bool numberToString(StringView& t_string, T t_value)
 }
 
 template<typename T, typename>
-bool stringToNumber(ConstStringView t_string, T& t_value)
+bool string_to_number(const_string_view t_string, T& t_value)
 {
 	if constexpr (std::is_floating_point_v<T>)
 	{
 		// We support only decimal notation for floating points, so no need to check the prefix and determine the format.
-		if (t_string.IsEmpty())
+		if (t_string.is_empty())
 		{
 			return false;
 		}
 
-		char const* const pBegin = t_string.GetData();
-		char const* const pEnd = pBegin + t_string.GetLength();
-		auto const [ pLast, ec ] = std::from_chars(pBegin, pEnd, t_value);
-		if ((ec != std::errc{}) || (pLast != pEnd))
+		char const* const begin = t_string.get_data();
+		char const* const end = begin + t_string.get_length();
+		auto const [ last, ec ] = std::from_chars(begin, end, t_value);
+		if ((ec != std::errc{}) || (last != end))
 		{
 			// Either parsing failed or we didn't use all the chars in the string.
 			return false;
@@ -193,10 +192,10 @@ bool stringToNumber(ConstStringView t_string, T& t_value)
 	else
 	{
 		// This is the max length for a string representation of a number, which is a binary number with its prefix.
-		constexpr std::size_t kMaxLength = (CHAR_BIT * sizeof(T)) + 2;
+		constexpr std::size_t max_length = (CHAR_BIT * sizeof(T)) + 2;
 
-		std::size_t size = t_string.GetLength();
-		if ((size == 0) || (size > kMaxLength))
+		std::size_t size = t_string.get_length();
+		if ((size == 0) || (size > max_length))
 		{
 			// Not a valid number.
 			return false;
@@ -204,14 +203,14 @@ bool stringToNumber(ConstStringView t_string, T& t_value)
 
 		// Use a temporary buffer that is as big as the biggest representation we can get.
 		// We need to strip the prefix before parsing the string with std::from_chars.
-		char buffer[kMaxLength];
+		char buffer[max_length];
 
-		char const* pBegin = t_string.GetData();
-		char* pLocal = buffer;
-		if (*pBegin == '-')
+		char const* begin = t_string.get_data();
+		char* current = buffer;
+		if (*begin == '-')
 		{
 			// Copy the minus sign as-is.
-			*pLocal++ = *pBegin++;
+			*current++ = *begin++;
 			if (--size == 0)
 			{
 				// Nothing else beside the negative sign.
@@ -221,9 +220,9 @@ bool stringToNumber(ConstStringView t_string, T& t_value)
 
 		// Detect the format by looking for a prefix.
 		int base;
-		if (*pBegin == '0')
+		if (*begin == '0')
 		{
-			++pBegin;
+			++begin;
 			if (--size == 0)
 			{
 				// This is just the number 0. Early out.
@@ -231,12 +230,12 @@ bool stringToNumber(ConstStringView t_string, T& t_value)
 				return true;
 			}
 
-			switch (*pBegin)
+			switch (*begin)
 			{
 			case 'x':
 			case 'X':
 				// Assume hex.
-				++pBegin;
+				++begin;
 				--size;
 				base = 16;
 				break;
@@ -244,7 +243,7 @@ bool stringToNumber(ConstStringView t_string, T& t_value)
 			case 'b':
 			case 'B':
 				// Assume binary.
-				++pBegin;
+				++begin;
 				--size;
 				base = 2;
 				break;
@@ -262,10 +261,10 @@ bool stringToNumber(ConstStringView t_string, T& t_value)
 		}
 
 		// Copy the rest of the number to the local buffer.
-		std::strncpy(pLocal, pBegin, size);
-		pLocal += size;
-		auto const [pLast, ec] = std::from_chars(buffer, pLocal, t_value, base);
-		if ((ec != std::errc{}) || (pLast != pLocal))
+		std::strncpy(current, begin, size);
+		current += size;
+		auto const [last, ec] = std::from_chars(buffer, current, t_value, base);
+		if ((ec != std::errc{}) || (last != current))
 		{
 			// Either parsing failed or we didn't use all the chars in the string.
 			return false;
@@ -274,4 +273,5 @@ bool stringToNumber(ConstStringView t_string, T& t_value)
 
 	return true;
 }
+
 }

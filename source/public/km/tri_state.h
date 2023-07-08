@@ -1,65 +1,84 @@
 //!
 //! @file   km/tri_state.h
 //! @author KanjiMachine
-//! @brief  Type for 3-value logic.
+//! @brief  3-value logic type.
 //!
 
 #pragma once
 
 namespace km
 {
-//! Type that can hold 3 possible values (true, false and undetermined).
-enum class TriState : unsigned char
+
+//! @brief Type that can hold 3 possible values (true, false and undetermined).
+enum class tri_state : unsigned char
 {
-  False        = 0, //!< False state (F).
-  True         = 2, //!< True state (T).
-  Undetermined = 1  //!< Undetermined state (U).
+	false_value        = 0, //!< False state (F).
+	true_value         = 2, //!< True state (T).
+	undetermined_value = 1  //!< Undetermined state (U).
 };
 
-//! Logical NOT operator for TriState values.
+//! @brief Logical NOT operator for tri-state values.
 //! The following table applies:
 //! F -> T
 //! T -> F
 //! U -> U
-constexpr TriState operator!(TriState t_value) noexcept;
+//! @param t_value The operand.
+constexpr tri_state operator!(tri_state t_value) noexcept;
 
-//! Logical AND operator for TriState values.
+//! @brief Logical AND operator for tri-state values.
 //! The following table applies:
 //!   F T U
 //! F F F F
 //! T F T U
 //! U F U U
-constexpr TriState operator&&(TriState t_left, TriState t_right) noexcept;
+//! @param t_left The left operand.
+//! @param t_right The right operand.
+constexpr tri_state operator&&(tri_state t_left, tri_state t_right) noexcept;
 
-//! Logical OR operator for TriState values.
+//! @brief Logical OR operator for tri-state values.
 //! The following table applies:
 //!   F T U
 //! F F T U
 //! T T T T
 //! U U T U
-constexpr TriState operator||(TriState t_left, TriState t_right) noexcept;
+//! @param t_left The left operand.
+//! @param t_right The right operand.
+constexpr tri_state operator||(tri_state t_left, tri_state t_right) noexcept;
 
-//! Converts a bool value to a TriState value.
-//! @return TriState::True if t_value is true, TriState::False otherwise.
-constexpr TriState AsTriState(bool t_value) noexcept;
+//! @brief Convert a bool value to a tri-state value.
+//! @return tri_state::true_value if t_value is true, tri_state::false_value otherwise.
+constexpr tri_state to_tri_state(bool t_value) noexcept;
 
-//! @return t_value == TriState::True.
-constexpr bool IsTrue(TriState t_value) noexcept;
+//! @brief Check if a tri-state value is true.
+//! @param t_value The value to check.
+//! @return true if t_value == tri_state::true_value; false otherwise.
+constexpr bool is_true(tri_state t_value) noexcept;
 
-//! @return t_value != TriState::True.
-constexpr bool IsNotTrue(TriState t_value) noexcept;
+//! @brief Check if a tri-state value is not true.
+//! @param t_value The value to check.
+//! @return true if t_value != tri_state::true_value; false otherwise.
+constexpr bool is_not_true(tri_state t_value) noexcept;
 
-//! @return t_value == TriState::False.
-constexpr bool IsFalse(TriState t_value) noexcept;
+//! @brief Check if a tri-state value is false.
+//! @param t_value The value to check.
+//! @return true if t_value == tri_state::false_value; false otherwise.
+constexpr bool is_false(tri_state t_value) noexcept;
 
-//! @return t_value != TriState::False.
-constexpr bool IsNotFalse(TriState t_value) noexcept;
+//! @brief Check if a tri-state value is not false.
+//! @param t_value The value to check.
+//! @return true if t_value != tri_state::false_value; false otherwise.
+constexpr bool is_not_false(tri_state t_value) noexcept;
 
-//! @return t_value == TriState::Undetermined.
-constexpr bool IsUndetermined(TriState t_value) noexcept;
+//! @brief Check if a tri-state value is undetermined.
+//! @param t_value The value to check.
+//! @return true if t_value == tri_state::undetermined_value; false otherwise.
+constexpr bool is_undetermined(tri_state t_value) noexcept;
 
-//! @return t_value != TriState::Undetermined.
-constexpr bool IsNotUndetermined(TriState t_value) noexcept;
+//! @brief Check if a tri-state value is not undetermined.
+//! @param t_value The value to check.
+//! @return true if t_value != tri_state::undetermined_value; false otherwise.
+constexpr bool is_not_undetermined(tri_state t_value) noexcept;
+
 }
 
 #include "tri_state.inl"

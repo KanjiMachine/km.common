@@ -1,14 +1,10 @@
 //!
 //! @file   km/command_line/parser.h
 //! @author KanjiMachine
-//! @brief  Helper for parsing command line arguments.
+//! @brief  helper for parsing command line arguments.
 //!
 
 #pragma once
-
-#include "../bit_mask.h"
-#include "../span.h"
-#include "../string_view.h"
 
 // C++
 #include <memory>
@@ -18,136 +14,144 @@
 #include <unordered_map>
 #include <vector>
 
+#include "../bit_mask.h"
+#include "../span.h"
+#include "../string_view.h"
+
 namespace km::command_line
 {
-template<typename TParameters>
-class Option;
+template<typename State>
+class option;
 }
 
 namespace km::command_line
 {
+
 //! @brief Settings that determine the behaviour of the help option.
-enum class EHelpOptionSetting
+enum class help_option_setting
 {
-  //! @brief No special settings.
-  None = 0,
-  //! @brief Use the default short and long options (-h and --help).
-  UseDefaultShortLongOption = bit(0),
-  //! @brief The default value used by Parser::AddHelpOption().
-  Default = UseDefaultShortLongOption
+	//! @brief No special settings.
+	none = 0,
+	//! @brief Use the default short and long options (-h and --help).
+	use_default_short_long_option = bit(0),
 };
-KM_DEFINE_BITMASK_TYPE(HelpOptionSettings, EHelpOptionSetting)
+KM_DEFINE_BIT_MASK_TYPE(help_option_settings, help_option_setting)
 
-//! @brief Return value of Parser::Parse().
-enum class EParseResult
+//! @brief Return value of parser::parse().
+enum class parse_result
 {
-  Failure, //!< @brief An error occurred while parsing the command line arguments; the content of the output parameters is unspecified and should not be used.
-  Success, //!< @brief The command line has been parsed successfully; the content of the output parameters can be used.
-  Help     //!< @brief Same as Success, and in addition the help command has been processed and the help text has been displayed; this can happen only if EHelpOptionSettings::Exit is not used.
+	//! @brief An error occurred while parsing the command line arguments; the content of the output parameters is unspecified and should not be used.
+	failure,
+	//! @brief The command line has been parsed successfully; the content of the output parameters can be used.
+	success,
+	//! @brief Same as success, and in addition the help command has been processed and the help text has been displayed.
+	help
 };
 
-template<typename TParameters>
-class Parser
+template<typename State>
+class parser
 {
-  static_assert(std::is_default_constructible_v<TParameters>, "TParameters must be default constructible.");
+	static_assert(std::is_default_constructible_v<State>, "State must be default constructible.");
 
-  friend class Option<TParameters>;
+	friend class option<State>;
 
 public:
-  using Option = Option<TParameters>;
-  //! @brief Pointer type to a member variable that will store a single flag.
-  using PFlagVariable = bool (TParameters::*);
-  //! @brief Pointer type to a member variable that will store a multi-flag (a flag that can be specified more than once in the command line, yielding different effects).
-  using PMultiFlagVariable = unsigned int (TParameters::*);
-  //! @brief Pointer type to a member function that handles a flag.
-  using FnFlagSetter = bool (TParameters::*)(std::ostream&);
-  //! @brief Pointer type to a member variable that handles a (maybe optional) single argument.
-  using PArgumentVariable = ConstStringView (TParameters::*);
-  //! @brief Pointer type to a member variable that handles a (maybe optional) multi-argument (either a list of positional arguments or an optional argument that can be specified multiple times).
-  using PMultiArgumentVariable = std::vector<ConstStringView> (TParameters::*);
-  //! @brief Pointer type to a member function that handles a (maybe optional) argument.
-  using FnArgumentSetter = bool (TParameters::*)(std::ostream&, ConstStringView);
+	using option = option<State>;
+	//! @brief Pointer type to a member variable that will store a single flag.
+	using flag_variable_t = bool (State::*);
+	//! @brief Pointer type to a member variable that will store a multi-flag (a flag that can be specified more than once in the command line, yielding different effects).
+	using multi_flag_variable_t = unsigned int (State::*);
+	//! @brief Pointer type to a member function that handles a flag.
+	using flag_setter_t = bool (State::*)(std::ostream&);
+	//! @brief Pointer type to a member variable that handles a (maybe optional) single argument.
+	using argument_variable_t = const_string_view (State::*);
+	//! @brief Pointer type to a member variable that handles a (maybe optional) multi-argument (either a list of positional arguments or an optional argument that can be specified multiple times).
+	using multi_argument_variable_t = std::vector<const_string_view> (State::*);
+	//! @brief Pointer type to a member function that handles a (maybe optional) argument.
+	using argument_setter_t = bool (State::*)(std::ostream&, const_string_view);
 
 private:
-  struct IArgumentHandler;
-  struct HandlerContext;
+	class argument_handler;
+	struct argument_handler_context;
 
-  struct OptionInfo
-  {
-    std::vector<char> shortOptions;
-    std::vector<std::string> longOptions;
-    std::string description;
-    std::string argumentName;
-    std::unique_ptr<IArgumentHandler> pHandler;
-    bool hasArgument = false;
-  };
+	struct option_info
+	{
+		std::vector<char> short_options;
+		std::vector<std::string> long_options;
+		std::string description;
+		std::string argument_name;
+		std::unique_ptr<argument_handler> handler;
+		bool has_argument = false;
+	};
 
-  struct PositionalArgumentInfo
-  {
-    std::string description;
-    std::string argumentName;
-    std::unique_ptr<IArgumentHandler> pHandler;
-    bool isMultiArgument = false;
-  };
+	struct positional_argument_info
+	{
+		std::string description;
+		std::string argument_name;
+		std::unique_ptr<argument_handler> handler;
+		bool is_multi_argument = false;
+	};
 
-  class FlagVariableHandler;
-  class MultiFlagVariableHandler;
-  class FlagSetterHandler;
-  class ArgumentVariableHandler;
-  class MultiArgumentVariableHandler;
-  class ArgumentSetterHandler;
-  class HelpHandler;
+	class flag_variable_handler;
+	class multi_flag_variable_handler;
+	class flag_setter_handler;
+	class argument_variable_handler;
+	class multi_argument_variable_handler;
+	class argument_setter_handler;
+	class help_handler;
 
 public:
-  //! @brief Construct a command line parser.
-  //! @param t_errorStream The stream used to output error messages.
-  Parser(ConstStringView t_programName, std::ostream& t_errorStream);
+	//! @brief Construct a command line parser.
+	//! @param t_program_name The program name.
+	//! @param t_error_stream The stream used to output error messages.
+	parser(const_string_view t_program_name, std::ostream& t_error_stream);
 
-  void SetProgramTitle(ConstStringView t_programTitle);
-  void SetProgramDescription(ConstStringView t_programDescription);
-  void SetProgramFootNotes(ConstStringView t_programFootNotes);
+	void set_program_title(const_string_view t_program_title);
+	void set_program_description(const_string_view t_program_description);
+	void set_program_foot_notes(const_string_view t_program_foot_notes);
 
-  void SetHelpOutputStream(std::ostream& t_outputStream);
-  void ShowHelpOnParseFailure(bool t_show = true);
+	void set_help_output_stream(std::ostream& t_output_stream);
+	void show_help_on_parse_failure(bool t_show = true);
 
-  EParseResult Parse(TParameters& t_outParameters, km::Span<ConstStringView const> t_commandLineArguments) const;
-  EParseResult Parse(TParameters& t_outParameters, char const* const* t_argv) const;
+	parse_result parse(State& t_parser_state, span<const_string_view const> t_command_line_arguments) const;
+	parse_result parse(State& t_parser_state, char const* const* t_argv) const;
 
-  Option AddHelpOption(HelpOptionSettings t_settings = EHelpOptionSetting::Default);
+	option add_help_option(help_option_settings t_settings = help_option_setting::use_default_short_long_option);
 
-  Option AddOptionalFlag(PFlagVariable t_pOptionVariable);
-  Option AddOptionalFlag(PMultiFlagVariable t_pOptionVariable);
-  Option AddOptionalFlag(FnFlagSetter t_fnOptionSetter);
+	option add_optional_flag(flag_variable_t t_variable);
+	option add_optional_flag(multi_flag_variable_t t_variable);
+	option add_optional_flag(flag_setter_t t_setter);
 
-  Option AddOptionalArgument(PArgumentVariable t_pOptionVariable, ConstStringView t_argumentName);
-  Option AddOptionalArgument(PMultiArgumentVariable t_pOptionVariable, ConstStringView t_argumentName);
-  Option AddOptionalArgument(FnArgumentSetter t_fnOptionSetter, ConstStringView t_argumentName);
+	option add_optional_argument(argument_variable_t t_variable, const_string_view t_argument_name);
+	option add_optional_argument(multi_argument_variable_t t_variable, const_string_view t_argument_name);
+	option add_optional_argument(argument_setter_t t_setter, const_string_view t_argument_name);
 
-  void AddPositionalArgument(PArgumentVariable t_pArgumentVariable, ConstStringView t_argumentName);
-  void AddPositionalArgument(PMultiArgumentVariable t_pArgumentVariable, ConstStringView t_argumentName);
-  void AddPositionalArgument(FnArgumentSetter t_fnArgumentSetter, ConstStringView t_argumentName, bool t_isMultiArgument = false);
+	void add_positional_argument(argument_variable_t t_variable, const_string_view t_argument_name);
+	void add_positional_argument(multi_argument_variable_t t_variable, const_string_view t_argument_name);
+	void add_positional_argument(argument_setter_t t_setter, const_string_view t_argument_name, bool t_is_multi_argument = false);
 
-  //! @brief Print the help message.
-  //! @param t_outputStream The output stream where the help message will be displayed.
-  void PrintHelp(std::ostream& t_outputStream) const;
-
-private:
-  bool         CanAddPositionalArgument() const;
-  EParseResult ParseInternal(TParameters& t_outParameters, km::Span<ConstStringView const> t_commandLineArguments) const;
+	//! @brief Print the help message.
+	//! @param t_output_stream The output stream where the help message will be displayed.
+	void print_help(std::ostream& t_output_stream) const;
 
 private:
-  std::ostream&                                    m_errorStream;
-  std::ostream*                                    m_pHelpOutputStream;
-  bool                                             m_showHelpOnParseFailure;
-  std::string                                      m_programName;
-  std::string                                      m_programTitle;
-  std::string                                      m_programDescription;
-  std::string                                      m_programFootNotes;
-  std::vector<PositionalArgumentInfo>              m_positionalArguments;
-  std::vector<OptionInfo>                          m_optionalArguments;
-  std::unordered_map<char, std::size_t>            m_optionalArgumentsByShortOption;
-  std::unordered_map<ConstStringView, std::size_t> m_optionalArgumentsByLongOption;
+	bool can_add_positional_argument() const;
+	parse_result _parse(State& t_parser_state, span<const_string_view const> t_command_line_arguments) const;
+
+private:
+	std::ostream& m_error_stream;
+	std::ostream* m_help_output_stream;
+	bool m_show_help_on_parse_failure;
+	std::string m_program_name;
+	std::string m_program_title;
+	std::string m_program_description;
+	std::string m_program_foot_notes;
+	std::vector<positional_argument_info> m_positional_arguments;
+	std::vector<option_info> m_optional_arguments;
+	std::unordered_map<char, std::size_t> m_optional_arguments_by_short_option;
+	std::unordered_map<const_string_view, std::size_t> m_optional_arguments_by_long_option;
 };
+
 }
 
 #include "parser.inl"

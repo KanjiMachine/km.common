@@ -8,288 +8,292 @@
 
 #include "string_view.h"
 
-#include "constexpr_utils.h"
-#include "hash/fnv1a.h"
-
 // C++
 #include <algorithm>
 #include <utility>
 
+#include "constexpr_utils.h"
+#include "hash/fnv1a.h"
+
 namespace km
 {
-template<typename TChar, typename TCharTraits>
-constexpr BasicStringView<TChar, TCharTraits>::BasicStringView() noexcept :
-	Base{}
+
+template<typename T, typename Traits>
+constexpr basic_string_view<T, Traits>::basic_string_view() noexcept :
+	base{}
 {
 }
 
-template<typename TChar, typename TCharTraits>
-constexpr BasicStringView<TChar, TCharTraits>::BasicStringView(TChar* t_szString, std::size_t t_length) noexcept :
-	Base{ t_szString, t_length }
+template<typename T, typename Traits>
+constexpr basic_string_view<T, Traits>::basic_string_view(pointer t_string, size_type t_length) noexcept :
+	base{ t_string, t_length }
 {
 }
 
-template<typename TChar, typename TCharTraits>
-template<std::size_t KLength>
-constexpr BasicStringView<TChar, TCharTraits>::BasicStringView(TChar(&t_string)[KLength]) noexcept :
-	Base{ t_string, KLength - 1 }
+template<typename T, typename Traits>
+template<std::size_t Length>
+constexpr basic_string_view<T, Traits>::basic_string_view(T(&t_string)[Length]) noexcept :
+	base{ t_string, Length - 1 }
 {
 }
 
-template<typename TChar, typename TCharTraits>
-constexpr BasicStringView<TChar, TCharTraits>::BasicStringView(BasicStringView&& t_other) noexcept :
-	Base{ std::move(t_other) }
+template<typename T, typename Traits>
+constexpr basic_string_view<T, Traits>::basic_string_view(basic_string_view&& t_other) noexcept :
+	base{ std::move(t_other) }
 {
 }
 
-template<typename TChar, typename TCharTraits>
-constexpr typename BasicStringView<TChar, TCharTraits>::SizeType BasicStringView<TChar, TCharTraits>::GetLength() const noexcept
+template<typename T, typename Traits>
+constexpr typename basic_string_view<T, Traits>::size_type basic_string_view<T, Traits>::get_length() const noexcept
 {
-	return GetSize();
+	return get_size();
 }
 
-template<typename TChar, typename TCharTraits>
-constexpr BasicStringView<TChar, TCharTraits> BasicStringView<TChar, TCharTraits>::SubString(SizeType t_fromPos, SizeType t_length) const noexcept
+template<typename T, typename Traits>
+constexpr basic_string_view<T, Traits> basic_string_view<T, Traits>::substring(size_type t_offset, size_type t_length) const noexcept
 {
-	std::size_t const length = GetLength();
-	if ((t_length == 0) || (t_fromPos >= length))
+	size_type const length = get_length();
+	if ((t_length == 0) || (t_offset >= length))
 	{
 		return {};
 	}
 
-	return { GetData() + t_fromPos, std::min(t_length, length - t_fromPos) };
+	return { get_data() + t_offset, std::min(t_length, length - t_offset) };
 }
 
-template<typename TChar, typename TCharTraits>
-constexpr bool BasicStringView<TChar, TCharTraits>::StartsWith(BasicStringView t_prefix) const noexcept
+template<typename T, typename Traits>
+constexpr bool basic_string_view<T, Traits>::starts_with(basic_string_view t_prefix) const noexcept
 {
-	std::size_t const length = GetLength();
-	std::size_t const prefixLength = t_prefix.GetLength();
-	if (length < prefixLength)
+	size_type const length = get_length();
+	size_type const prefix_length = t_prefix.get_length();
+	if (length < prefix_length)
 	{
 		return false;
 	}
 
-	return SubString(0, prefixLength) == t_prefix;
+	return substring(0, prefix_length) == t_prefix;
 }
 
-template<typename TChar, typename TCharTraits>
-constexpr bool BasicStringView<TChar, TCharTraits>::EndsWith(BasicStringView t_suffix) const noexcept
+template<typename T, typename Traits>
+constexpr bool basic_string_view<T, Traits>::ends_with(basic_string_view t_suffix) const noexcept
 {
-	std::size_t const length = GetLength();
-	std::size_t const suffixLength = t_suffix.GetLength();
-	if (length < suffixLength)
+	size_type const length = get_length();
+	size_type const suffix_length = t_suffix.get_length();
+	if (length < suffix_length)
 	{
 		return false;
 	}
 
-	return SubString(length - suffixLength, suffixLength) == t_suffix;
+	return substring(length - suffix_length, suffix_length) == t_suffix;
 }
 
-template<typename TChar, typename TCharTraits>
-constexpr typename BasicStringView<TChar, TCharTraits>::SizeType BasicStringView<TChar, TCharTraits>::FindFirstOf(TChar t_char, SizeType t_fromPos) const noexcept
+template<typename T, typename Traits>
+constexpr typename basic_string_view<T, Traits>::size_type basic_string_view<T, Traits>::find_first_of(value_type t_char, size_type t_start_offset) const noexcept
 {
-	TChar const* const pBegin = GetData();
-	TChar const* const pEnd = pBegin + GetLength();
-	for (TChar const* pCurrent = pBegin + t_fromPos; pCurrent < pEnd; ++pCurrent)
+	value_type const* const data_begin = get_data();
+	value_type const* const data_end = data_begin + get_length();
+	for (T const* current = data_begin + t_start_offset; current < data_end; ++current)
 	{
-		if (*pCurrent == t_char)
+		if (*current == t_char)
 		{
-			return pCurrent - pBegin;
+			return current - data_begin;
 		}
 	}
 
-	return kNoPosition;
+	return npos;
 }
 
-template<typename TChar, typename TCharTraits>
-constexpr BasicStringView<TChar, TCharTraits> BasicStringView<TChar, TCharTraits>::Trim() const noexcept
+template<typename T, typename Traits>
+constexpr basic_string_view<T, Traits> basic_string_view<T, Traits>::trim() const noexcept
 {
-	std::size_t const length = GetLength();
-	TChar* const pBegin = GetData();
-	std::size_t left = 0;
-	while ((left < length) && isspace(static_cast<char>(pBegin[left])))
+	size_type const length = get_length();
+	value_type* const data_begin = get_data();
+	size_type left = 0;
+	while ((left < length) && isspace(static_cast<char>(data_begin[left])))
 	{
 		++left;
 	}
 
-	std::size_t right = length;
-	while ((right > left) && isspace(static_cast<char>(pBegin[right - 1])))
+	size_type right = length;
+	while ((right > left) && isspace(static_cast<char>(data_begin[right - 1])))
 	{
 		--right;
 	}
 
-	return { pBegin + left, (right - left) };
+	return { data_begin + left, (right - left) };
 }
 
-template<typename TChar, typename TCharTraits>
-void BasicStringView<TChar, TCharTraits>::Swap(BasicStringView& t_other) noexcept
+template<typename T, typename Traits>
+void basic_string_view<T, Traits>::swap(basic_string_view& t_other) noexcept
 {
-	Base::Swap(t_other);
+	base::swap(t_other);
 }
 
-template<typename TChar, typename TCharTraits>
-std::size_t BasicStringView<TChar, TCharTraits>::GetHash() const noexcept
+template<typename T, typename Traits>
+std::size_t basic_string_view<T, Traits>::get_hash() const noexcept
 {
-	return hash::fnv1a<std::size_t>({ reinterpret_cast<std::byte const*>(GetData()), GetLength() });
+	return hash::compute_fnv1a<std::size_t>({ reinterpret_cast<std::byte const*>(get_data()), get_length() });
 }
 
-template<typename TChar, typename TCharTraits>
-constexpr BasicStringView<TChar, TCharTraits>& BasicStringView<TChar, TCharTraits>::operator=(BasicStringView t_other) noexcept
+template<typename T, typename Traits>
+constexpr basic_string_view<T, Traits>& basic_string_view<T, Traits>::operator=(basic_string_view t_other) noexcept
 {
-	Base::operator=(t_other);
+	base::operator=(t_other);
 	return *this;
 }
 
-template<typename TChar, typename TCharTraits>
-constexpr bool BasicStringView<TChar, TCharTraits>::operator==(BasicStringView t_other) const noexcept
+template<typename T, typename Traits>
+constexpr bool basic_string_view<T, Traits>::operator==(basic_string_view t_other) const noexcept
 {
-	std::size_t const length = GetLength();
-	if (length != t_other.GetLength())
+	std::size_t const length = get_length();
+	if (length != t_other.get_length())
 	{
 		return false;
 	}
 
-	return (strncmp(GetData(), t_other.GetData(), length) == 0);
+	return (strncmp(get_data(), t_other.get_data(), length) == 0);
 }
 
-template<typename TChar, typename TCharTraits>
-constexpr bool BasicStringView<TChar, TCharTraits>::operator!=(BasicStringView t_other) const noexcept
+template<typename T, typename Traits>
+constexpr bool basic_string_view<T, Traits>::operator!=(basic_string_view t_other) const noexcept
 {
 	return !operator==(t_other);
 }
 
-template<typename TChar, typename TCharTraits>
-template<typename UChar, typename UCharTraits, typename>
-constexpr BasicStringView<TChar, TCharTraits>::operator BasicStringView<UChar, UCharTraits>() const noexcept
+template<typename T, typename Traits>
+template<typename U, typename UTraits, typename>
+constexpr basic_string_view<T, Traits>::operator basic_string_view<U, UTraits>() const noexcept
 {
-	return { GetData(), GetLength() };
+	return { get_data(), get_length() };
 }
 
-template<typename TChar, typename TCharTraits>
-void swap(BasicStringView<TChar, TCharTraits>& t_left, BasicStringView<TChar, TCharTraits>& t_right) noexcept
+template<typename T, typename Traits>
+void swap(basic_string_view<T, Traits>& t_left, basic_string_view<T, Traits>& t_right) noexcept
 {
-	t_left.Swap(t_right);
+	t_left.swap(t_right);
 }
 
-template<typename TChar, typename TCharTraits>
-constexpr typename BasicStringView<TChar, TCharTraits>::Iterator begin(BasicStringView<TChar, TCharTraits> const& t_container) noexcept
+template<typename T, typename Traits>
+constexpr typename basic_string_view<T, Traits>::iterator begin(basic_string_view<T, Traits> const& t_container) noexcept
 {
-	return t_container.GetBeginIterator();
+	return t_container.begin();
 }
 
-template<typename TChar, typename TCharTraits>
-constexpr typename BasicStringView<TChar, TCharTraits>::Iterator end(BasicStringView<TChar, TCharTraits> const& t_container) noexcept
+template<typename T, typename Traits>
+constexpr typename basic_string_view<T, Traits>::iterator end(basic_string_view<T, Traits> const& t_container) noexcept
 {
-	return t_container.GetEndIterator();
+	return t_container.end();
 }
 
-template<typename TChar, typename TCharTraits>
-constexpr typename BasicStringView<TChar, TCharTraits>::ConstIterator cbegin(BasicStringView<TChar, TCharTraits> const& t_container) noexcept
+template<typename T, typename Traits>
+constexpr typename basic_string_view<T, Traits>::const_iterator cbegin(basic_string_view<T, Traits> const& t_container) noexcept
 {
-	return t_container.GetConstBeginIterator();
+	return t_container.cbegin();
 }
 
-template<typename TChar, typename TCharTraits>
-constexpr typename BasicStringView<TChar, TCharTraits>::ConstIterator cend(BasicStringView<TChar, TCharTraits> const& t_container) noexcept
+template<typename T, typename Traits>
+constexpr typename basic_string_view<T, Traits>::const_iterator cend(basic_string_view<T, Traits> const& t_container) noexcept
 {
-	return t_container.GetConstEndIterator();
+	return t_container.cend();
 }
 
-template<typename TChar, typename TCharTraits>
-constexpr typename BasicStringView<TChar, TCharTraits>::ReverseIterator rbegin(BasicStringView<TChar, TCharTraits> const& t_container) noexcept
+template<typename T, typename Traits>
+constexpr typename basic_string_view<T, Traits>::reverse_iterator rbegin(basic_string_view<T, Traits> const& t_container) noexcept
 {
-	return t_container.GetReverseBeginIterator();
+	return t_container.rbegin();
 }
 
-template<typename TChar, typename TCharTraits>
-constexpr typename BasicStringView<TChar, TCharTraits>::ReverseIterator rend(BasicStringView<TChar, TCharTraits> const& t_container) noexcept
+template<typename T, typename Traits>
+constexpr typename basic_string_view<T, Traits>::reverse_iterator rend(basic_string_view<T, Traits> const& t_container) noexcept
 {
-	return t_container.GetReverseEndIterator();
+	return t_container.rend();
 }
 
-template<typename TChar, typename TCharTraits>
-constexpr typename BasicStringView<TChar, TCharTraits>::ConstReverseIterator crbegin(BasicStringView<TChar, TCharTraits> const& t_container) noexcept
+template<typename T, typename Traits>
+constexpr typename basic_string_view<T, Traits>::const_reverse_iterator crbegin(basic_string_view<T, Traits> const& t_container) noexcept
 {
-	return t_container.GetConstReverseBeginIterator();
+	return t_container.crbegin();
 }
 
-template<typename TChar, typename TCharTraits>
-constexpr typename BasicStringView<TChar, TCharTraits>::ConstReverseIterator crend(BasicStringView<TChar, TCharTraits> const& t_container) noexcept
+template<typename T, typename Traits>
+constexpr typename basic_string_view<T, Traits>::const_reverse_iterator crend(basic_string_view<T, Traits> const& t_container) noexcept
 {
-	return t_container.GetConstReverseEndIterator();
+	return t_container.crend();
 }
 
-template<typename TChar, typename TCharTraits>
-constexpr std::size_t size(BasicStringView<TChar, TCharTraits> const& t_container) noexcept
+template<typename T, typename Traits>
+constexpr typename basic_string_view<T, Traits>::size_type size(basic_string_view<T, Traits> const& t_container) noexcept
 {
-	return t_container.GetSize();
+	return t_container.get_size();
 }
 
-template<typename TChar, typename TCharTraits>
-constexpr bool empty(BasicStringView<TChar, TCharTraits> const& t_container) noexcept
+template<typename T, typename Traits>
+constexpr bool empty(basic_string_view<T, Traits> const& t_container) noexcept
 {
-	return t_container.IsEmpty();
+	return t_container.is_empty();
 }
 
-template<typename TChar, typename TCharTraits>
-constexpr TChar* data(BasicStringView<TChar, TCharTraits> const& t_container) noexcept
+template<typename T, typename Traits>
+constexpr typename basic_string_view<T, Traits>::pointer data(basic_string_view<T, Traits> const& t_container) noexcept
 {
-	return t_container.GetData();
+	return t_container.get_data();
 }
 
 inline namespace literals
 {
-constexpr ConstStringView operator""_sv(char const* t_szString, std::size_t t_length) noexcept
+
+constexpr const_string_view operator""_sv(char const* t_string, std::size_t t_length) noexcept
 {
-	return { t_szString, t_length };
+	return { t_string, t_length };
 }
 
-constexpr ConstStringView operator""_tsv(char const* t_szString, std::size_t t_length) noexcept
+constexpr const_string_view operator""_tsv(char const* t_string, std::size_t t_length) noexcept
 {
-	return ConstStringView{ t_szString, t_length }.Trim();
+	return const_string_view{ t_string, t_length }.trim();
 }
 
-constexpr ConstWStringView operator""_sv(wchar_t const* t_szString, std::size_t t_length) noexcept
+constexpr const_wstring_view operator""_sv(wchar_t const* t_string, std::size_t t_length) noexcept
 {
-	return { t_szString, t_length };
+	return { t_string, t_length };
 }
 
-constexpr ConstWStringView operator""_tsv(wchar_t const* t_szString, std::size_t t_length) noexcept
+constexpr const_wstring_view operator""_tsv(wchar_t const* t_string, std::size_t t_length) noexcept
 {
-	return ConstWStringView{ t_szString, t_length }.Trim();
+	return const_wstring_view{ t_string, t_length }.trim();
 }
 
 #if KM_HAS_CHAR8
-constexpr ConstU8StringView operator""_sv(char8_t const* t_szString, std::size_t t_length) noexcept
+constexpr const_u8string_view operator""_sv(char8_t const* t_string, std::size_t t_length) noexcept
 {
-  return { t_szString, t_length };
+	return { t_string, t_length };
 }
 
-constexpr ConstU8StringView operator""_tsv(char8_t const* t_szString, std::size_t t_length) noexcept
+constexpr const_u8string_view operator""_tsv(char8_t const* t_string, std::size_t t_length) noexcept
 {
-	return ConstU8StringView{ t_szString, t_length }.Trim();
+	return const_u8string_view{ t_string, t_length }.trim();
 }
 #endif
 
-constexpr ConstU16StringView operator""_sv(char16_t const* t_szString, std::size_t t_length) noexcept
+constexpr const_u16string_view operator""_sv(char16_t const* t_string, std::size_t t_length) noexcept
 {
-	return { t_szString, t_length };
+	return { t_string, t_length };
 }
 
-constexpr ConstU16StringView operator""_tsv(char16_t const* t_szString, std::size_t t_length) noexcept
+constexpr const_u16string_view operator""_tsv(char16_t const* t_string, std::size_t t_length) noexcept
 {
-	return ConstU16StringView{ t_szString, t_length }.Trim();
+	return const_u16string_view{ t_string, t_length }.trim();
 }
 
-constexpr ConstU32StringView operator""_sv(char32_t const* t_szString, std::size_t t_length) noexcept
+constexpr const_u32string_view operator""_sv(char32_t const* t_string, std::size_t t_length) noexcept
 {
-	return { t_szString, t_length };
+	return { t_string, t_length };
 }
 
-constexpr ConstU32StringView operator""_tsv(char32_t const* t_szString, std::size_t t_length) noexcept
+constexpr const_u32string_view operator""_tsv(char32_t const* t_string, std::size_t t_length) noexcept
 {
-	return ConstU32StringView{ t_szString, t_length }.Trim();
+	return const_u32string_view{ t_string, t_length }.trim();
 }
+
 }
+
 }

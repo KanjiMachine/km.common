@@ -2,10 +2,10 @@ add_library(km_common INTERFACE)
 
 set_target_properties(
 	km_common PROPERTIES
-	PROJECT_LABEL "Common"
-	FOLDER "KM"
-	OUTPUT_NAME "KM.Common"
-	EXPORT_NAME "Common"
+	PROJECT_LABEL "common"
+	FOLDER "km"
+	OUTPUT_NAME "km.common"
+	EXPORT_NAME "common"
 )
 
 set(PUBLIC_PREFIX "public/km")

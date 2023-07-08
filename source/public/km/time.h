@@ -6,195 +6,197 @@
 
 #pragma once
 
-#include "platform.h"
-
 // C++
 #include <cstdint>
 #include <functional>
 #include <limits>
 #include <type_traits>
 
+#include "platform.h"
+
 namespace km
 {
-template<typename TStorageType, TStorageType KUnitsPerDay>
-class Time;
 
-template<typename TStorageType, TStorageType KUnitsPerDay>
-constexpr Time<TStorageType, KUnitsPerDay> operator+(Time<TStorageType, KUnitsPerDay> t_left, Time<TStorageType, KUnitsPerDay> t_right) noexcept;
+template<typename StorageType, StorageType UnitsPerDay>
+class time;
 
-template<typename TStorageType, TStorageType KUnitsPerDay>
-constexpr Time<TStorageType, KUnitsPerDay> operator-(Time<TStorageType, KUnitsPerDay> t_left, Time<TStorageType, KUnitsPerDay> t_right) noexcept;
+template<typename StorageType, StorageType UnitsPerDay>
+constexpr time<StorageType, UnitsPerDay> operator+(time<StorageType, UnitsPerDay> t_left, time<StorageType, UnitsPerDay> t_right) noexcept;
+
+template<typename StorageType, StorageType UnitsPerDay>
+constexpr time<StorageType, UnitsPerDay> operator-(time<StorageType, UnitsPerDay> t_left, time<StorageType, UnitsPerDay> t_right) noexcept;
 
 //! An object representing a point in time.
-//! Time is stored as amount of time units since a predefined moment called "epoch".
-//! @param TStorageType The type used as underlying storage. It must be an integral signed type.
-//! @param KUnitsPerDay The amount of time units in a day. It must be > 0.
-template<typename TStorageType, TStorageType KUnitsPerDay>
-class Time
+//! time is stored as amount of time units since a predefined moment called "epoch".
+//! @tparam StorageType The type used as underlying storage. It must be an integral signed type.
+//! @tparam UnitsPerDay The amount of time units in a day. It must be > 0.
+template<typename StorageType, StorageType UnitsPerDay>
+class time
 {
 public:
-  //! The storage type used by this class.
-  using StorageType = TStorageType;
-  static_assert(std::is_integral_v<StorageType> && std::is_signed_v<StorageType>, "km::Time requires a signed integral type as template parameter.");
-  //! The amount of time units per day.
-  static constexpr StorageType kUnitsPerDay = KUnitsPerDay;
-  static_assert(kUnitsPerDay > StorageType{ 0 }, "km::Time requires a positive amount of units per day (minimum is 1).");
+	//! The storage type used by this class.
+	using storage_type = StorageType;
+	static_assert(std::is_integral_v<storage_type> && std::is_signed_v<storage_type>, "km::time requires a signed integral type as template parameter.");
+	//! The amount of time units per day.
+	static constexpr storage_type units_per_day = UnitsPerDay;
+	static_assert(units_per_day > storage_type{ 0 }, "km::time requires a positive amount of units per day (minimum is 1).");
 
-  //! The amount of seconds in a minute.
-  static constexpr StorageType kSecondsPerMinute = 60;
-  //! The amount of minutes in an hour.
-  static constexpr StorageType kMinutesPerHour = 60;
-  //! The amount of hours in a day.
-  static constexpr StorageType kHoursPerDay = 24;
-  //! The amount of seconds in a day.
-  static constexpr StorageType kSecondsPerDay = kHoursPerDay * kMinutesPerHour * kSecondsPerMinute;
-  //! Boolean constant that tells whether this type can store seconds accurately.
-  static constexpr bool kHasSeconds = (kUnitsPerDay % kSecondsPerDay) == 0;
-  //! The amount of units in a second. This value is reliable only if kHasSeconds is true.
-  static constexpr StorageType kUnitsPerSecond = kUnitsPerDay / kSecondsPerDay;
+	//! The amount of seconds in a minute.
+	static constexpr storage_type seconds_per_minute = 60;
+	//! The amount of minutes in an hour.
+	static constexpr storage_type minutes_per_hour = 60;
+	//! The amount of hours in a day.
+	static constexpr storage_type hours_per_day = 24;
+	//! The amount of seconds in a day.
+	static constexpr storage_type seconds_per_day = hours_per_day * minutes_per_hour * seconds_per_minute;
+	//! Boolean constant that tells whether this type can store seconds accurately.
+	static constexpr bool has_seconds = (units_per_day % seconds_per_day) == 0;
+	//! The amount of units in a second. This value is reliable only if has_seconds is true.
+	static constexpr storage_type units_per_second = units_per_day / seconds_per_day;
 
 public:
-  //! Constructs an invalid time.
-  constexpr Time() noexcept;
+	//! Constructs an invalid time.
+	constexpr time() noexcept;
 
-  //! Construct a time object.
-  //! @param t_year The year.
-  //! @param t_month The month of the year.
-  //! @param t_day The day of the month.
-  //! @param t_hour The hour.
-  //! @param t_minute The minute.
-  //! @param t_second The second.
-  //! @param t_remainderUnits The fractional part of the second, in time units.
-  explicit constexpr Time(StorageType t_year, StorageType t_month = 1, StorageType t_day = 1, StorageType t_hour = 0, StorageType t_minute = 0, StorageType t_second = 0, StorageType t_remainderUnits = 0) noexcept;
+	//! Construct a time object.
+	//! @param t_year The year.
+	//! @param t_month The month of the year.
+	//! @param t_day The day of the month.
+	//! @param t_hour The hour.
+	//! @param t_minute The minute.
+	//! @param t_second The second.
+	//! @param t_remainder_units The fractional part of the second, in time units.
+	explicit constexpr time(storage_type t_year, storage_type t_month = 1, storage_type t_day = 1, storage_type t_hour = 0, storage_type t_minute = 0, storage_type t_second = 0, storage_type t_remainder_units = 0) noexcept;
 
-  //! Converting constructor that converts between time types with the same storage type but different precision.
-  //! Note that the conversion will be inaccurate due to rounding if (OtherUnitsPerDay % kUnitsPerDay) != 0.
-  //! @param t_other The time object to construct from.
-  template<StorageType KOtherUnitsPerDay>
-  explicit constexpr Time(Time<StorageType, KOtherUnitsPerDay> t_other) noexcept;
+	//! Converting constructor that converts between time types with the same storage type but different precision.
+	//! Note that the conversion will be inaccurate due to rounding if (OtherUnitsPerDay % units_per_day) != 0.
+	//! @param t_other The time object to construct from.
+	template<storage_type OtherUnitsPerDay>
+	explicit constexpr time(time<storage_type, OtherUnitsPerDay> t_other) noexcept;
 
-  //! Copy constructor.
-  constexpr Time(Time const&) noexcept = default;
+	//! Copy constructor.
+	constexpr time(time const&) noexcept = default;
 
-  //! Move constructor.
-  constexpr Time(Time&&) noexcept;
+	//! Move constructor.
+	constexpr time(time&&) noexcept;
 
-  //! @return The time representing the "epoch".
-  static constexpr Time Epoch() noexcept;
+	//! @return The time representing the "epoch".
+	static constexpr time epoch() noexcept;
 
-  //! Construct a time object from the given amount of time units since the "epoch".
-  //! @param t_units The amount of time units.
-  //! @return A time object of t_units units.
-  static constexpr Time FromUnits(StorageType t_units) noexcept;
+	//! Construct a time object from the given amount of time units since the "epoch".
+	//! @param t_units The amount of time units.
+	//! @return A time object of t_units units.
+	static constexpr time from_units(storage_type t_units) noexcept;
 
-  //! @return The current time.
-  static Time Now() noexcept;
+	//! @return The current time.
+	static time now() noexcept;
 
-  //! @return true if this object represents a valid time, false otherwise.
-  constexpr bool IsValid() const noexcept;
+	//! @return true if this object represents a valid time, false otherwise.
+	constexpr bool is_valid() const noexcept;
 
-  //! @return The year of this time, or 0 if this object is invalid.
-  constexpr StorageType GetYear() const noexcept;
+	//! @return The year of this time, or 0 if this object is invalid.
+	constexpr storage_type get_year() const noexcept;
 
-  //! @return The month of this time in range [1,12], or 0 if this object is invalid.
-  constexpr StorageType GetMonth() const noexcept;
+	//! @return The month of this time in range [1,12], or 0 if this object is invalid.
+	constexpr storage_type get_month() const noexcept;
 
-  //! @return The day of this time in range [1,31], or 0 if this object is invalid.
-  constexpr StorageType GetDay() const noexcept;
+	//! @return The day of this time in range [1,31], or 0 if this object is invalid.
+	constexpr storage_type get_day() const noexcept;
 
-  //! @return The hour of this time in range [0,23], or 0 if this object is invalid.
-  constexpr StorageType GetHour() const noexcept;
+	//! @return The hour of this time in range [0,23], or 0 if this object is invalid.
+	constexpr storage_type get_hour() const noexcept;
 
-  //! @return The minute of this time in range [0,59], or 0 if this object is invalid.
-  constexpr StorageType GetMinute() const noexcept;
+	//! @return The minute of this time in range [0,59], or 0 if this object is invalid.
+	constexpr storage_type get_minute() const noexcept;
 
-  //! @return The second of this time in range [0,59], or 0 if this object is invalid. Leap seconds are not handled.
-  constexpr StorageType GetSecond() const noexcept;
+	//! @return The second of this time in range [0,59], or 0 if this object is invalid. Leap seconds are not handled.
+	constexpr storage_type get_second() const noexcept;
 
-  //! @return The fractional part fo the second (in time units), or 0 if this object is invalid.
-  constexpr StorageType GetRemainderUnits() const noexcept;
+	//! @return The fractional part fo the second (in time units), or 0 if this object is invalid.
+	constexpr storage_type get_remainder_units() const noexcept;
 
-  //! @return The amount of time units since the "epoch".
-  constexpr StorageType GetUnits() const noexcept;
+	//! @return The amount of time units since the "epoch".
+	constexpr storage_type get_units() const noexcept;
 
-  //! Get all the parts of this time object.
-  //! This method is more efficient than calling each Get...() method separately.
-  //! @param t_year Input parameter that will be filled with the year.
-  //! @param t_month Input parameter that will be filled with the month of the year.
-  //! @param t_day Input parameter that will be filled with the day of the month.
-  //! @param t_hour Input parameter that will be filled with the hour.
-  //! @param t_minute Input parameter that will be filled with the minute.
-  //! @param t_second Input parameter that will be filled with the second.
-  //! @param t_remainderUnits Input parameter that will be filled with the fractional part of the second, in time units.
-  constexpr void GetParts(StorageType& t_year, StorageType& t_month, StorageType& t_day, StorageType& t_hour, StorageType& t_minute, StorageType& t_second, StorageType& t_remainderUnits) const noexcept;
+	//! Get all the parts of this time object.
+	//! This method is more efficient than calling each Get...() method separately.
+	//! @param t_year Input parameter that will be filled with the year.
+	//! @param t_month Input parameter that will be filled with the month of the year.
+	//! @param t_day Input parameter that will be filled with the day of the month.
+	//! @param t_hour Input parameter that will be filled with the hour.
+	//! @param t_minute Input parameter that will be filled with the minute.
+	//! @param t_second Input parameter that will be filled with the second.
+	//! @param t_remainder_units Input parameter that will be filled with the fractional part of the second, in time units.
+	constexpr void get_parts(storage_type& t_year, storage_type& t_month, storage_type& t_day, storage_type& t_hour, storage_type& t_minute, storage_type& t_second, storage_type& t_remainder_units) const noexcept;
 
-  //! @brief Swap this time object with another one of the same type.
-  //! @param t_other The time object to swap with.
-  void Swap(Time& t_other) noexcept;
+	//! @brief swap this time object with another one of the same type.
+	//! @param t_other The time object to swap with.
+	void swap(time& t_other) noexcept;
 
-  //! @brief Compute the hash for this time object.
-  //! @return The hash for this time object.
-  std::size_t GetHash() const noexcept;
+	//! @brief Compute the hash for this time object.
+	//! @return The hash for this time object.
+	std::size_t get_hash() const noexcept;
 
-  //! Copy-assignment operator.
-  constexpr Time& operator=(Time) noexcept;
+	//! Copy-assignment operator.
+	constexpr time& operator=(time) noexcept;
 
-  //! Perform the sum of two time objects.
-  friend constexpr Time<TStorageType, KUnitsPerDay> operator+<>(Time<TStorageType, KUnitsPerDay> t_left, Time<TStorageType, KUnitsPerDay> t_right) noexcept;
+	//! Perform the sum of two time objects.
+	friend constexpr time<StorageType, UnitsPerDay> operator+<>(time<StorageType, UnitsPerDay> t_left, time<StorageType, UnitsPerDay> t_right) noexcept;
 
-  //! Compute the difference between two time objects.
-  friend constexpr Time<TStorageType, KUnitsPerDay> operator-<>(Time<TStorageType, KUnitsPerDay> t_left, Time<TStorageType, KUnitsPerDay> t_right) noexcept;
+	//! Compute the difference between two time objects.
+	friend constexpr time<StorageType, UnitsPerDay> operator-<>(time<StorageType, UnitsPerDay> t_left, time<StorageType, UnitsPerDay> t_right) noexcept;
 
 private:
-  StorageType m_units;
+	storage_type m_units;
 };
 
 //! @brief Swap two time objects of the same type.
 //! @param t_left The first time object.
 //! @param t_right The second time object.
-template<typename TStorageType, TStorageType KUnitsPerDay>
-void swap(Time<TStorageType, KUnitsPerDay>& t_left, Time<TStorageType, KUnitsPerDay>& t_right) noexcept;
+template<typename StorageType, StorageType UnitsPerDay>
+void swap(time<StorageType, UnitsPerDay>& t_left, time<StorageType, UnitsPerDay>& t_right) noexcept;
 
-//! Time type with a precision of 1 day.
-template<typename TStorageType>
-using Date = Time<TStorageType, TStorageType{ 1 }>;
+//! time type with a precision of 1 day.
+template<typename StorageType>
+using date = time<StorageType, StorageType{ 1 }>;
 
 #if KM_HAS_INT32
-//! Time type with a precision of 1 day and 32 bits of storage.
-using Date32 = Date<std::int32_t>;
+//! time type with a precision of 1 day and 32 bits of storage.
+using date32 = date<std::int32_t>;
 #endif
 
 #if KM_HAS_INT64
-//! Time type with a precision of 1 day and 64 bits of storage.
-using Date64 = Date<std::int64_t>;
+//! time type with a precision of 1 day and 64 bits of storage.
+using date64 = date<std::int64_t>;
 #endif
 
-//! Time type with a precision of 1 second.
-template<typename TStorageType>
-using Seconds = Time<TStorageType, Date<TStorageType>::kSecondsPerDay>;
+//! time type with a precision of 1 second.
+template<typename StorageType>
+using seconds = time<StorageType, date<StorageType>::seconds_per_day>;
 
 #if KM_HAS_INT32
-//! Time type with a precision of 1 second and 32 bits of storage.
-using Seconds32 = Seconds<std::int32_t>;
-static_assert(Seconds32::kHasSeconds, "Seconds32 must be able to store seconds.");
+//! time type with a precision of 1 second and 32 bits of storage.
+using seconds32 = seconds<std::int32_t>;
+static_assert(seconds32::has_seconds, "km::seconds32 must be able to store seconds.");
 #endif
 
 #if KM_HAS_INT64
-//! Time type with a precision of 1 second and 64 bits of storage.
-using Seconds64 = Seconds<std::int64_t>;
-static_assert(Seconds64::kHasSeconds, "Seconds64 must be able to store seconds.");
+//! time type with a precision of 1 second and 64 bits of storage.
+using seconds64 = seconds<std::int64_t>;
+static_assert(seconds64::has_seconds, "km::seconds64 must be able to store seconds.");
 
-//! Time type with a precision of 1 nanosecond and 64 bits of storage.
-using NanoSeconds = Time<std::int64_t, Date<std::int64_t>::kSecondsPerDay * 1000000000>;
-static_assert(NanoSeconds::kHasSeconds, "NanoSeconds must be able to store seconds.");
+//! time type with a precision of 1 nanosecond and 64 bits of storage.
+using nanoseconds = time<std::int64_t, date<std::int64_t>::seconds_per_day * 1000000000>;
+static_assert(nanoseconds::has_seconds, "km::nanoseconds must be able to store seconds.");
 #endif
+
 }
 
-//! Specialization of std::hash for km::Time.
-template<typename TStorageType, TStorageType KUnitsPerDay>
-struct std::hash<km::Time<TStorageType, KUnitsPerDay>>
+//! Specialization of std::hash for km::time.
+template<typename StorageType, StorageType UnitsPerDay>
+struct std::hash<km::time<StorageType, UnitsPerDay>>
 {
-  std::size_t operator()(km::Time<TStorageType, KUnitsPerDay> t_value) const noexcept { return t_value.GetHash(); }
+	std::size_t operator()(km::time<StorageType, UnitsPerDay> t_value) const noexcept { return t_value.get_hash(); }
 };
 
 #include "time.inl"

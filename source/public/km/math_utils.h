@@ -11,6 +11,7 @@
 
 namespace km
 {
+
 //! @brief Compute the sum of two integral numbers, clamping the result in case of overflow/underflow.
 //! If the result overflows, then it becomes std::numeric_limits<T>::max().
 //! If the result underflows, then it becomes std::numeric_limits<T>::min().
@@ -18,7 +19,7 @@ namespace km
 //! @param t_b The second number.
 //! @return The sum of the two numbers, clamped to prevent overflow/underflow.
 template<typename T, typename = std::enable_if_t<std::conjunction_v<std::is_integral<T>, std::negation<std::is_same<T, bool>>>>>
-constexpr T sumNoOverflow(T t_a, T t_b);
+constexpr T sum_no_overflow(T t_a, T t_b);
 
 //! @brief Compute the difference between two integral numbers, clamping the result in case of overflow/underflow.
 //! If the result overflows, then it becomes std::numeric_limits<T>::max().
@@ -27,7 +28,7 @@ constexpr T sumNoOverflow(T t_a, T t_b);
 //! @param t_b The second number.
 //! @return The difference between the two numbers, clamped to prevent overflow/underflow.
 template<typename T, typename = std::enable_if_t<std::conjunction_v<std::is_integral<T>, std::negation<std::is_same<T, bool>>>>>
-constexpr T diffNoOverflow(T t_a, T t_b);
+constexpr T diff_no_overflow(T t_a, T t_b);
 
 //! @brief Perform a bitwise left rotation of an unsigned integer value.
 //! @param t_value The value whose bits will be rotated.
@@ -35,6 +36,7 @@ constexpr T diffNoOverflow(T t_a, T t_b);
 //! @return t_value with its bits rotated to the left by t_count positions.
 template<typename T, typename = std::enable_if_t<std::conjunction_v<std::is_unsigned<T>, std::negation<std::is_same<T, bool>>>>>
 constexpr T rotl(T t_value, unsigned int t_count) noexcept;
+
 }
 
 #include "math_utils.inl"

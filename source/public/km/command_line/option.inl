@@ -13,117 +13,116 @@
 
 namespace km::command_line
 {
-template<typename TParameters>
-Option<TParameters>::Option(Parser& t_parser, std::size_t t_optionInfoIndex) :
-  m_parser(t_parser),
-  m_optionInfoIndex(t_optionInfoIndex)
+
+template<typename State>
+option<State>::option(parser& t_parser, std::size_t t_info_index) :
+	m_parser{ t_parser },
+	m_info_index{ t_info_index }
 {
 }
 
-template<typename TParameters>
-Option<TParameters>& Option<TParameters>::WithDescription(ConstStringView t_description) &
+template<typename State>
+option<State>& option<State>::with_description(const_string_view t_description) &
 {
-  SetDescription(t_description);
-  return *this;
+	set_description(t_description);
+	return *this;
 }
 
-template<typename TParameters>
-Option<TParameters> Option<TParameters>::WithDescription(ConstStringView t_description) &&
+template<typename State>
+option<State> option<State>::with_description(const_string_view t_description) &&
 {
-  return std::move(WithDescription(t_description));
+	return std::move(with_description(t_description));
 }
 
-template<typename TParameters>
-Option<TParameters>& Option<TParameters>::WithShortOption(char t_shortOption) &
+template<typename State>
+option<State>& option<State>::with_short_option(char t_short_option) &
 {
-  SetShortOption(t_shortOption);
-  return *this;
+	set_short_option(t_short_option);
+	return *this;
 }
 
-template<typename TParameters>
-Option<TParameters> Option<TParameters>::WithShortOption(char t_shortOption) &&
+template<typename State>
+option<State> option<State>::with_short_option(char t_short_option) &&
 {
-  return std::move(WithShortOption(t_shortOption));
+	return std::move(with_short_option(t_short_option));
 }
 
-template<typename TParameters>
-Option<TParameters>& Option<TParameters>::WithLongOption(ConstStringView t_longOption) &
+template<typename State>
+option<State>& option<State>::with_long_option(const_string_view t_long_option) &
 {
-  SetLongOption(t_longOption);
-  return *this;
+	set_long_option(t_long_option);
+	return *this;
 }
 
-template<typename TParameters>
-Option<TParameters> Option<TParameters>::WithLongOption(ConstStringView t_longOption) &&
+template<typename State>
+option<State> option<State>::with_long_option(const_string_view t_long_option) &&
 {
-  return std::move(WithLongOption(t_longOption));
+	return std::move(with_long_option(t_long_option));
 }
 
-template<typename TParameters>
-void Option<TParameters>::SetDescription(ConstStringView t_description)
+template<typename State>
+void option<State>::set_description(const_string_view t_description)
 {
-  if (m_optionInfoIndex >= m_parser.m_optionalArguments.size())
-  {
-    m_parser.m_errorStream << "Internal error: Option info index is out of range." << std::endl;
-    return;
-  }
-  OptionInfo& info = m_parser.m_optionalArguments[m_optionInfoIndex];
+	if (m_info_index >= m_parser.m_optional_arguments.size())
+	{
+		m_parser.m_error_stream << "Internal error: option info index is out of range." << std::endl;
+		return;
+	}
+	option_info& info = m_parser.m_optional_arguments[m_info_index];
 
-  info.description = toStdString(t_description);
+	info.description = to_std_string(t_description);
 }
 
-template<typename TParameters>
-void Option<TParameters>::SetShortOption(char t_shortOption)
+template<typename State>
+void option<State>::set_short_option(char t_short_option)
 {
-  if (m_optionInfoIndex >= m_parser.m_optionalArguments.size())
-  {
-    m_parser.m_errorStream << "Internal error: Option info index is out of range." << std::endl;
-    return;
-  }
-  OptionInfo& info = m_parser.m_optionalArguments[m_optionInfoIndex];
+	if (m_info_index >= m_parser.m_optional_arguments.size())
+	{
+		m_parser.m_error_stream << "Internal error: option info index is out of range." << std::endl;
+		return;
+	}
+	option_info& info = m_parser.m_optional_arguments[m_info_index];
 
-  // The character '-' is not allowed as a short option because it would conflict with '--'.
-  if ((t_shortOption == '\0') || (t_shortOption == '-'))
-  {
-    m_parser.m_errorStream << "Internal error: '-" << t_shortOption << "' is not a valid short option." << std::endl;
-    return;
-  }
+	// The character '-' is not allowed as a short option because it would conflict with '--'.
+	if ((t_short_option == '\0') || (t_short_option == '-'))
+	{
+		m_parser.m_error_stream << "Internal error: '-" << t_short_option << "' is not a valid short option." << std::endl;
+		return;
+	}
 
-  info.shortOptions.emplace_back(t_shortOption);
-  auto const [it, isSuccessful] = m_parser.m_optionalArgumentsByShortOption.try_emplace(info.shortOptions.back(), m_optionInfoIndex);
-  if (!isSuccessful)
-  {
-    info.shortOptions.pop_back();
-    m_parser.m_errorStream << "Internal error: Short option '-" << t_shortOption << "' has been already registered." << std::endl;
-    return;
-  }
-
+	info.short_options.emplace_back(t_short_option);
+	auto const [it, successful] = m_parser.m_optional_arguments_by_short_option.try_emplace(info.short_options.back(), m_info_index);
+	if (!successful)
+	{
+		info.short_options.pop_back();
+		m_parser.m_error_stream << "Internal error: Short option '-" << t_short_option << "' has been already registered." << std::endl;
+	}
 }
 
-template<typename TParameters>
-void Option<TParameters>::SetLongOption(ConstStringView t_longOption)
+template<typename State>
+void option<State>::set_long_option(const_string_view t_long_option)
 {
-  if (m_optionInfoIndex >= m_parser.m_optionalArguments.size())
-  {
-    m_parser.m_errorStream << "Internal error: Option info index is out of range." << std::endl;
-    return;
-  }
-  OptionInfo& info = m_parser.m_optionalArguments[m_optionInfoIndex];
+	if (m_info_index >= m_parser.m_optional_arguments.size())
+	{
+		m_parser.m_error_stream << "Internal error: option info index is out of range." << std::endl;
+		return;
+	}
+	option_info& info = m_parser.m_optional_arguments[m_info_index];
 
-  // The character '=' is not allowed in a long option name because it has a special meaning.
-  if (t_longOption.IsEmpty() || (t_longOption.FindFirstOf('=') != ConstStringView::kNoPosition))
-  {
-    m_parser.m_errorStream << "Internal error: '--" << t_longOption << "' is not a valid long option." << std::endl;
-    return;
-  }
+	// The character '=' is not allowed in a long option name because it has a special meaning.
+	if (t_long_option.is_empty() || (t_long_option.find_first_of('=') != const_string_view::npos))
+	{
+		m_parser.m_error_stream << "Internal error: '--" << t_long_option << "' is not a valid long option." << std::endl;
+		return;
+	}
 
-  info.longOptions.emplace_back(toStdString(t_longOption));
-  auto const [it, isSuccessful] = m_parser.m_optionalArgumentsByLongOption.try_emplace(toStringView(info.longOptions.back()), m_optionInfoIndex);
-  if (!isSuccessful)
-  {
-    info.longOptions.pop_back();
-    m_parser.m_errorStream << "Internal error: Long option '--" << t_longOption << "' has been already registered." << std::endl;
-    return;
-  }
+	info.long_options.emplace_back(to_std_string(t_long_option));
+	auto const [it, successful] = m_parser.m_optional_arguments_by_long_option.try_emplace(to_string_view(info.long_options.back()), m_info_index);
+	if (!successful)
+	{
+		info.long_options.pop_back();
+		m_parser.m_error_stream << "Internal error: Long option '--" << t_long_option << "' has been already registered." << std::endl;
+	}
 }
+
 }

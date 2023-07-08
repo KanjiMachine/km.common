@@ -1,472 +1,532 @@
 //!
 //! @file   km/traits.h
 //! @author KanjiMachine
-//! @brief  An extension of <type_traits>.
+//! @brief  An extension of STL header <type_traits>.
 //!
 
 #pragma once
-
-#include "platform.h"
 
 // C++
 #include <cstddef>
 #include <type_traits>
 
+#include "platform.h"
+
 namespace km::traits
 {
+
 //! @brief Check if a number is a power of 2 or not.
 //! This function can be used in constant evaluation.
 //! @param t_value The numeric value to check.
 //! @return true if it's a power of 2; false otherwise.
 template<typename T, typename = std::enable_if_t<std::is_unsigned_v<T>>>
-constexpr bool isPowerOf2(T t_value)
+constexpr bool is_power_of_2(T t_value)
 {
-  return (t_value != 0) && ((t_value & (t_value - 1)) == 0);
+	return (t_value != 0) && ((t_value & (t_value - 1)) == 0);
 }
 
 //! Replacement of std::type_identity (C++20).
 template<typename T>
 struct type_identity
 {
-  using type = T;
+	using type = T;
 };
 
 //! Replacement of std::type_identity_t (C++20).
 template<typename T>
 using type_identity_t = typename type_identity<T>::type;
 
-//! @brief Trait class to determine whether a type is a char type or not.
+//! @brief Trait class that determines if the type is a char type or not.
 //! @tparam T The type to check.
 template<typename T>
-struct IsCharType : std::false_type
-{
-};
+struct is_char_type : std::false_type {};
 
 template<>
-struct IsCharType<char> : std::true_type
-{
-};
+struct is_char_type<char> : std::true_type {};
 
 template<>
-struct IsCharType<wchar_t> : std::true_type
-{
-};
+struct is_char_type<wchar_t> : std::true_type {};
 
 #if KM_HAS_CHAR8
 template<>
-struct IsCharType<char8_t> : std::true_type
-{
-};
+struct is_char_type<char8_t> : std::true_type {};
 #endif
 
 template<>
-struct IsCharType<char16_t> : std::true_type
-{
-};
+struct is_char_type<char16_t> : std::true_type {};
 
 template<>
-struct IsCharType<char32_t> : std::true_type
-{
-};
+struct is_char_type<char32_t> : std::true_type {};
 
-//! @brief Boolean trait to determine whether a type is a char type or not.
+//! @brief Compile-time constant equal to true iff the type is a char type.
 //! @tparam T The type to check.
 template<typename T>
-static constexpr bool kIsCharType = IsCharType<T>::value;
+constexpr bool is_char_type_v = is_char_type<T>::value;
 
-//! @brief Boolean constant that can be used as condition for a static_assert() inside a template to explicitly state that the check should always fail if the containing code path is instantiated.
+//! @brief Compile-time constant that can be used as condition for a static_assert() inside a template to explicitly state that the check should always fail if the containing code path is instantiated.
 //! Any template type parameter from the enclosing template can be used.
 template<typename>
-static constexpr bool kStaticError = false;
+constexpr bool static_error_v = false;
 
-//! @brief Logical XOR for trait classes.
-//! All the trait types passed as argument are evaluated.
-//! @tparam TTraits The trait types to combine.
-template<typename ...TTraits>
-struct Xor : std::bool_constant<(false ^ ... ^ TTraits::value)>
-{
-};
+//! @brief Trait class that computes the logical XOR between the trait classes in the list.
+//! All the trait classes passed as argument are evaluated.
+//! @tparam ...Traits List of trait classes to combine.
+template<typename ...Traits>
+struct exclusive_disjunction : std::bool_constant<(false ^ ... ^ Traits::value)> {};
 
-//! @brief Logical XOR for trait classes.
-//! All the trait types passed as argument are evaluated.
-//! @tparam TTraits The trait types to combine with a XOR operation.
-template<typename ...TTraits>
-static constexpr bool kXor = Xor<TTraits...>::value;
+//! @brief Compile-time constant equal to the logical XOR between the trait classes in the list.
+//! All the trait classes passed as argument are evaluated.
+//! @tparam ...Traits List of trait classes to combine.
+template<typename ...Traits>
+constexpr bool exclusive_disjunction_v = exclusive_disjunction<Traits...>::value;
 
-//! @brief Check that only one trait class is active.
-//! All the trait types passed as argument are evaluated.
-//! @tparam TTraits The trait types to combine.
-template<typename ...TTraits>
-struct OnlyOne : std::bool_constant<((0 + ... + int(TTraits::value)) == 1)>
-{
-};
+//! @brief Trait class that checks if only one trait class in a list of classes is active.
+//! All the trait classes passed as argument are evaluated.
+//! @tparam ...Traits List of trait classes.
+template<typename ...Traits>
+struct only_one : std::bool_constant<((0 + ... + int(Traits::value)) == 1)> {};
 
-//! @brief Check that only one trait class is active.
-//! All the trait types passed as argument are evaluated.
-//! @tparam TTraits The trait types to combine.
-template<typename ...TTraits>
-static constexpr bool kOnlyOne = OnlyOne<TTraits...>::value;
+//! @brief Compile-time constant equal to true iff only one trait class in a list of classes is active.
+//! All the trait classes passed as argument are evaluated.
+//! @tparam ...Traits List of trait classes.
+template<typename ...Traits>
+constexpr bool only_one_v = only_one<Traits...>::value;
 
-template<typename T, typename U, typename... TOtherTypes>
-struct IsAny {};
-
-template<typename T, typename U>
-struct IsAny<T, U> : std::is_same<T, U> {};
-
-template<typename T, typename U, typename V, typename... TOtherTypes>
-struct IsAny<T, U, V, TOtherTypes...> : std::disjunction<
-  std::is_same<T, U>,
-  IsAny<T, V, TOtherTypes...>
-> {};
-
-//! Compile-time constant that equals to true if the type T is the same as at least one of the other types, false otherwise.
-template<typename T, typename U, typename... TOtherTypes>
-static constexpr bool kIsAny = IsAny<T, U, TOtherTypes...>::value;
-
-//! @brief Template trait that provides the index of the first occurrence of a type in a list of types.
-//! If the type is not in the list, then a compile-time error is generated.
-template<typename T, typename ...TOthers>
-struct IndexOf
-{
-  // Triggered only in case of empty list.
-  static_assert(std::is_same_v<T, T>, "T is not in the provided list of types.");
-};
-
-template<typename T, typename TFirstType, typename ...TOtherTypes>
-struct IndexOf<T, TFirstType, TOtherTypes...> : std::integral_constant<size_t, std::is_same_v<T, TFirstType> ? 0 : (1 + IndexOf<T, TOtherTypes...>::value)> {};
-
-template<typename T, typename ...TOtherTypes>
-static constexpr std::size_t kIndexOf = IndexOf<T, TOtherTypes...>::value;
-
-//! @brief Trait that provides the type at a specific index in a type list.
-template<std::size_t KIndex, typename ...TOtherTypes>
-struct TypeAt {};
-
-template<typename TFirstType, typename ...TOtherTypes>
-struct TypeAt<0, TFirstType, TOtherTypes...>
-{
-  using Type = TFirstType;
-};
-
-template<std::size_t KIndex, typename TFirstType, typename ...TOtherTypes>
-struct TypeAt<KIndex, TFirstType, TOtherTypes...>
-{
-  using Type = TypeAt<KIndex - 1, TOtherTypes...>;
-};
-
-//! @brief Trait that tells whether T is convertible to U only by adding cv qualifiers.
-template<typename T, typename U>
-struct IsCvConvertible : std::conjunction<
-  std::is_same<std::remove_cv_t<T>, std::remove_cv_t<U>>,
-  std::is_convertible<T*, U*>
-> {};
+//! @brief Trait class that checks if a type belongs to a types list.
+//! @tparam T The type to check.
+//! @tparam U The head of the types list.
+//! @tparam ...OtherTypes The rest of the types list.
+template<typename T, typename U, typename ...OtherTypes>
+struct is_any_of {};
 
 template<typename T, typename U>
-static constexpr bool kIsCvConvertible = IsCvConvertible<T, U>::value;
+struct is_any_of<T, U> : std::is_same<T, U> {};
 
-//! List of types.
-template<typename ...TTypes>
-struct TypeList
-{
-  static constexpr size_t kSize = sizeof...(TTypes);
-
-  template<typename T>
-  static constexpr bool kIndexOf = IndexOf<T, TTypes...>::value;
-
-  template<std::size_t KIndex>
-  using TypeAt = typename traits::TypeAt<KIndex, TTypes...>::Type;
-};
-
-//! Trait class that extracts the return type and argument types from a function.
-template<typename T>
-struct FunctionTraits {};
-
-template<typename TReturnType, typename ...TArgs>
-struct FunctionTraits<TReturnType(*)(TArgs...)>
-{
-  using ReturnType = TReturnType;
-  using ArgumentTypes = TypeList<TArgs...>;
-  using FunctionType = TReturnType(TArgs...);
-};
-
-//! Trait class that extracts the object type and variable type from a pointer to member object.
-template<typename T>
-struct MemberObjectPointerTraits {};
-
-template<typename TObject, typename TType>
-struct MemberObjectPointerTraits<TType (TObject::*)>
-{
-  using ObjectType = TObject;
-  using Type = TType;
-};
-
-//! Trait class that extracts the object type, return type, argument types and object cvr-qualifiers from a pointer to member function.
-template<typename T>
-struct MemberFunctionPointerTraits {};
-
-template<typename TObject, typename TReturnType, typename ...TArgs>
-struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...)>
-{
-  using ObjectType = TObject;
-  using ObjectCvrType = TObject;
-  using ReturnType = TReturnType;
-  using ArgumentTypes = TypeList<TArgs...>;
-  using FunctionType = TReturnType(TArgs...);
-  static constexpr bool kObjectIsConst = false;
-  static constexpr bool kObjectIsVolatile = false;
-  static constexpr bool kObjectIsReference = false;
-  static constexpr bool kObjectIsRValueReference = false;
-};
-
-template<typename TObject, typename TReturnType, typename ...TArgs>
-struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) const>
-{
-  using ObjectType = TObject;
-  using ObjectCvrType = TObject const;
-  using ReturnType = TReturnType;
-  using ArgumentTypes = TypeList<TArgs...>;
-  using FunctionType = TReturnType(TArgs...);
-  static constexpr bool kObjectIsConst = true;
-  static constexpr bool kObjectIsVolatile = false;
-  static constexpr bool kObjectIsReference = false;
-  static constexpr bool kObjectIsRValueReference = false;
-};
-
-template<typename TObject, typename TReturnType, typename ...TArgs>
-struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) volatile>
-{
-  using ObjectType = TObject;
-  using ObjectCvrType = TObject volatile;
-  using ReturnType = TReturnType;
-  using ArgumentTypes = TypeList<TArgs...>;
-  using FunctionType = TReturnType(TArgs...);
-  static constexpr bool kObjectIsConst = false;
-  static constexpr bool kObjectIsVolatile = true;
-  static constexpr bool kObjectIsReference = false;
-  static constexpr bool kObjectIsRValueReference = false;
-};
-
-template<typename TObject, typename TReturnType, typename ...TArgs>
-struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) const volatile>
-{
-  using ObjectType = TObject;
-  using ObjectCvrType = TObject const volatile;
-  using ReturnType = TReturnType;
-  using ArgumentTypes = TypeList<TArgs...>;
-  using FunctionType = TReturnType(TArgs...);
-  static constexpr bool kObjectIsConst = true;
-  static constexpr bool kObjectIsVolatile = true;
-  static constexpr bool kObjectIsReference = false;
-  static constexpr bool kObjectIsRValueReference = false;
-};
-
-template<typename TObject, typename TReturnType, typename ...TArgs>
-struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) &>
-{
-  using ObjectType = TObject;
-  using ObjectCvrType = TObject&;
-  using ReturnType = TReturnType;
-  using ArgumentTypes = TypeList<TArgs...>;
-  using FunctionType = TReturnType(TArgs...);
-  static constexpr bool kObjectIsConst = false;
-  static constexpr bool kObjectIsVolatile = false;
-  static constexpr bool kObjectIsReference = true;
-  static constexpr bool kObjectIsRValueReference = false;
-};
-
-template<typename TObject, typename TReturnType, typename ...TArgs>
-struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) const&>
-{
-  using ObjectType = TObject;
-  using ObjectCvrType = TObject const&;
-  using ReturnType = TReturnType;
-  using ArgumentTypes = TypeList<TArgs...>;
-  using FunctionType = TReturnType(TArgs...);
-  static constexpr bool kObjectIsConst = true;
-  static constexpr bool kObjectIsVolatile = false;
-  static constexpr bool kObjectIsReference = true;
-  static constexpr bool kObjectIsRValueReference = false;
-};
-
-template<typename TObject, typename TReturnType, typename ...TArgs>
-struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) volatile&>
-{
-  using ObjectType = TObject;
-  using ObjectCvrType = TObject volatile&;
-  using ReturnType = TReturnType;
-  using ArgumentTypes = TypeList<TArgs...>;
-  using FunctionType = TReturnType(TArgs...);
-  static constexpr bool kObjectIsConst = false;
-  static constexpr bool kObjectIsVolatile = true;
-  static constexpr bool kObjectIsReference = true;
-  static constexpr bool kObjectIsRValueReference = false;
-};
-
-template<typename TObject, typename TReturnType, typename ...TArgs>
-struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) const volatile&>
-{
-  using ObjectType = TObject;
-  using ObjectCvrType = TObject const volatile&;
-  using ReturnType = TReturnType;
-  using ArgumentTypes = TypeList<TArgs...>;
-  using FunctionType = TReturnType(TArgs...);
-  static constexpr bool kObjectIsConst = true;
-  static constexpr bool kObjectIsVolatile = true;
-  static constexpr bool kObjectIsReference = true;
-  static constexpr bool kObjectIsRValueReference = false;
-};
-
-template<typename TObject, typename TReturnType, typename ...TArgs>
-struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) &&>
-{
-  using ObjectType = TObject;
-  using ObjectCvrType = TObject&&;
-  using ReturnType = TReturnType;
-  using ArgumentTypes = TypeList<TArgs...>;
-  using FunctionType = TReturnType(TArgs...);
-  static constexpr bool kObjectIsConst = false;
-  static constexpr bool kObjectIsVolatile = false;
-  static constexpr bool kObjectIsReference = true;
-  static constexpr bool kObjectIsRValueReference = true;
-};
-
-template<typename TObject, typename TReturnType, typename ...TArgs>
-struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) const&&>
-{
-  using ObjectType = TObject;
-  using ObjectCvrType = TObject const&&;
-  using ReturnType = TReturnType;
-  using ArgumentTypes = TypeList<TArgs...>;
-  using FunctionType = TReturnType(TArgs...);
-  static constexpr bool kObjectIsConst = true;
-  static constexpr bool kObjectIsVolatile = false;
-  static constexpr bool kObjectIsReference = true;
-  static constexpr bool kObjectIsRValueReference = true;
-};
-
-template<typename TObject, typename TReturnType, typename ...TArgs>
-struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) volatile&&>
-{
-  using ObjectType = TObject;
-  using ObjectCvrType = TObject volatile&&;
-  using ReturnType = TReturnType;
-  using ArgumentTypes = TypeList<TArgs...>;
-  using FunctionType = TReturnType(TArgs...);
-  static constexpr bool kObjectIsConst = false;
-  static constexpr bool kObjectIsVolatile = true;
-  static constexpr bool kObjectIsReference = true;
-  static constexpr bool kObjectIsRValueReference = true;
-};
-
-template<typename TObject, typename TReturnType, typename ...TArgs>
-struct MemberFunctionPointerTraits<TReturnType(TObject::*)(TArgs...) const volatile&&>
-{
-  using ObjectType = TObject;
-  using ObjectCvrType = TObject const volatile&&;
-  using ReturnType = TReturnType;
-  using ArgumentTypes = TypeList<TArgs...>;
-  using FunctionType = TReturnType(TArgs...);
-  static constexpr bool kObjectIsConst = true;
-  static constexpr bool kObjectIsVolatile = true;
-  static constexpr bool kObjectIsReference = true;
-  static constexpr bool kObjectIsRValueReference = true;
-};
-
-//! @brief Boolean trait class to determine whether a certain type is a pointer to non-member variable or not.
-template<typename T>
-struct IsVariablePointerType : std::conjunction<
-  std::is_pointer<T>,
-  std::negation<
-    std::is_function<
-      std::remove_pointer_t<T>
-    >
-  >
+template<typename T, typename U, typename V, typename ...OtherTypes>
+struct is_any_of<T, U, V, OtherTypes...> : std::disjunction<
+	std::is_same<T, U>,
+	is_any_of<T, V, OtherTypes...>
 > {};
 
-template<typename T>
-constexpr bool kIsVariablePointerType = IsVariablePointerType<T>::value;
+//! @brief Compile-time constant equal to true if a type belongs to a list of types.
+//! @tparam T The type to check.
+//! @tparam U The head of the list of types.
+//! @tparam ...OtherTypes The rest of the list of types.
+template<typename T, typename U, typename... OtherTypes>
+constexpr bool is_any_of_v = is_any_of<T, U, OtherTypes...>::value;
 
-//! @brief Boolean trait class to determine whether a certain type is a pointer to non-member function or not.
-template<typename T>
-struct IsFunctionPointerType : std::conjunction<
-  std::is_pointer<T>,
-  std::is_function<
-    std::remove_pointer_t<T>
-  >
+//! @brief Trait class that provides the index of the first occurrence of a type in a list of types.
+//! If the type is not in the list, then a compile-time error occurs.
+//! @tparam T The type whose index is requested.
+//! @tparam ...Types The list of types.
+template<typename T, typename ...Types>
+struct index_of
+{
+	// Triggered only in case of empty list.
+	static_assert(std::is_same_v<T, T>, "T is not in the provided list of types.");
+};
+
+template<typename T, typename FirstType, typename ...OtherTypes>
+struct index_of<T, FirstType, OtherTypes...> : std::integral_constant<
+	std::size_t,
+	std::is_same_v<T, FirstType> ? 0 : (1 + index_of<T, OtherTypes...>::value)
 > {};
 
+//! @brief Compile-time constant that equals to the index of the first occurrence of a type in a list of types.
+//! If the type is not in the list, then a compile-time error occurs.
+//! @tparam T The type whose index is requested.
+//! @tparam ...Types The list of types.
+template<typename T, typename ...Types>
+static constexpr std::size_t index_of_v = index_of<T, Types...>::value;
+
+//! @brief Trait class that provides the type at a specific index in a list of types.
+//! @tparam Index The index of the type in the list.
+//! @tparam ...Types The list of types.
+template<std::size_t Index, typename ...Types>
+struct type_at {};
+
+template<typename FirstType, typename ...OtherTypes>
+struct type_at<0, FirstType, OtherTypes...>
+{
+	using type = FirstType;
+};
+
+template<std::size_t Index, typename FirstType, typename ...OtherTypes>
+struct type_at<Index, FirstType, OtherTypes...>
+{
+	using type = type_at<Index - 1, OtherTypes...>;
+};
+
+//! @brief Trait class that tells whether a type is convertible to another type only by adding cv (const/volatile) qualifiers.
+//! @tparam T The type to convert from.
+//! @tparam U The type to convert to.
+template<typename T, typename U>
+struct is_cv_convertible : std::conjunction<
+	std::is_same<std::remove_cv_t<T>, std::remove_cv_t<U>>,
+	std::is_convertible<T*, U*>
+> {};
+
+//! @brief Compile-time constant equal to true if a type is convertible to another type only by adding cv (const/volatile) qualifiers.
+//! @tparam T The type to convert from.
+//! @tparam U The type to convert to.
+template<typename T, typename U>
+static constexpr bool is_cv_convertible_v = is_cv_convertible<T, U>::value;
+
+//! @brief Compile-time list of types.
+//! @tparam ...Types The types in the list.
+template<typename ...Types>
+struct type_list
+{
+	//! @brief The length of this type list.
+	static constexpr std::size_t size = sizeof...(Types);
+
+	//! @brief km::traits::index_of_v for this type list.
+	//! @tparam T The type to get the index of.
+	template<typename T>
+	static constexpr bool index_of_v = index_of<T, Types...>::value;
+
+	//! @brief km::traits::type_at for this type list.
+	//! @tparam Index The index of the type.
+	template<std::size_t Index>
+	using type_at_t = typename type_at<Index, Types...>::type;
+};
+
+//! @brief Trait class that extracts the return type and argument types from a pointer-to-function type.
+//! @tparam T The pointer-to-function type.
 template<typename T>
-constexpr bool kIsFunctionPointerType = IsFunctionPointerType<T>::value;
+struct function_traits {};
 
-//! Trait class that determines whether a class provide a class-specific operator new that accepts parameters with specific types.
-template<typename T, typename TArgs, typename = void>
-struct HasClassSpecificOperatorNew : std::false_type {};
+template<typename ReturnValue, typename ...Args>
+struct function_traits<ReturnValue(*)(Args...)>
+{
+	using return_type = ReturnValue;
+	using argument_types = type_list<Args...>;
+	using function_type = ReturnValue(Args...);
+};
 
-template<typename T, typename ...TArgs>
-struct HasClassSpecificOperatorNew<T, TypeList<TArgs...>, std::enable_if_t<std::is_same_v<void*, decltype(T::operator new(std::declval<std::size_t>(), std::declval<TArgs>()...))>>> : std::true_type {};
+//! @brief Trait class that extracts the object type and variable type from a pointer-to-member-object type.
+//! @tparam T The pointer-to-member-object type.
+template<typename T>
+struct member_object_traits {};
 
-template<typename T, typename ...TArgs>
-constexpr bool kHasClassSpecificOperatorNew = HasClassSpecificOperatorNew<T, TypeList<TArgs...>>::value;
+template<typename Object, typename Type>
+struct member_object_traits<Type (Object::*)>
+{
+	using object_type = Object;
+	using type = Type;
+};
 
-//! Trait class that determines whether a class provide a class-specific operator delete that accepts parameters with specific types.
-template<typename T, typename TArgs, typename = void>
-struct HasClassSpecificOperatorDelete : std::false_type {};
+//! @brief Trait class that extracts the object type, return type, argument types and object cvr-qualifiers from a pointer-to-member-function type.
+//! @tparam T The pointer-to-member-function type.
+template<typename T>
+struct member_function_traits {};
 
-template<typename T, typename ...TArgs>
-struct HasClassSpecificOperatorDelete<T, TypeList<TArgs...>, std::enable_if_t<std::is_same_v<void*, decltype(T::operator delete(std::declval<void*>(), std::declval<TArgs>()...))>>> : std::true_type {};
+template<typename Object, typename ReturnValue, typename ...Args>
+struct member_function_traits<ReturnValue(Object::*)(Args...)>
+{
+	using object_type = Object;
+	using object_cvr_type = Object;
+	using return_type = ReturnValue;
+	using argument_types = type_list<Args...>;
+	using function_type = ReturnValue(Args...);
+	static constexpr bool object_is_const = false;
+	static constexpr bool object_is_volatile = false;
+	static constexpr bool object_is_reference = false;
+	static constexpr bool object_is_rvalue_reference = false;
+};
 
-template<typename T, typename ...TArgs>
-constexpr bool kHasClassSpecificOperatorDelete = HasClassSpecificOperatorDelete<T, TypeList<TArgs...>>::value;
+template<typename Object, typename ReturnValue, typename ...Args>
+struct member_function_traits<ReturnValue(Object::*)(Args...) const>
+{
+	using object_type = Object;
+	using object_cvr_type = Object const;
+	using return_type = ReturnValue;
+	using argument_types = type_list<Args...>;
+	using function_type = ReturnValue(Args...);
+	static constexpr bool object_is_const = true;
+	static constexpr bool object_is_volatile = false;
+	static constexpr bool object_is_reference = false;
+	static constexpr bool object_is_rvalue_reference = false;
+};
+
+template<typename Object, typename ReturnValue, typename ...Args>
+struct member_function_traits<ReturnValue(Object::*)(Args...) volatile>
+{
+	using object_type = Object;
+	using object_cvr_type = Object volatile;
+	using return_type = ReturnValue;
+	using argument_types = type_list<Args...>;
+	using function_type = ReturnValue(Args...);
+	static constexpr bool object_is_const = false;
+	static constexpr bool object_is_volatile = true;
+	static constexpr bool object_is_reference = false;
+	static constexpr bool object_is_rvalue_reference = false;
+};
+
+template<typename Object, typename ReturnValue, typename ...Args>
+struct member_function_traits<ReturnValue(Object::*)(Args...) const volatile>
+{
+	using object_type = Object;
+	using object_cvr_type = Object const volatile;
+	using return_type = ReturnValue;
+	using argument_types = type_list<Args...>;
+	using function_type = ReturnValue(Args...);
+	static constexpr bool object_is_const = true;
+	static constexpr bool object_is_volatile = true;
+	static constexpr bool object_is_reference = false;
+	static constexpr bool object_is_rvalue_reference = false;
+};
+
+template<typename Object, typename ReturnValue, typename ...Args>
+struct member_function_traits<ReturnValue(Object::*)(Args...) &>
+{
+	using object_type = Object;
+	using object_cvr_type = Object&;
+	using return_type = ReturnValue;
+	using argument_types = type_list<Args...>;
+	using function_type = ReturnValue(Args...);
+	static constexpr bool object_is_const = false;
+	static constexpr bool object_is_volatile = false;
+	static constexpr bool object_is_reference = true;
+	static constexpr bool object_is_rvalue_reference = false;
+};
+
+template<typename Object, typename ReturnValue, typename ...Args>
+struct member_function_traits<ReturnValue(Object::*)(Args...) const&>
+{
+	using object_type = Object;
+	using object_cvr_type = Object const&;
+	using return_type = ReturnValue;
+	using argument_types = type_list<Args...>;
+	using function_type = ReturnValue(Args...);
+	static constexpr bool object_is_const = true;
+	static constexpr bool object_is_volatile = false;
+	static constexpr bool object_is_reference = true;
+	static constexpr bool object_is_rvalue_reference = false;
+};
+
+template<typename Object, typename ReturnValue, typename ...Args>
+struct member_function_traits<ReturnValue(Object::*)(Args...) volatile&>
+{
+	using object_type = Object;
+	using object_cvr_type = Object volatile&;
+	using return_type = ReturnValue;
+	using argument_types = type_list<Args...>;
+	using function_type = ReturnValue(Args...);
+	static constexpr bool object_is_const = false;
+	static constexpr bool object_is_volatile = true;
+	static constexpr bool object_is_reference = true;
+	static constexpr bool object_is_rvalue_reference = false;
+};
+
+template<typename Object, typename ReturnValue, typename ...Args>
+struct member_function_traits<ReturnValue(Object::*)(Args...) const volatile&>
+{
+	using object_type = Object;
+	using object_cvr_type = Object const volatile&;
+	using return_type = ReturnValue;
+	using argument_types = type_list<Args...>;
+	using function_type = ReturnValue(Args...);
+	static constexpr bool object_is_const = true;
+	static constexpr bool object_is_volatile = true;
+	static constexpr bool object_is_reference = true;
+	static constexpr bool object_is_rvalue_reference = false;
+};
+
+template<typename Object, typename ReturnValue, typename ...Args>
+struct member_function_traits<ReturnValue(Object::*)(Args...) &&>
+{
+	using object_type = Object;
+	using object_cvr_type = Object&&;
+	using return_type = ReturnValue;
+	using argument_types = type_list<Args...>;
+	using function_type = ReturnValue(Args...);
+	static constexpr bool object_is_const = false;
+	static constexpr bool object_is_volatile = false;
+	static constexpr bool object_is_reference = true;
+	static constexpr bool object_is_rvalue_reference = true;
+};
+
+template<typename Object, typename ReturnValue, typename ...Args>
+struct member_function_traits<ReturnValue(Object::*)(Args...) const&&>
+{
+	using object_type = Object;
+	using object_cvr_type = Object const&&;
+	using return_type = ReturnValue;
+	using argument_types = type_list<Args...>;
+	using function_type = ReturnValue(Args...);
+	static constexpr bool object_is_const = true;
+	static constexpr bool object_is_volatile = false;
+	static constexpr bool object_is_reference = true;
+	static constexpr bool object_is_rvalue_reference = true;
+};
+
+template<typename Object, typename ReturnValue, typename ...Args>
+struct member_function_traits<ReturnValue(Object::*)(Args...) volatile&&>
+{
+	using object_type = Object;
+	using object_cvr_type = Object volatile&&;
+	using return_type = ReturnValue;
+	using argument_types = type_list<Args...>;
+	using function_type = ReturnValue(Args...);
+	static constexpr bool object_is_const = false;
+	static constexpr bool object_is_volatile = true;
+	static constexpr bool object_is_reference = true;
+	static constexpr bool object_is_rvalue_reference = true;
+};
+
+template<typename Object, typename ReturnValue, typename ...Args>
+struct member_function_traits<ReturnValue(Object::*)(Args...) const volatile&&>
+{
+	using object_type = Object;
+	using object_cvr_type = Object const volatile&&;
+	using return_type = ReturnValue;
+	using argument_types = type_list<Args...>;
+	using function_type = ReturnValue(Args...);
+	static constexpr bool object_is_const = true;
+	static constexpr bool object_is_volatile = true;
+	static constexpr bool object_is_reference = true;
+	static constexpr bool object_is_rvalue_reference = true;
+};
+
+//! @brief Trait class that checks whether the type is a pointer to non-member object or not.
+//! @tparam T The type to check.
+template<typename T>
+struct is_object_pointer : std::conjunction<
+	std::is_pointer<T>,
+	std::negation<
+		std::is_function<
+			std::remove_pointer_t<T>
+		>
+	>
+> {};
+
+//! @brief Compile-time constant equal to true iff the type is a pointer to non-member object or not.
+//! @tparam T The type to check.
+template<typename T>
+constexpr bool is_object_pointer_v = is_object_pointer<T>::value;
+
+//! @brief Trait class that checks whether the type is a pointer to non-member function or not.
+//! @tparam T The type to check.
+template<typename T>
+struct is_function_pointer : std::conjunction<
+	std::is_pointer<T>,
+	std::is_function<
+		std::remove_pointer_t<T>
+	>
+> {};
+
+//! @brief Compile-time constant equal to true iff the type is a pointer to non-member function or not.
+//! @tparam T The type to check.
+template<typename T>
+constexpr bool is_function_pointer_v = is_function_pointer<T>::value;
+
+//! @brief Trait class that determines whether the class type provides a static member operator new with a specific signature.
+//! @tparam T The type to check.
+//! @tparam ArgsList Type list of the arguments used to invoke operator new.
+template<typename T, typename ArgsList, typename = void>
+struct has_member_operator_new : std::false_type {};
+
+template<typename T, typename ...Args>
+struct has_member_operator_new<T, type_list<Args...>, std::enable_if_t<std::is_same_v<void*, decltype(T::operator new(std::declval<std::size_t>(), std::declval<Args>()...))>>> : std::true_type {};
+
+//! @brief Compile-time constant equal to true if the class type provides a static member operator new with a specific signature.
+//! @tparam T The type to check.
+//! @tparam ...Args The type of the arguments used to invoke operator new.
+template<typename T, typename ...Args>
+constexpr bool has_member_operator_new_v = has_member_operator_new<T, type_list<Args...>>::value;
+
+//! @brief Trait class that determines whether the class type provides a static member operator delete with a specific signature.
+//! @tparam T The type to check.
+//! @tparam ArgsList Type list of the arguments used to invoke operator delete.
+template<typename T, typename ArgsList, typename = void>
+struct has_member_operator_delete : std::false_type {};
+
+template<typename T, typename ...Args>
+struct has_member_operator_delete<T, type_list<Args...>, std::enable_if_t<std::is_same_v<void*, decltype(T::operator delete(std::declval<void*>(), std::declval<Args>()...))>>> : std::true_type {};
+
+//! @brief Compile-time constant equal to true if the class type provides a static member operator delete with a specific signature.
+//! @tparam T The type to check.
+//! @tparam ...Args The type of the arguments used to invoke operator delete.
+template<typename T, typename ...Args>
+constexpr bool has_member_operator_delete_v = has_member_operator_delete<T, type_list<Args...>>::value;
 
 //! @brief Get the address of an overloaded function by specifying its arguments types.
-template<typename ...TArgs, typename TReturnType>
-constexpr auto getOverloadedFunction(TReturnType(*t_pFunction)(TArgs...)) { return t_pFunction; }
+//! @tparam ...Args The argument types for the overloaded function.
+//! @param t_function Pointer to the overloaded function.
+template<typename ...Args, typename ReturnValue>
+constexpr auto get_overloaded_function(ReturnValue(*t_function)(Args...)) { return t_function; }
 
-//! @brief Get the address of an overloaded member function by specifying its arguments types.
-template<typename ...TArgs, typename TObject, typename TReturnType>
-constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs...)) { return t_pFunction; }
+//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! @tparam ...Args The argument types for the overloaded non-static member function.
+//! @param t_function Pointer to the overloaded non-static member function.
+template<typename ...Args, typename Object, typename ReturnValue>
+constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...)) { return t_function; }
 
-//! @brief Get the address of an overloaded member function by specifying its arguments types.
-template<typename ...TArgs, typename TObject, typename TReturnType>
-constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs...) const) { return t_pFunction; }
+//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! @tparam ...Args The argument types for the overloaded non-static member function.
+//! @param t_function Pointer to the overloaded non-static member function.
+template<typename ...Args, typename Object, typename ReturnValue>
+constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) const) { return t_function; }
 
-//! @brief Get the address of an overloaded member function by specifying its arguments types.
-template<typename ...TArgs, typename TObject, typename TReturnType>
-constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs...) volatile) { return t_pFunction; }
+//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! @tparam ...Args The argument types for the overloaded non-static member function.
+//! @param t_function Pointer to the overloaded non-static member function.
+template<typename ...Args, typename Object, typename ReturnValue>
+constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) volatile) { return t_function; }
 
-//! @brief Get the address of an overloaded member function by specifying its arguments types.
-template<typename ...TArgs, typename TObject, typename TReturnType>
-constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs...) const volatile) { return t_pFunction; }
+//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! @tparam ...Args The argument types for the overloaded non-static member function.
+//! @param t_function Pointer to the overloaded non-static member function.
+template<typename ...Args, typename Object, typename ReturnValue>
+constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) const volatile) { return t_function; }
 
-//! @brief Get the address of an overloaded member function by specifying its arguments types.
-template<typename ...TArgs, typename TObject, typename TReturnType>
-constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs...) &) { return t_pFunction; }
+//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! @tparam ...Args The argument types for the overloaded non-static member function.
+//! @param t_function Pointer to the overloaded non-static member function.
+template<typename ...Args, typename Object, typename ReturnValue>
+constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) &) { return t_function; }
 
-//! @brief Get the address of an overloaded member function by specifying its arguments types.
-template<typename ...TArgs, typename TObject, typename TReturnType>
-constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs...) const&) { return t_pFunction; }
+//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! @tparam ...Args The argument types for the overloaded non-static member function.
+//! @param t_function Pointer to the overloaded non-static member function.
+template<typename ...Args, typename Object, typename ReturnValue>
+constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) const&) { return t_function; }
 
-//! @brief Get the address of an overloaded member function by specifying its arguments types.
-template<typename ...TArgs, typename TObject, typename TReturnType>
-constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs...) volatile&) { return t_pFunction; }
+//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! @tparam ...Args The argument types for the overloaded non-static member function.
+//! @param t_function Pointer to the overloaded non-static member function.
+template<typename ...Args, typename Object, typename ReturnValue>
+constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) volatile&) { return t_function; }
 
-//! @brief Get the address of an overloaded member function by specifying its arguments types.
-template<typename ...TArgs, typename TObject, typename TReturnType>
-constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs...) const volatile&) { return t_pFunction; }
+//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! @tparam ...Args The argument types for the overloaded non-static member function.
+//! @param t_function Pointer to the overloaded non-static member function.
+template<typename ...Args, typename Object, typename ReturnValue>
+constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) const volatile&) { return t_function; }
 
-//! @brief Get the address of an overloaded member function by specifying its arguments types.
-template<typename ...TArgs, typename TObject, typename TReturnType>
-constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs...) &&) { return t_pFunction; }
+//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! @tparam ...Args The argument types for the overloaded non-static member function.
+//! @param t_function Pointer to the overloaded non-static member function.
+template<typename ...Args, typename Object, typename ReturnValue>
+constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) &&) { return t_function; }
 
-//! @brief Get the address of an overloaded member function by specifying its arguments types.
-template<typename ...TArgs, typename TObject, typename TReturnType>
-constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs...) const&&) { return t_pFunction; }
+//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! @tparam ...Args The argument types for the overloaded non-static member function.
+//! @param t_function Pointer to the overloaded non-static member function.
+template<typename ...Args, typename Object, typename ReturnValue>
+constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) const&&) { return t_function; }
 
-//! @brief Get the address of an overloaded member function by specifying its arguments types.
-template<typename ...TArgs, typename TObject, typename TReturnType>
-constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs...) volatile&&) { return t_pFunction; }
+//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! @tparam ...Args The argument types for the overloaded non-static member function.
+//! @param t_function Pointer to the overloaded non-static member function.
+template<typename ...Args, typename Object, typename ReturnValue>
+constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) volatile&&) { return t_function; }
 
-//! @brief Get the address of an overloaded member function by specifying its arguments types.
-template<typename ...TArgs, typename TObject, typename TReturnType>
-constexpr auto getOverloadedFunction(TReturnType(TObject::* t_pFunction)(TArgs...) const volatile&&) { return t_pFunction; }
+//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! @tparam ...Args The argument types for the overloaded non-static member function.
+//! @param t_function Pointer to the overloaded non-static member function.
+template<typename ...Args, typename Object, typename ReturnValue>
+constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) const volatile&&) { return t_function; }
+
 }

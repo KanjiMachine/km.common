@@ -6,49 +6,51 @@
 
 #pragma once
 
-#include "../string_view.h"
-
 // C++
 #include <memory>
 
+#include "../string_view.h"
+
 namespace km::command_line
 {
-template<typename TParameters>
-class Parser;
+template<typename State>
+class parser;
 }
 
 namespace km::command_line
 {
-template<typename TParameters>
-class Option
+
+template<typename State>
+class option
 {
-  friend class Parser<TParameters>;
+	friend class parser<State>;
 
 public:
-  using Parser = Parser<TParameters>;
-  using OptionInfo = typename Parser::OptionInfo;
+	using parser = parser<State>;
+	using option_info = typename parser::option_info;
 
 public:
-  Option& WithDescription(ConstStringView t_description) &;
-  Option WithDescription(ConstStringView t_description) &&;
+	option& with_description(const_string_view t_description) &;
+	option with_description(const_string_view t_description) &&;
 
-  Option& WithShortOption(char t_shortOption) &;
-  Option WithShortOption(char t_shortOption) &&;
+	option& with_short_option(char t_short_option) &;
+	option with_short_option(char t_short_option) &&;
 
-  Option& WithLongOption(ConstStringView t_longOption) &;
-  Option WithLongOption(ConstStringView t_longOption) &&;
-
-private:
-  explicit Option(Parser& t_parser, std::size_t t_optionInfoIndex);
-
-  void SetDescription(ConstStringView t_description);
-  void SetShortOption(char t_shortOption);
-  void SetLongOption(ConstStringView t_longOption);
+	option& with_long_option(const_string_view t_long_option) &;
+	option with_long_option(const_string_view t_long_option) &&;
 
 private:
-  Parser&     m_parser;
-  std::size_t m_optionInfoIndex;
+	explicit option(parser& t_parser, std::size_t t_info_index);
+
+	void set_description(const_string_view t_description);
+	void set_short_option(char t_short_option);
+	void set_long_option(const_string_view t_long_option);
+
+private:
+	parser& m_parser;
+	std::size_t m_info_index;
 };
+
 }
 
 #include "option.inl"

@@ -10,63 +10,65 @@
 
 namespace km
 {
-template<typename TElement, typename TAllocator>
-Span<TElement> toSpan(std::vector<TElement, TAllocator>& t_vector) noexcept
-{
-  if (t_vector.empty())
-  {
-    return {};
-  }
 
-  return { &t_vector.front(), t_vector.size() };
+template<typename T, typename Allocator>
+span<T> to_span(std::vector<T, Allocator>& t_vector) noexcept
+{
+	if (t_vector.empty())
+	{
+		return {};
+	}
+
+	return { &t_vector.front(), t_vector.size() };
 }
 
-template<typename TElement, typename TAllocator>
-Span<TElement const> toSpan(std::vector<TElement, TAllocator> const& t_vector) noexcept
+template<typename T, typename Allocator>
+span<T const> to_span(std::vector<T, Allocator> const& t_vector) noexcept
 {
-  if (t_vector.empty())
-  {
-    return {};
-  }
+	if (t_vector.empty())
+	{
+		return {};
+	}
 
-  return { &t_vector.front(), t_vector.size() };
+	return { &t_vector.front(), t_vector.size() };
 }
 
-template<typename TElement, typename TAllocator>
-Span<TElement const> toConstSpan(std::vector<TElement, TAllocator> const& t_vector) noexcept
+template<typename T, typename Allocator>
+span<T const> to_const_span(std::vector<T, Allocator> const& t_vector) noexcept
 {
-  return toSpan(t_vector);
+	return to_span(t_vector);
 }
 
-template<typename TElement, std::size_t KSize>
-constexpr Span<TElement> toSpan(std::array<TElement, KSize>& t_array) noexcept
+template<typename T, std::size_t Size>
+constexpr span<T> to_span(std::array<T, Size>& t_array) noexcept
 {
-  if constexpr (KSize > 0)
-  {
-    return { &t_array.front(), KSize };
-  }
-  else
-  {
-    return {};
-  }
+	if constexpr (Size > 0)
+	{
+		return { &t_array.front(), Size };
+	}
+	else
+	{
+		return {};
+	}
 }
 
-template<typename TElement, std::size_t KSize>
-constexpr Span<TElement const> toSpan(std::array<TElement, KSize> const& t_array) noexcept
+template<typename T, std::size_t Size>
+constexpr span<T const> to_span(std::array<T, Size> const& t_array) noexcept
 {
-  if constexpr (KSize > 0)
-  {
-    return { &t_array.front(), KSize };
-  }
-  else
-  {
-    return {};
-  }
+	if constexpr (Size > 0)
+	{
+		return { &t_array.front(), Size };
+	}
+	else
+	{
+		return {};
+	}
 }
 
-template<typename TElement, std::size_t KSize>
-constexpr Span<TElement const> toConstSpan(std::array<TElement, KSize> const& t_array) noexcept
+template<typename T, std::size_t Size>
+constexpr span<T const> to_const_span(std::array<T, Size> const& t_array) noexcept
 {
-  return toSpan(t_array);
+	return to_span(t_array);
 }
+
 }

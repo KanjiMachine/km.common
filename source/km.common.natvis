@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <AutoVisualizer xmlns="http://schemas.microsoft.com/vstudio/debugger/natvis/2010">
 
-	<Type Name="km::BitMask&lt;*&gt;">
+	<Type Name="km::bit_mask&lt;*&gt;">
 		<DisplayString>{($T1)m_value,Xb}</DisplayString>
 		<Expand>
 			<Item Name="Hex">m_value,Xb</Item>
@@ -10,43 +10,43 @@
 		</Expand>
 	</Type>
 
-	<Type Name="km::MacAddress">
+	<Type Name="km::mac_address">
 		<DisplayString>{m_octets[0],nvoXb}-{m_octets[1],nvoXb}-{m_octets[2],nvoXb}-{m_octets[3],nvoXb}-{m_octets[4],nvoXb}-{m_octets[5],nvoXb}</DisplayString>
 	</Type>
 
-	<Type Name="km::Time&lt;*,*&gt;">
-		<Intrinsic Name="invalid" Expression="km::detail_Time::Impl&lt;$T1,$T2&gt;::kInvalid" />
-		<Intrinsic Name="isValid" Expression="m_units != invalid()" />
-		<DisplayString Condition="!isValid()">&lt;Invalid&gt;</DisplayString>
-		<DisplayString Condition="isValid()">{m_units} units since zero</DisplayString>
+	<Type Name="km::time&lt;*,*&gt;">
+		<Intrinsic Name="invalid" Expression="km::detail_time::impl&lt;$T1,$T2&gt;::invalid" />
+		<Intrinsic Name="is_valid" Expression="m_units != invalid()" />
+		<DisplayString Condition="!is_valid()">&lt;Invalid&gt;</DisplayString>
+		<DisplayString Condition="is_valid()">{m_units} units since zero</DisplayString>
 		<Expand>
 			<Item Name="Units">m_units</Item>
 		</Expand>
 	</Type>
 
-	<Type Name="km::Uuid">
-		<Intrinsic Name="version" Expression="(int)((m_highPart &amp; km::detail_Uuid::kHighPartVersionMask) >> km::detail_Uuid::kHighPartVersionShift)" />
-		<Intrinsic Name="isVariant0" Expression="(((m_lowPart &amp; km::detail_Uuid::kLowPartVariantMask) >> km::detail_Uuid::kLowPartVariantShift) &amp; km::detail_Uuid::kVariant0Mask) == km::detail_Uuid::kVariant0Value" />
-		<Intrinsic Name="isVariant1" Expression="(((m_lowPart &amp; km::detail_Uuid::kLowPartVariantMask) >> km::detail_Uuid::kLowPartVariantShift) &amp; km::detail_Uuid::kVariant1Mask) == km::detail_Uuid::kVariant1Value" />
-		<Intrinsic Name="isVariant2" Expression="(((m_lowPart &amp; km::detail_Uuid::kLowPartVariantMask) >> km::detail_Uuid::kLowPartVariantShift) &amp; km::detail_Uuid::kVariant2Mask) == km::detail_Uuid::kVariant2Value" />
-		<Intrinsic Name="variant" Expression="isVariant0() ? 0 : (isVariant1() ? 1 : (isVariant2() ? 2 : -1))" />
-		<Intrinsic Name="highPartNoVersion" Expression="m_highPart &amp; ~km::detail_Uuid::kHighPartVersionMask" />
-		<Intrinsic Name="lowPartNoVariant" Expression="m_lowPart &amp; ~((isVariant0() ? km::detail_Uuid::kVariant0Mask : (isVariant1() ? km::detail_Uuid::kVariant1Mask : km::detail_Uuid::kVariant2Mask)) &lt;&lt; km::detail_Uuid::kLowPartVariantShift)" />
-		<Intrinsic Name="time_low" Expression="(highPartNoVersion() >> 32) &amp; 0xFFFFFFFF" />
-		<Intrinsic Name="time_mid" Expression="(highPartNoVersion() >> 16) &amp; 0xFFFF" />
-		<Intrinsic Name="time_hi" Expression="highPartNoVersion() &amp; 0xFFFF" />
+	<Type Name="km::uuid">
+		<Intrinsic Name="version" Expression="(int)((m_high_part &amp; km::detail_uuid::high_part_version_mask) >> km::detail_uuid::high_part_version_shift)" />
+		<Intrinsic Name="is_variant0" Expression="(((m_low_part &amp; km::detail_uuid::low_part_variant_mask) >> km::detail_uuid::low_part_variant_shift) &amp; km::detail_uuid::variant0_mask) == km::detail_uuid::variant0_value" />
+		<Intrinsic Name="is_variant1" Expression="(((m_low_part &amp; km::detail_uuid::low_part_variant_mask) >> km::detail_uuid::low_part_variant_shift) &amp; km::detail_uuid::variant1_mask) == km::detail_uuid::variant1_value" />
+		<Intrinsic Name="is_variant2" Expression="(((m_low_part &amp; km::detail_uuid::low_part_variant_mask) >> km::detail_uuid::low_part_variant_shift) &amp; km::detail_uuid::variant2_mask) == km::detail_uuid::variant2_value" />
+		<Intrinsic Name="variant" Expression="is_variant0() ? 0 : (is_variant1() ? 1 : (is_variant2() ? 2 : -1))" />
+		<Intrinsic Name="high_part_no_version" Expression="m_high_part &amp; ~km::detail_uuid::high_part_version_mask" />
+		<Intrinsic Name="low_part_no_variant" Expression="m_low_part &amp; ~((is_variant0() ? km::detail_uuid::variant0_mask : (is_variant1() ? km::detail_uuid::variant1_mask : km::detail_uuid::variant2_mask)) &lt;&lt; km::detail_uuid::low_part_variant_shift)" />
+		<Intrinsic Name="time_low" Expression="(high_part_no_version() >> 32) &amp; 0xFFFFFFFF" />
+		<Intrinsic Name="time_mid" Expression="(high_part_no_version() >> 16) &amp; 0xFFFF" />
+		<Intrinsic Name="time_hi" Expression="high_part_no_version() &amp; 0xFFFF" />
 		<Intrinsic Name="time" Expression="time_low() | (time_mid() &lt;&lt; 32) | (time_hi() &lt;&lt; 48)" />
-		<Intrinsic Name="clock_seq_hi" Expression="(lowPartNoVariant() >> 56) &amp; 0xFF" />
-		<Intrinsic Name="clock_seq_low" Expression="(lowPartNoVariant() >> 48) &amp; 0xFF" />
+		<Intrinsic Name="clock_seq_hi" Expression="(low_part_no_variant() >> 56) &amp; 0xFF" />
+		<Intrinsic Name="clock_seq_low" Expression="(low_part_no_variant() >> 48) &amp; 0xFF" />
 		<Intrinsic Name="clock_seq" Expression="clock_seq_low() | (clock_seq_hi() &lt;&lt; 8)" />
-		<Intrinsic Name="node" Expression="(unsigned char)(lowPartNoVariant() >> (40 - (index * 8)))">
+		<Intrinsic Name="node" Expression="(unsigned char)(low_part_no_variant() >> (40 - (index * 8)))">
 			<Parameter Name="index" Type="int" />
 		</Intrinsic>
-		<DisplayString>{(unsigned char)(m_highPart >> 56),nvoxb}{(unsigned char)(m_highPart >> 48),nvoxb}{(unsigned char)(m_highPart >> 40),nvoxb}{(unsigned char)(m_highPart >> 32),nvoxb}-{(unsigned char)(m_highPart >> 24),nvoxb}{(unsigned char)(m_highPart >> 16),nvoxb}-{(unsigned char)(m_highPart >> 8),nvoxb}{(unsigned char)(m_highPart),nvoxb}-{(unsigned char)(m_lowPart >> 56),nvoxb}{(unsigned char)(m_lowPart >> 48),nvoxb}-{(unsigned char)(m_lowPart >> 40),nvoxb}{(unsigned char)(m_lowPart >> 32),nvoxb}{(unsigned char)(m_lowPart >> 24),nvoxb}{(unsigned char)(m_lowPart >> 16),nvoxb}{(unsigned char)(m_lowPart >> 8),nvoxb}{(unsigned char)(m_lowPart),nvoxb}</DisplayString>
+		<DisplayString>{(unsigned char)(m_high_part >> 56),nvoxb}{(unsigned char)(m_high_part >> 48),nvoxb}{(unsigned char)(m_high_part >> 40),nvoxb}{(unsigned char)(m_high_part >> 32),nvoxb}-{(unsigned char)(m_high_part >> 24),nvoxb}{(unsigned char)(m_high_part >> 16),nvoxb}-{(unsigned char)(m_high_part >> 8),nvoxb}{(unsigned char)(m_high_part),nvoxb}-{(unsigned char)(m_low_part >> 56),nvoxb}{(unsigned char)(m_low_part >> 48),nvoxb}-{(unsigned char)(m_low_part >> 40),nvoxb}{(unsigned char)(m_low_part >> 32),nvoxb}{(unsigned char)(m_low_part >> 24),nvoxb}{(unsigned char)(m_low_part >> 16),nvoxb}{(unsigned char)(m_low_part >> 8),nvoxb}{(unsigned char)(m_low_part),nvoxb}</DisplayString>
 		<Expand>
 			<Item Name="Version">version()</Item>
 			<Item Name="Variant">variant()</Item>
-      <Item Name="Time" Condition="version() == 1">time()</Item>
+			<Item Name="Time" Condition="version() == 1">time()</Item>
 			<Item Name="Clock Sequence" Condition="version() == 1">clock_seq()</Item>
 			<Synthetic Name="Node (MAC Address)" Condition="version() == 1">
 				<DisplayString>{node(0),nvoXb}-{node(1),nvoXb}-{node(2),nvoXb}-{node(3),nvoXb}-{node(4),nvoXb}-{node(5),nvoXb}</DisplayString>
@@ -54,30 +54,29 @@
 		</Expand>
 	</Type>
 
-  <Type Name="km::BasicStringView&lt;*,*&gt;">
-    <DisplayString Condition="m_pBegin == nullptr">&lt;empty&gt;</DisplayString>
-    <DisplayString Condition="m_pBegin != nullptr">{m_pBegin,[m_size]na}</DisplayString>
-    <StringView>m_pBegin,[m_size]</StringView>
-    <Expand>
-      <Item Name="Length" ExcludeView="simple">m_size</Item>
-      <ArrayItems>
-        <Size>m_size</Size>
-        <ValuePointer>m_pBegin</ValuePointer>
-      </ArrayItems>
-    </Expand>
-  </Type>
+	<Type Name="km::basic_string_view&lt;*,*&gt;">
+		<DisplayString Condition="m_begin == nullptr">&lt;Empty&gt;</DisplayString>
+		<DisplayString Condition="m_begin != nullptr">{m_begin,[m_size]na}</DisplayString>
+		<StringView>m_begin,[m_size]</StringView>
+		<Expand>
+			<Item Name="Length" ExcludeView="simple">m_size</Item>
+			<ArrayItems>
+			<Size>m_size</Size>
+			<ValuePointer>m_begin</ValuePointer>
+			</ArrayItems>
+		</Expand>
+	</Type>
 
-  <Type Name="km::Span&lt;*&gt;">
-    <DisplayString Condition="m_pBegin == nullptr">&lt;empty&gt;</DisplayString>
-    <DisplayString Condition="m_pBegin != nullptr">{{ Size={m_size} }}</DisplayString>
-    <Expand>
-      <Item Name="Size" ExcludeView="simple">m_size</Item>
-      <ArrayItems>
-        <Size>m_size</Size>
-        <ValuePointer>m_pBegin</ValuePointer>
-      </ArrayItems>
-    </Expand>
-  </Type>
-
+	<Type Name="km::span&lt;*&gt;">
+		<DisplayString Condition="m_begin == nullptr">&lt;Empty&gt;</DisplayString>
+		<DisplayString Condition="m_begin != nullptr">{{ Size={m_size} }}</DisplayString>
+		<Expand>
+			<Item Name="Size" ExcludeView="simple">m_size</Item>
+			<ArrayItems>
+			<Size>m_size</Size>
+			<ValuePointer>m_begin</ValuePointer>
+			</ArrayItems>
+		</Expand>
+	</Type>
 
 </AutoVisualizer>

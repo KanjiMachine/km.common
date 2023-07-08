@@ -13,90 +13,92 @@
 
 namespace km::hash
 {
+
 template<typename T, typename E>
-constexpr Fnv1a<T, E>::Fnv1a() noexcept :
-  m_result{ Basis() }
+constexpr fnv1a<T, E>::fnv1a() noexcept :
+	m_result{ basis() }
 {
 }
 
 template<typename T, typename E>
-constexpr typename Fnv1a<T, E>::ValueType Fnv1a<T, E>::Prime() noexcept
+constexpr typename fnv1a<T, E>::value_type fnv1a<T, E>::prime() noexcept
 {
-  constexpr std::size_t kSizeDigits = std::numeric_limits<T>::digits;
-  if constexpr (kSizeDigits == 64)
-  {
-    return 0x100000001B3;
-  }
-  else if constexpr (kSizeDigits == 32)
-  {
-    return 0x1000193;
-  }
-  else
-  {
-    static_assert(!std::is_same_v<T, T>, "km::hash::Fnv1a::Prime() not implemented for this type.");
-  }
+	constexpr std::size_t size_digits = std::numeric_limits<T>::digits;
+	if constexpr (size_digits == 64)
+	{
+		return 0x100000001B3;
+	}
+	else if constexpr (size_digits == 32)
+	{
+		return 0x1000193;
+	}
+	else
+	{
+		static_assert(!std::is_same_v<T, T>, "km::hash::fnv1a::prime() not implemented for this type.");
+	}
 }
 
 template<typename T, typename E>
-constexpr typename Fnv1a<T, E>::ValueType Fnv1a<T, E>::Basis() noexcept
+constexpr typename fnv1a<T, E>::value_type fnv1a<T, E>::basis() noexcept
 {
-  constexpr std::size_t kSizeDigits = std::numeric_limits<T>::digits;
-  if constexpr (kSizeDigits == 64)
-  {
-    return 0xCBF29CE484222325;
-  }
-  else if constexpr (kSizeDigits == 32)
-  {
-    return 0x811C9DC5;
-  }
-  else
-  {
-    static_assert(!std::is_same_v<T, T>, "km::hash::Fnv1a::Basis() not implemented for this type.");
-  }
+	constexpr std::size_t size_digits = std::numeric_limits<T>::digits;
+	if constexpr (size_digits == 64)
+	{
+		return 0xCBF29CE484222325;
+	}
+	else if constexpr (size_digits == 32)
+	{
+		return 0x811C9DC5;
+	}
+	else
+	{
+		static_assert(!std::is_same_v<T, T>, "km::hash::fnv1a::basis() not implemented for this type.");
+	}
 }
 
 template<typename T, typename E>
-constexpr Fnv1a<T, E>& Fnv1a<T, E>::Process(Span<std::byte const> t_bytes) & noexcept
+constexpr fnv1a<T, E>& fnv1a<T, E>::process(span<std::byte const> t_bytes) & noexcept
 {
-  constexpr ValueType kFnvPrime = Prime();
-  for (std::byte b : t_bytes)
-  {
-    m_result ^= ValueType(b);
-    m_result *= kFnvPrime;
-  }
+	constexpr value_type fnv_prime = prime();
+	for (std::byte b : t_bytes)
+	{
+		m_result ^= value_type(b);
+		m_result *= fnv_prime;
+	}
 
-  return *this;
+	return *this;
 }
 
 template<typename T, typename E>
-constexpr Fnv1a<T, E> Fnv1a<T, E>::Process(Span<std::byte const> t_bytes) && noexcept
+constexpr fnv1a<T, E> fnv1a<T, E>::process(span<std::byte const> t_bytes) && noexcept
 {
-  return Process(t_bytes);
-}
-
-template<typename T, typename E>
-template<typename U, typename>
-Fnv1a<T, E>& Fnv1a<T, E>::Process(ObjectTag, U const& t_object) & noexcept
-{
-  return Process({ reinterpret_cast<std::byte const*>(&t_object), sizeof(U) });
+	return process(t_bytes);
 }
 
 template<typename T, typename E>
 template<typename U, typename>
-Fnv1a<T, E> Fnv1a<T, E>::Process(ObjectTag, U const& t_object) && noexcept
+fnv1a<T, E>& fnv1a<T, E>::process(object_tag, U const& t_object) & noexcept
 {
-  return Process(kObject, t_object);
+	return process({ reinterpret_cast<std::byte const*>(&t_object), sizeof(U) });
+}
+
+template<typename T, typename E>
+template<typename U, typename>
+fnv1a<T, E> fnv1a<T, E>::process(object_tag, U const& t_object) && noexcept
+{
+	return process(object, t_object);
 }
 
 template<typename T, typename>
-constexpr T fnv1a(Span<std::byte const> t_bytes) noexcept
+constexpr T compute_fnv1a(span<std::byte const> t_bytes) noexcept
 {
-  return Fnv1a<T>{}.Process(t_bytes).Finalize();
+	return fnv1a<T>{}.process(t_bytes).finalize();
 }
 
 template<typename T, typename U, typename>
-T fnv1a(ObjectTag, U const& t_object) noexcept
+T compute_fnv1a(object_tag, U const& t_object) noexcept
 {
-  return Fnv1a<T>{}.Process(kObject, t_object).Finalize();
+	return fnv1a<T>{}.process(object, t_object).finalize();
 }
+
 }

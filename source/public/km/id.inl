@@ -1,110 +1,112 @@
 //!
 //! @file   km/id.inl
 //! @author KanjiMachine
-//! @brief  Identifier template class.
+//! @brief  identifier template class.
 //!
 
 #pragma once
 
 #include "id.h"
 
-#include "constexpr_utils.h"
-#include "hash/fnv1a.h"
-
 // C++
 #include <utility>
 
+#include "constexpr_utils.h"
+#include "hash/fnv1a.h"
+
 namespace km
 {
-template<typename TTagType, TTagType KTagValue, typename TValueType, TValueType KInvalidValue>
-constexpr Id<TTagType, KTagValue, TValueType, KInvalidValue>::Id() noexcept :
-  Id{ KInvalidValue }
+
+template<typename TagType, TagType TagValue, typename ValueType, ValueType InvalidValue>
+constexpr id<TagType, TagValue, ValueType, InvalidValue>::id() noexcept :
+	id{ InvalidValue }
 {
 }
 
-template<typename TTagType, TTagType KTagValue, typename TValueType, TValueType KInvalidValue>
-constexpr Id<TTagType, KTagValue, TValueType, KInvalidValue>::Id(TValueType t_value) noexcept :
-  m_value{ t_value }
+template<typename TagType, TagType TagValue, typename ValueType, ValueType InvalidValue>
+constexpr id<TagType, TagValue, ValueType, InvalidValue>::id(ValueType t_value) noexcept :
+	m_value{ t_value }
 {
 }
 
-template<typename TTagType, TTagType KTagValue, typename TValueType, TValueType KInvalidValue>
-constexpr Id<TTagType, KTagValue, TValueType, KInvalidValue>::Id(Id&& t_other) noexcept :
-  m_value{ km::exchange(t_other.m_value, KInvalidValue) }
+template<typename TagType, TagType TagValue, typename ValueType, ValueType InvalidValue>
+constexpr id<TagType, TagValue, ValueType, InvalidValue>::id(id&& t_other) noexcept :
+	m_value{ km::exchange(t_other.m_value, InvalidValue) }
 {
 }
 
-template<typename TTagType, TTagType KTagValue, typename TValueType, TValueType KInvalidValue>
-constexpr Id<TTagType, KTagValue, TValueType, KInvalidValue> Id<TTagType, KTagValue, TValueType, KInvalidValue>::Invalid() noexcept
+template<typename TagType, TagType TagValue, typename ValueType, ValueType InvalidValue>
+constexpr id<TagType, TagValue, ValueType, InvalidValue> id<TagType, TagValue, ValueType, InvalidValue>::invalid() noexcept
 {
-  return {};
+	return {};
 }
 
-template<typename TTagType, TTagType KTagValue, typename TValueType, TValueType KInvalidValue>
-constexpr bool Id<TTagType, KTagValue, TValueType, KInvalidValue>::IsValid() const noexcept
+template<typename TagType, TagType TagValue, typename ValueType, ValueType InvalidValue>
+constexpr bool id<TagType, TagValue, ValueType, InvalidValue>::is_valid() const noexcept
 {
-  return m_value != KInvalidValue;
+	return m_value != InvalidValue;
 }
 
-template<typename TTagType, TTagType KTagValue, typename TValueType, TValueType KInvalidValue>
-void Id<TTagType, KTagValue, TValueType, KInvalidValue>::Swap(Id& t_other) noexcept
+template<typename TagType, TagType TagValue, typename ValueType, ValueType InvalidValue>
+void id<TagType, TagValue, ValueType, InvalidValue>::swap(id& t_other) noexcept
 {
-  using std::swap;
-  swap(m_value, t_other.m_value);
+	using std::swap;
+	swap(m_value, t_other.m_value);
 }
 
-template<typename TTagType, TTagType KTagValue, typename TValueType, TValueType KInvalidValue>
-std::size_t Id<TTagType, KTagValue, TValueType, KInvalidValue>::GetHash() const noexcept
+template<typename TagType, TagType TagValue, typename ValueType, ValueType InvalidValue>
+std::size_t id<TagType, TagValue, ValueType, InvalidValue>::get_hash() const noexcept
 {
-  return hash::fnv1a<std::size_t>(hash::kObject, m_value);
+	return hash::compute_fnv1a<std::size_t>(hash::object, m_value);
 }
 
-template<typename TTagType, TTagType KTagValue, typename TValueType, TValueType KInvalidValue>
-constexpr Id<TTagType, KTagValue, TValueType, KInvalidValue>& Id<TTagType, KTagValue, TValueType, KInvalidValue>::operator=(Id t_other) noexcept
+template<typename TagType, TagType TagValue, typename ValueType, ValueType InvalidValue>
+constexpr id<TagType, TagValue, ValueType, InvalidValue>& id<TagType, TagValue, ValueType, InvalidValue>::operator=(id t_other) noexcept
 {
-  m_value = t_other.m_value;
-  return *this;
+	m_value = t_other.m_value;
+	return *this;
 }
 
-template<typename TTagType, TTagType KTagValue, typename TValueType, TValueType KInvalidValue>
-constexpr bool Id<TTagType, KTagValue, TValueType, KInvalidValue>::operator==(Id t_other) const noexcept
+template<typename TagType, TagType TagValue, typename ValueType, ValueType InvalidValue>
+constexpr bool id<TagType, TagValue, ValueType, InvalidValue>::operator==(id t_other) const noexcept
 {
-  return m_value == t_other.m_value;
+	return m_value == t_other.m_value;
 }
 
-template<typename TTagType, TTagType KTagValue, typename TValueType, TValueType KInvalidValue>
-constexpr bool Id<TTagType, KTagValue, TValueType, KInvalidValue>::operator!=(Id t_other) const noexcept
+template<typename TagType, TagType TagValue, typename ValueType, ValueType InvalidValue>
+constexpr bool id<TagType, TagValue, ValueType, InvalidValue>::operator!=(id t_other) const noexcept
 {
-  return !operator==(t_other);
+	return !operator==(t_other);
 }
 
-template<typename TTagType, TTagType KTagValue, typename TValueType, TValueType KInvalidValue>
-constexpr bool Id<TTagType, KTagValue, TValueType, KInvalidValue>::operator<(Id t_other) const noexcept
+template<typename TagType, TagType TagValue, typename ValueType, ValueType InvalidValue>
+constexpr bool id<TagType, TagValue, ValueType, InvalidValue>::operator<(id t_other) const noexcept
 {
-  return m_value < t_other.m_value;
+	return m_value < t_other.m_value;
 }
 
-template<typename TTagType, TTagType KTagValue, typename TValueType, TValueType KInvalidValue>
-constexpr bool Id<TTagType, KTagValue, TValueType, KInvalidValue>::operator<=(Id t_other) const noexcept
+template<typename TagType, TagType TagValue, typename ValueType, ValueType InvalidValue>
+constexpr bool id<TagType, TagValue, ValueType, InvalidValue>::operator<=(id t_other) const noexcept
 {
-  return m_value <= t_other.m_value;
+	return m_value <= t_other.m_value;
 }
 
-template<typename TTagType, TTagType KTagValue, typename TValueType, TValueType KInvalidValue>
-constexpr bool Id<TTagType, KTagValue, TValueType, KInvalidValue>::operator>(Id t_other) const noexcept
+template<typename TagType, TagType TagValue, typename ValueType, ValueType InvalidValue>
+constexpr bool id<TagType, TagValue, ValueType, InvalidValue>::operator>(id t_other) const noexcept
 {
-  return !operator<=(t_other);
+	return !operator<=(t_other);
 }
 
-template<typename TTagType, TTagType KTagValue, typename TValueType, TValueType KInvalidValue>
-constexpr bool Id<TTagType, KTagValue, TValueType, KInvalidValue>::operator>=(Id t_other) const noexcept
+template<typename TagType, TagType TagValue, typename ValueType, ValueType InvalidValue>
+constexpr bool id<TagType, TagValue, ValueType, InvalidValue>::operator>=(id t_other) const noexcept
 {
-  return !operator<(t_other);
+	return !operator<(t_other);
 }
 
-template<typename TTagType, TTagType KTagValue, typename TValueType, TValueType KInvalidValue>
-void swap(Id<TTagType, KTagValue, TValueType, KInvalidValue>& t_left, Id<TTagType, KTagValue, TValueType, KInvalidValue>& t_right) noexcept
+template<typename TagType, TagType TagValue, typename ValueType, ValueType InvalidValue>
+void swap(id<TagType, TagValue, ValueType, InvalidValue>& t_left, id<TagType, TagValue, ValueType, InvalidValue>& t_right) noexcept
 {
-  t_left.Swap(t_right);
+	t_left.swap(t_right);
 }
+
 }

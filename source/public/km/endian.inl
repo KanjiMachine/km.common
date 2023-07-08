@@ -8,30 +8,33 @@
 
 #include "endian.h"
 
-#include "platform.h"
-
 // C++
 #include <climits>
 #include <cstdint>
 #include <cstring>
 
+#include "platform.h"
+
 namespace km
 {
-namespace detail_Endian
+
+namespace detail_endian
 {
-template<typename T, int ...KIndices>
-constexpr T byteSwap(T t_value, std::integer_sequence<int, KIndices...>) noexcept
+
+template<typename T, int ...Indices>
+constexpr T byteswap(T t_value, std::integer_sequence<int, Indices...>) noexcept
 {
-  // Get the i-th byte of t_value and shift it left by (sizeof(T) - 1 - i) bytes, with i in range [0..sizeof(T)-1].
-  // With optimizations enabled, this is usually reduced to a single CPU instruction where supported (e.g. bswap/rol on x86).
-  return ((((t_value >> (KIndices * CHAR_BIT)) & (unsigned char)(-1)) << ((sizeof(T) - 1 - KIndices) * CHAR_BIT)) | ...);
+	// Get the i-th byte of t_value and shift it left by (sizeof(T) - 1 - i) bytes, with i in range [0..sizeof(T)-1].
+	// With optimizations enabled, this is usually reduced to a single CPU instruction where supported (e.g. bswap/rol on x86).
+	return ((((t_value >> (Indices * CHAR_BIT)) & (unsigned char)(-1)) << ((sizeof(T) - 1 - Indices) * CHAR_BIT)) | ...);
 }
+
 }
 
 template<typename T, typename>
 constexpr T byteswap(T t_value) noexcept
 {
-  return detail_Endian::byteSwap(t_value, std::make_integer_sequence<int, sizeof(T)>{});
+	return detail_endian::byteswap(t_value, std::make_integer_sequence<int, sizeof(T)>{});
 }
 
 #if KM_HAS_UINT8
@@ -51,30 +54,31 @@ static_assert(byteswap<std::uint64_t>(UINT64_C(0x0102030405060708)) == UINT64_C(
 #endif
 
 template<typename T, typename>
-inline void byteArrayToNumber(std::byte const* t_pBytes, T& t_value, Endian t_endian) noexcept
+void byte_array_to_number(std::byte const* t_bytes, T& t_value, endian t_endian) noexcept
 {
-  // Make the static_assert() dependent on the template parameter; it will be evaluated only when the function template is actually used.
-  static_assert(std::is_same_v<T, T> && ((Endian::Native == Endian::Little) || (Endian::Native == Endian::Big)), "Native endianness must be either Little or Big. Other values are not supported.");
+	// Make the static_assert() dependent on the template parameter; it will be evaluated only when the function template is actually used.
+	static_assert(std::is_same_v<T, T> && ((endian::native == endian::little) || (endian::native == endian::big)), "Native endianness must be either little or big. Other values are not supported.");
 
-  std::memcpy(&t_value, t_pBytes, sizeof(T));
-  if (t_endian != Endian::Native)
-  {
-    // Swap bytes to match native endianness.
-    t_value = byteswap(t_value);
-  }
+	std::memcpy(&t_value, t_bytes, sizeof(T));
+	if (t_endian != endian::native)
+	{
+		// Swap bytes to match native endianness.
+		t_value = byteswap(t_value);
+	}
 }
 
-template<typename T, typename Enable>
-inline void numberToByteArray(T t_value, std::byte* t_pBytes, Endian t_endian) noexcept
+template<typename T, typename>
+void number_to_byte_array(T t_value, std::byte* t_bytes, endian t_endian) noexcept
 {
-  // Make the static_assert() dependent on the template parameter; it will be evaluated only when the function template is actually used.
-  static_assert(std::is_same_v<T, T> && ((Endian::Native == Endian::Little) || (Endian::Native == Endian::Big)), "Native endianness must be either Little or Big. Other values are not supported.");
+	// Make the static_assert() dependent on the template parameter; it will be evaluated only when the function template is actually used.
+	static_assert(std::is_same_v<T, T> && ((endian::native == endian::little) || (endian::native == endian::big)), "Native endianness must be either little or big. Other values are not supported.");
 
-  if (t_endian != Endian::Native)
-  {
-    // Swap bytes before copying to byte array.
-    t_value = byteswap(t_value);
-  }
-  std::memcpy(t_pBytes, &t_value, sizeof(T));
+	if (t_endian != endian::native)
+	{
+		// Swap bytes before copying to byte array.
+		t_value = byteswap(t_value);
+	}
+	std::memcpy(t_bytes, &t_value, sizeof(T));
 }
+
 }

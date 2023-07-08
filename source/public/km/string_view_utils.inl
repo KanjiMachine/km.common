@@ -12,27 +12,28 @@
 
 namespace km
 {
-template<typename TChar, typename TCharTraits>
-std::basic_ostream<TChar, TCharTraits>& operator<<(std::basic_ostream<TChar, TCharTraits>& t_stream, BasicStringView<TChar, TCharTraits> t_string)
+
+template<typename T, typename Traits>
+std::basic_ostream<T, Traits>& operator<<(std::basic_ostream<T, Traits>& t_stream, basic_string_view<T, Traits> t_string)
 {
-	return operator<<(t_stream, static_cast<BasicStringView<TChar const, TCharTraits>>(t_string));
+	return operator<<(t_stream, static_cast<basic_string_view<T const, Traits>>(t_string));
 }
 
-template<typename TChar, typename TCharTraits>
-std::basic_ostream<TChar, TCharTraits>& operator<<(std::basic_ostream<TChar, TCharTraits>& t_stream, BasicStringView<TChar const, TCharTraits> t_string)
+template<typename T, typename Traits>
+std::basic_ostream<T, Traits>& operator<<(std::basic_ostream<T, Traits>& t_stream, basic_string_view<T const, Traits> t_string)
 {
-	std::size_t const streamWidth = t_stream.width();
-	std::size_t const stringLength = t_string.GetLength();
-	std::size_t paddingCount = (streamWidth > stringLength) ? (streamWidth - stringLength) : 0;
-	bool const fillAfter = (t_stream.flags() & std::ios_base::adjustfield) == std::ios_base::left;
-	if ((paddingCount > 0) && !fillAfter)
+	std::size_t const stream_width = t_stream.width();
+	std::size_t const string_length = t_string.get_length();
+	std::size_t padding_count = (stream_width > string_length) ? (stream_width - string_length) : 0;
+	bool const fill_after = (t_stream.flags() & std::ios_base::adjustfield) == std::ios_base::left;
+	if ((padding_count > 0) && !fill_after)
 	{
 		// Insert padding chars.
-		typename TCharTraits::int_type const eof = TCharTraits::eof();
-		TChar const fill = t_stream.fill();
-		while (paddingCount > 0)
+		typename Traits::int_type const eof = Traits::eof();
+		T const fill = t_stream.fill();
+		while (padding_count > 0)
 		{
-			--paddingCount;
+			--padding_count;
 			if (t_stream.rdbuf()->sputc(fill) == eof)
 			{
 				// Stop.
@@ -42,20 +43,20 @@ std::basic_ostream<TChar, TCharTraits>& operator<<(std::basic_ostream<TChar, TCh
 	}
 
 	// Insert string chars.
-	if (t_stream.rdbuf()->sputn(t_string.GetData(), stringLength) < stringLength)
+	if (t_stream.rdbuf()->sputn(t_string.get_data(), string_length) < string_length)
 	{
 		// Stop.
 		return t_stream;
 	}
 
-	if ((paddingCount > 0) && fillAfter)
+	if ((padding_count > 0) && fill_after)
 	{
 		// Insert padding chars.
-		typename TCharTraits::int_type const eof = TCharTraits::eof();
-		TChar const fill = t_stream.fill();
-		while (paddingCount > 0)
+		typename Traits::int_type const eof = Traits::eof();
+		T const fill = t_stream.fill();
+		while (padding_count > 0)
 		{
-			--paddingCount;
+			--padding_count;
 			if (t_stream.rdbuf()->sputc(fill) == eof)
 			{
 				// Stop.
@@ -69,32 +70,32 @@ std::basic_ostream<TChar, TCharTraits>& operator<<(std::basic_ostream<TChar, TCh
 	return t_stream;
 }
 
-template<typename TChar>
-constexpr BasicStringView<TChar, std::char_traits<std::remove_const_t<TChar>>> toStringView(TChar* t_szString) noexcept
+template<typename T>
+constexpr basic_string_view<T, std::char_traits<std::remove_const_t<T>>> to_string_view(T* t_string) noexcept
 {
-	using CharTraits = std::char_traits<std::remove_const_t<TChar>>;
-	if constexpr (std::is_same_v<typename CharTraits::char_type, char>)
+	using char_traits_t = std::char_traits<std::remove_const_t<T>>;
+	if constexpr (std::is_same_v<typename char_traits_t::char_type, char>)
 	{
-		return { t_szString, t_szString ? strlen(t_szString) : 0 };
+		return { t_string, t_string ? strlen(t_string) : 0 };
 	}
-	else if constexpr (std::is_same_v<typename CharTraits::char_type, wchar_t>)
+	else if constexpr (std::is_same_v<typename char_traits_t::char_type, wchar_t>)
 	{
-		return { t_szString, t_szString ? wcslen(t_szString) : 0 };
+		return { t_string, t_string ? wcslen(t_string) : 0 };
 	}
 	else
 	{
-		static_assert(!std::is_same_v<TChar, TChar>, "km::toStringView(): Unsupported char type.");
+		static_assert(!std::is_same_v<T, T>, "km::to_string_view(): Unsupported char type.");
 	}
 }
 
-template<typename TChar>
-constexpr BasicStringView<TChar const, std::char_traits<std::remove_const_t<TChar>>> toConstStringView(TChar const* t_szString) noexcept
+template<typename T>
+constexpr basic_string_view<T const, std::char_traits<std::remove_const_t<T>>> to_const_string_view(T const* t_string) noexcept
 {
-	return toStringView(t_szString);
+	return to_string_view(t_string);
 }
 
-template<typename TChar, typename TCharTraits, typename TAllocator>
-BasicStringView<TChar, TCharTraits> toStringView(std::basic_string<TChar, TCharTraits, TAllocator>& t_string) noexcept
+template<typename T, typename Traits, typename Allocator>
+basic_string_view<T, Traits> to_string_view(std::basic_string<T, Traits, Allocator>& t_string) noexcept
 {
 	if (t_string.empty())
 	{
@@ -104,8 +105,8 @@ BasicStringView<TChar, TCharTraits> toStringView(std::basic_string<TChar, TCharT
 	return { t_string.data(), t_string.length() };
 }
 
-template<typename TChar, typename TCharTraits, typename TAllocator>
-BasicStringView<TChar const, TCharTraits> toStringView(std::basic_string<TChar, TCharTraits, TAllocator> const& t_string) noexcept
+template<typename T, typename Traits, typename Allocator>
+basic_string_view<T const, Traits> to_string_view(std::basic_string<T, Traits, Allocator> const& t_string) noexcept
 {
 	if (t_string.empty())
 	{
@@ -115,33 +116,34 @@ BasicStringView<TChar const, TCharTraits> toStringView(std::basic_string<TChar, 
 	return { t_string.data(), t_string.length() };
 }
 
-template<typename TChar, typename TCharTraits, typename TAllocator>
-BasicStringView<TChar const, TCharTraits> toConstStringView(std::basic_string<TChar, TCharTraits, TAllocator> const& t_string) noexcept
+template<typename T, typename Traits, typename Allocator>
+basic_string_view<T const, Traits> to_const_string_view(std::basic_string<T, Traits, Allocator> const& t_string) noexcept
 {
-	return toStringView(t_string);
+	return to_string_view(t_string);
 }
 
-template<typename TChar, typename TCharTraits>
-std::basic_string<std::remove_const_t<TChar>, TCharTraits> toStdString(BasicStringView<TChar, TCharTraits> t_string)
+template<typename T, typename Traits>
+std::basic_string<std::remove_const_t<T>, Traits> to_std_string(basic_string_view<T, Traits> t_string)
 {
-	return { t_string.GetConstBeginIterator(), t_string.GetConstEndIterator() };
+	return { t_string.cbegin(), t_string.cend() };
 }
 
-template<typename TChar, typename TCharTraits>
-constexpr BasicStringView<TChar, TCharTraits> trim(BasicStringView<TChar, TCharTraits> t_string) noexcept
+template<typename T, typename Traits>
+constexpr basic_string_view<T, Traits> trim(basic_string_view<T, Traits> t_string) noexcept
 {
-	return t_string.Trim();
+	return t_string.trim();
 }
 
-template<typename TChar, typename TCharTraits, typename TAllocator>
-BasicStringView<TChar, TCharTraits> trim(std::basic_string<TChar, TCharTraits, TAllocator>& t_string) noexcept
+template<typename T, typename Traits, typename Allocator>
+basic_string_view<T, Traits> trim(std::basic_string<T, Traits, Allocator>& t_string) noexcept
 {
-	return trim(toStringView(t_string));
+	return trim(to_string_view(t_string));
 }
 
-template<typename TChar, typename TCharTraits, typename TAllocator>
-BasicStringView<TChar const, TCharTraits> trim(std::basic_string<TChar, TCharTraits, TAllocator> const& t_string) noexcept
+template<typename T, typename Traits, typename Allocator>
+basic_string_view<T const, Traits> trim(std::basic_string<T, Traits, Allocator> const& t_string) noexcept
 {
-	return trim(toStringView(t_string));
+	return trim(to_string_view(t_string));
 }
+
 }
