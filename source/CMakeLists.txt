@@ -5,7 +5,6 @@ set_target_properties(
 	PROJECT_LABEL "common"
 	FOLDER "km"
 	OUTPUT_NAME "km.common"
-	EXPORT_NAME "common"
 )
 
 set(PUBLIC_PREFIX "public/km")
@@ -13,7 +12,7 @@ target_include_directories(
 	km_common
 	INTERFACE
 		"$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/public>"
-		"$<INSTALL_INTERFACE:public>"
+		"$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
 )
 
 # Determine the target architecture's byte endianess at compile time.
@@ -109,9 +108,12 @@ source_group(
 	FILES ${PUBLIC_SOURCES}
 )
 
-km_install_target(km_common)
-
 add_dependencies(
 	km_common
 	km_cmake
+)
+
+km_install_target(
+	km_common
+	EXPORT_NAME km::common
 )
