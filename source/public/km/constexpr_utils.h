@@ -15,46 +15,62 @@
 namespace km
 {
 
-//! Constexpr variant of std::strcmp.
+//! @brief Constexpr variant of std::strcmp.
 //! @param t_left The first string.
 //! @param t_right The second string.
 //! @return 0 if the two strings are equal, or the difference (as unsigned char) between the first char that differs in the first and second string.
 constexpr int strcmp(char const* t_left, char const* t_right) noexcept;
 
-//! Constexpr variant of std::strncmp.
+//! @brief Constexpr variant of std::strncmp.
 //! @param t_left The first string.
 //! @param t_right The second string.
 //! @param t_max_length The maximum amount of characters to compare.
 //! @return 0 if the two strings are equal, or the difference (as unsigned char) between the first char that differs in the first and second string.
 constexpr int strncmp(char const* t_left, char const* t_right, std::size_t t_max_length) noexcept;
 
-//! Constexpr variant of strcasecmp (case-insensitive strcmp, POSIX standard).
+//! @brief Constexpr variant of strcasecmp (case-insensitive strcmp, POSIX standard).
 //! @param t_left The first string.
 //! @param t_right The second string.
 //! @return 0 if the two strings are equal (case-insensitive), or the difference (as unsigned char) between the first char that differs in the first and second string.
 constexpr int strcasecmp(char const* t_left, char const* t_right) noexcept;
 
-//! Constexpr variant of strncasecmp (case-insensitive strncmp, POSIX standard).
+//! @brief Constexpr variant of strncasecmp (case-insensitive strncmp, POSIX standard).
 //! @param t_left The first string.
 //! @param t_right The second string.
 //! @param t_max_length The maximum amount of characters to compare.
 //! @return 0 if the two strings are equal (case-insensitive), or the difference (as unsigned char) between the first char that differs in the first and second string.
 constexpr int strncasecmp(char const* t_left, char const* t_right, std::size_t t_max_length) noexcept;
 
-//! Constexpr variant of std::strlen.
+//! @brief Constexpr variant of std::strlen.
 //! @param t_string The string.
 //! @return The length of t_string.
 constexpr std::size_t strlen(char const* t_string) noexcept;
 
-//! Constexpr variant of std::wcslen.
+//! @brief Constexpr variant of std::strnlen.
+//! @param t_string The string.
+//! @param t_max_length The string's maximum length.
+//! @return The length of t_string or t_max_length if the string is not null-terminated.
+constexpr std::size_t strnlen(const char* t_string, std::size_t t_max_length) noexcept;
+
+//! @brief Constexpr variant of std::wcslen.
 //! @param t_string The string.
 //! @return The length of t_string.
 constexpr std::size_t wcslen(wchar_t const* t_string) noexcept;
 
-//! Constexpr variant of std::isspace that is locale-independent.
+//! @brief Constexpr variant of std::isspace that is locale-independent.
 //! @param t_ch The char to check.
 //! @return A non-zero value if t_ch is a whitespace character, 0 otherwise.
 constexpr int isspace(int t_ch) noexcept;
+
+//! @brief Constexpr variant of std::toupper that is locale-independent.
+//! @param t_ch The char to convert.
+//! @return The uppercase variant of t_ch.
+constexpr int toupper(int t_ch) noexcept;
+
+//! @brief Constexpr variant of std::tolower that is locale-independent.
+//! @param t_ch The char to convert.
+//! @return The lowercase variant of t_ch.
+constexpr int tolower(int t_ch) noexcept;
 
 //! @brief Constexpr variant of std::exchange.
 //! std::exchange becomes constexpr in C++20.
@@ -64,47 +80,47 @@ constexpr int isspace(int t_ch) noexcept;
 template<typename T, typename U = T>
 constexpr T exchange(T& t_object, U&& t_new_value) noexcept(std::conjunction_v<std::is_nothrow_move_constructible<T>, std::is_nothrow_assignable<T&, U>>);
 
-//! Compute the size of a C-style array.
+//! @brief Compute the size of a C-style array.
 //! @param t_array The array.
 //! @return The array's size.
 template<typename T, std::size_t Size>
 constexpr std::size_t array_size(T const (&t_array)[Size]) noexcept;
 
-//! Compute the sum of all the elements in a C-style array.
+//! @brief Compute the sum of all the elements in a C-style array.
 //! @param t_array The array.
 //! @return The sum of the array's elements.
 template<typename T, std::size_t Size>
 constexpr T array_sum(T const (&t_array)[Size]) noexcept;
 
-//! Performs an euclidean division. It behaves differently than the builtin operator / with a negative dividend.
+//! @brief Performs an euclidean division. It behaves differently than the builtin operator / with a negative dividend.
 //! @param t_a The dividend.
 //! @param t_b The divisor.
 //! @return The result of the euclidean division between t_a and t_b.
 template<typename T, typename = std::enable_if_t<std::is_integral_v<T>>>
 constexpr T euclidean_div(T t_a, T t_b) noexcept;
 
-//! Computes the rest of an euclidean division. It behaves differently than the builtin operator % with a negative dividend, as the result is always positive.
+//! @brief Computes the rest of an euclidean division. It behaves differently than the builtin operator % with a negative dividend, as the result is always positive.
 //! @param t_a The dividend.
 //! @param t_b The divisor.
 //! @return The rest of the euclidean division between t_a and t_b.
 template<typename T, typename = std::enable_if_t<std::is_integral_v<T>>>
 constexpr T euclidean_mod(T t_a, T t_b) noexcept;
 
-//! Convert an unsigned number to a signed one by re-interpreting its bit representation.
+//! @brief Convert an unsigned number to a signed one by re-interpreting its bit representation.
 //! This function acts as a replacement for std::bit_cast<> (C++20) with integer numbers from unsigned to signed.
 //! @param t_value The unsigned value to convert.
 //! @return t_value reinterpreted as signed value.
 template<typename T, typename = std::enable_if_t<std::is_integral_v<T> && std::is_unsigned_v<T>>>
 constexpr std::make_signed_t<T> as_signed(T t_value) noexcept;
 
-//! Convert a signed number to an unsigned one by re-interpreting its bit representation.
+//! @brief Convert a signed number to an unsigned one by re-interpreting its bit representation.
 //! This function acts as a replacement for std::bit_cast<> (C++20) with integer numbers from signed to unsigned.
 //! @param t_value The signed value to convert.
 //! @return t_value reinterpreted as unsigned value.
 template<typename T, typename = std::enable_if_t<std::is_integral_v<T> && std::is_unsigned_v<T>>>
 constexpr std::make_unsigned_t<T> as_unsigned(T t_value) noexcept;
 
-//! Convert a signed value with Bits bits to a signed value of type T by extending its sign bit.
+//! @brief Convert a signed value with Bits bits to a signed value of type T by extending its sign bit.
 //! It's required that (sizeof(T) * CHAR_BIT) > Bits, and also that all the unused bits of t_value are set to 0.
 //! @tparam Bits The amount of bits of the input value.
 //! @param t_value The Bits-bits signed value to convert.
@@ -112,12 +128,12 @@ constexpr std::make_unsigned_t<T> as_unsigned(T t_value) noexcept;
 template<std::size_t Bits, typename T, typename = std::enable_if_t<std::is_integral_v<T> && std::is_signed_v<T>>>
 constexpr T from_signed_with_bits(T t_value) noexcept;
 
-//! Converts a char containing an hexadecimal digit (case insensitive) to its corresponding value (e.g. 'A' -> 0xA).
+//! @brief Converts a char containing an hexadecimal digit (case insensitive) to its corresponding value (e.g. 'A' -> 0xA).
 //! @param t_digit The char.
 //! @return The corresponding value, or -1 if t_digit isn't a valid hex digit.
 constexpr int hex_digit_to_int(char t_digit) noexcept;
 
-//! Converts an hex digit to its string representation, using lower-case characters (e.g. 0xA -> 'a').
+//! @brief Converts an hex digit to its string representation, using lower-case characters (e.g. 0xA -> 'a').
 //! @param t_digit The digit.
 //! @return The corresponding char, or \0 if t_digit isn't a valid hex digit.
 constexpr char hex_digit_to_char(int t_digit) noexcept;

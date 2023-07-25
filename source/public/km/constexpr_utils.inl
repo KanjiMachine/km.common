@@ -54,7 +54,7 @@ constexpr int strcasecmp(char const* t_left, char const* t_right) noexcept
 {
 	while (*t_left || *t_right)
 	{
-		int const diff = std::toupper(static_cast<unsigned char>(*t_left)) - std::toupper(static_cast<unsigned char>(*t_right));
+		int const diff = toupper(static_cast<unsigned char>(*t_left)) - toupper(static_cast<unsigned char>(*t_right));
 		if (diff != 0)
 		{
 			return diff;
@@ -71,7 +71,7 @@ constexpr int strncasecmp(char const* t_left, char const* t_right, std::size_t t
 {
 	while ((t_max_length > 0) && (*t_left || *t_right))
 	{
-		int const diff = std::toupper(static_cast<unsigned char>(*t_left)) - std::toupper(static_cast<unsigned char>(*t_right));
+		int const diff = toupper(static_cast<unsigned char>(*t_left)) - toupper(static_cast<unsigned char>(*t_right));
 		if (diff != 0)
 		{
 			return diff;
@@ -91,6 +91,17 @@ constexpr std::size_t strlen(char const* t_string) noexcept
 	while (*end)
 	{
 		++end;
+	}
+	return end - t_string;
+}
+
+constexpr std::size_t strnlen(const char* t_string, std::size_t t_max_length) noexcept
+{
+	char const* end = t_string;
+	while (t_max_length && *end)
+	{
+		++end;
+		--t_max_length;
 	}
 	return end - t_string;
 }
@@ -115,6 +126,24 @@ constexpr int isspace(int t_ch) noexcept
 		(c == '\r') || // Carriage return (0x0d)
 		(c == '\t') || // Horizontal tab (0x09)
 		(c == '\v'); // Vertical tab (0x0b)
+}
+
+constexpr int toupper(int t_ch) noexcept
+{
+	if ((t_ch >= 'a') && (t_ch <= 'z'))
+	{
+		t_ch += ('A' - 'a');
+	}
+	return t_ch;
+}
+
+constexpr int tolower(int t_ch) noexcept
+{
+	if ((t_ch >= 'A') && (t_ch <= 'Z'))
+	{
+		t_ch += ('a' - 'A');
+	}
+	return t_ch;
 }
 
 template<typename T, typename U>
