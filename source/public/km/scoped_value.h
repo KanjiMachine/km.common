@@ -15,7 +15,7 @@ namespace km
 namespace traits
 {
 
-//! @brief Type traits class that determines whether a certain class is a ScopedValue setter or not.
+//! @brief Type traits class that determines whether a certain class is a scoped_value setter or not.
 //! @tparam Setter The setter class.
 //! @tparam To The type of the value being assigned to.
 //! @tparam From The type of the value being assigned from.
@@ -25,17 +25,23 @@ struct is_scoped_value_setter : std::bool_constant<
 		std::is_copy_constructible<Setter>,
 		std::is_same<decltype(std::declval<Setter>()(std::declval<To&>(), std::declval<From>())), To>
 	>
->
-{
-};
+> {};
+
+//! @brief Compile-time constant equal to true if a type is a scoped_value setter.
+//! @tparam Setter The type to check.
+//! @tparam To The type of the value to assign to.
+//! @tparam From The type of the value to assign from.
+template<typename Setter, typename To, typename From>
+constexpr bool is_scoped_value_setter_v = is_scoped_value_setter<Setter, To, From>::value;
 
 }
 
 //! @brief Default value setter class implementation that performs move/copy assignment via exchange.
 //! @tparam T The type on which the setter operates.
 template<typename T>
-struct default_scoped_value_setter
+class default_scoped_value_setter
 {
+public:
 	//! @brief Set operation.
 	//! @param t_object The object to assign.
 	//! @param t_value The new value.
@@ -58,31 +64,12 @@ class scoped_value : private Setter
 	>, "Setter must be a valid setter for T.");
 
 public:
-	using setter_t = Setter;
-
-public:
 	//! @brief Create a scoped setter.
-	//! This constructor is enabled iff the value setter class is default constructible.
 	//! @param t_object The object to modify.
 	//! @param t_value The value to assign to the object for the duration of the current scope.
-	template<typename U, typename USetter = Setter, typename = std::enable_if_t<std::conjunction_v<std::is_default_constructible<USetter>, traits::is_scoped_value_setter<USetter, T, U>>>>
-	explicit scoped_value(T& t_object, U&& t_value);
-
-	//! @brief Create a scoped setter.
-	//! This constructor is enabled iff the value setter class is copy constructible.
-	//! @param t_object The object to modify.
-	//! @param t_value The value to assign to the object for the duration of the current scope.
-	//! @param t_setter The setter object used to initialize this scoped value's setter.
-	template<typename U, typename USetter = Setter, typename = std::enable_if_t<std::conjunction_v<std::is_copy_constructible<USetter>, traits::is_scoped_value_setter<USetter, T, U>>>>
-	explicit scoped_value(T& t_object, U&& t_value, Setter const& t_setter);
-
-	//! @brief Create a scoped setter.
-	//! This constructor is enabled iff the value setter class is move constructible.
-	//! @param t_object The object to modify.
-	//! @param t_value The value to assign to the object for the duration of the current scope.
-	//! @param t_setter The setter object used to initialize this scoped value's setter.
-	template<typename U, typename USetter = Setter, typename = std::enable_if_t<std::conjunction_v<std::is_move_constructible<USetter>, traits::is_scoped_value_setter<USetter, T, U>>>>
-	explicit scoped_value(T& t_object, U&& t_value, Setter&& t_setter);
+	//! @param t_setter_args Arguments to forward to the constructor of Setter.
+	template<typename U, typename ...Args, typename = std::enable_if_t<traits::is_scoped_value_setter_v<Setter, T, U>>>
+	explicit scoped_value(T& t_object, U&& t_value, Args&& ...t_setter_args);
 
 	~scoped_value();
 
@@ -92,11 +79,10 @@ private:
 };
 
 //! @brief Create a scoped setter using the default value setter.
-//! This function is enabled iff the default value setter class is default constructible.
 //! @param t_object The object to modify.
 //! @param t_value The value to assign to the object for the duration of the current scope.
-template<typename T, typename U, typename = std::enable_if_t<std::conjunction_v<std::is_default_constructible<typename scoped_value<T>::setter_t>, traits::is_scoped_value_setter<typename scoped_value<T>::setter_t, T, U>>>>
-[[nodiscard]] scoped_value<T> make_scoped_value(T& t_object, U&& t_value);
+template<typename T, typename U, typename = std::enable_if_t<traits::is_scoped_value_setter_v<default_scoped_value_setter<T>, T, U>>>
+[[nodiscard]] scoped_value<T, default_scoped_value_setter<T>> make_scoped_value(T& t_object, U&& t_value);
 
 }
 
