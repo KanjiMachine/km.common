@@ -140,7 +140,7 @@ constexpr std::size_t uuid::canonical_string_length() noexcept
 
 constexpr std::size_t uuid::byte_array_length() noexcept
 {
-	return sizeof(uuid);
+	return sizeof(m_high_part) + sizeof(m_low_part);
 }
 
 constexpr uuid uuid::nil() noexcept

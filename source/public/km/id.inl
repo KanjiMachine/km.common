@@ -24,7 +24,7 @@ constexpr id<TagType, TagValue, ValueType, InvalidValue>::id() noexcept :
 }
 
 template<typename TagType, TagType TagValue, typename ValueType, ValueType InvalidValue>
-constexpr id<TagType, TagValue, ValueType, InvalidValue>::id(ValueType t_value) noexcept :
+constexpr id<TagType, TagValue, ValueType, InvalidValue>::id(value_type t_value) noexcept :
 	m_value{ t_value }
 {
 }
@@ -45,6 +45,12 @@ template<typename TagType, TagType TagValue, typename ValueType, ValueType Inval
 constexpr bool id<TagType, TagValue, ValueType, InvalidValue>::is_valid() const noexcept
 {
 	return m_value != InvalidValue;
+}
+
+template<typename TagType, TagType TagValue, typename ValueType, ValueType InvalidValue>
+constexpr typename id<TagType, TagValue, ValueType, InvalidValue>::value_type id<TagType, TagValue, ValueType, InvalidValue>::get_value() const noexcept
+{
+	return m_value;
 }
 
 template<typename TagType, TagType TagValue, typename ValueType, ValueType InvalidValue>

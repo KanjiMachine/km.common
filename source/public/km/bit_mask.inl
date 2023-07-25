@@ -33,7 +33,7 @@ constexpr bit_mask<Enum>::bit_mask() noexcept :
 }
 
 template<typename Enum>
-constexpr bit_mask<Enum>::bit_mask(Enum t_value) noexcept :
+constexpr bit_mask<Enum>::bit_mask(enum_type t_value) noexcept :
 	bit_mask{ static_cast<value_type>(t_value) }
 {
 }
@@ -48,6 +48,12 @@ template<typename Enum>
 constexpr bit_mask<Enum>::bit_mask(bit_mask&& t_other) noexcept :
 	m_value{ km::exchange(t_other.m_value, value_type{}) }
 {
+}
+
+template<typename Enum>
+constexpr bool bit_mask<Enum>::has(enum_type t_value) const noexcept
+{
+	return (static_cast<value_type>(t_value) & m_value) == static_cast<value_type>(t_value);
 }
 
 template<typename Enum>

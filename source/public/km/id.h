@@ -26,12 +26,15 @@ template<typename TagType, TagType TagValue, typename ValueType = std::uintptr_t
 class id
 {
 public:
+	using value_type = ValueType;
+
+public:
 	//! @brief Construct an invalid identifier.
 	constexpr id() noexcept;
 
 	//! @brief Construct an identifier.
 	//! @param t_value The value of the identifier.
-	explicit constexpr id(ValueType t_value) noexcept;
+	explicit constexpr id(value_type t_value) noexcept;
 
 	constexpr id(id const&) noexcept = default;
 	constexpr id(id&& t_other) noexcept;
@@ -40,9 +43,13 @@ public:
 	//! @return An invalid identifier.
 	static constexpr id invalid() noexcept;
 
-	//! @brief Check whether this identifier is valid or not; a valid identifier might still be "invalid" in terms of what it refers to.
+	//! @brief Check whether this identifier is valid or not.
 	//! @return true if this identifier is valid (it doesn't hold the invalid value); false otherwise.
 	constexpr bool is_valid() const noexcept;
+
+	//! @brief Access the underlying value inside this identifier.
+	//! @return This identifier's underlying value.
+	constexpr value_type get_value() const noexcept;
 
 	//! @brief Swap this identifier object with another one of the same type.
 	//! @param t_other The identifier object to swap with.
@@ -61,7 +68,7 @@ public:
 	constexpr bool operator>=(id t_other) const noexcept;
 
 private:
-	ValueType m_value;
+	value_type m_value;
 };
 
 //! @brief Swap two identifier objects of the same type.

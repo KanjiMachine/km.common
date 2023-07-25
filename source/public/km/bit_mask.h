@@ -40,6 +40,7 @@ class bit_mask
 {
 public:
 	using value_type = std::underlying_type_t<Enum>;
+	using enum_type = Enum;
 
 public:
 	//! @brief Construct a zero bit mask object.
@@ -47,7 +48,7 @@ public:
 
 	//! @brief Construct a bit mask object holding an initial value.
 	//! @param t_value The initial value.
-	constexpr bit_mask(Enum t_value) noexcept;
+	constexpr bit_mask(enum_type t_value) noexcept;
 
 	//! @brief Construct a bit mask object holding an initial value.
 	//! @param t_value The initial value.
@@ -55,6 +56,12 @@ public:
 
 	constexpr bit_mask(bit_mask const& t_other) noexcept = default;
 	constexpr bit_mask(bit_mask&& t_other) noexcept;
+
+	//! @brief Check if this bit mask value contains the given flags.
+	//! This is the same as has_all(), but it expects an argument of type enum_type instead of bit_mask, and usually with only one bit set.
+	//! @param t_value The flags to check.
+	//! @return true if all the given flags are set; false otherwise.
+	constexpr bool has(enum_type t_value) const noexcept;
 
 	//! @brief Check if this bit mask value contains at least one of the given flags.
 	//! @param t_value The flags to check.
@@ -98,7 +105,7 @@ public:
 	constexpr bit_mask operator*(bool t_enable) const noexcept;
 
 	explicit constexpr operator value_type() const noexcept { return m_value; }
-	explicit constexpr operator Enum() const noexcept { return Enum{ m_value }; }
+	explicit constexpr operator enum_type() const noexcept { return enum_type{ m_value }; }
 	constexpr operator bool() const noexcept { return m_value != 0; }
 
 private:
