@@ -27,7 +27,6 @@ class option
 
 public:
 	using parser = parser<State>;
-	using option_info = typename parser::option_info;
 
 public:
 	option& with_description(const_string_view t_description) &;

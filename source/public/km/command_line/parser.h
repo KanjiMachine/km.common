@@ -24,6 +24,12 @@ template<typename State>
 class option;
 }
 
+namespace km::command_line::detail_parser
+{
+template<typename State>
+class argument_handler;
+}
+
 namespace km::command_line
 {
 
@@ -51,36 +57,40 @@ enum class parse_result
 template<typename State>
 class parser
 {
-	static_assert(std::is_default_constructible_v<State>, "State must be default constructible.");
+	static_assert(std::is_class_v<State>, "State must be of class type.");
 
 	friend class option<State>;
 
 public:
+	//! @brief The option type associated to this parser type.
 	using option = option<State>;
+
 	//! @brief Pointer type to a member variable that will store a single flag.
-	using flag_variable_t = bool (State::*);
+	using flag_pointer = bool (State::*);
+
 	//! @brief Pointer type to a member variable that will store a multi-flag (a flag that can be specified more than once in the command line, yielding different effects).
-	using multi_flag_variable_t = unsigned int (State::*);
+	using multi_flag_pointer = unsigned int (State::*);
+
 	//! @brief Pointer type to a member function that handles a flag.
-	using flag_setter_t = bool (State::*)(std::ostream&);
+	using flag_setter = bool (State::*)(std::ostream&);
+
 	//! @brief Pointer type to a member variable that handles a (maybe optional) single argument.
-	using argument_variable_t = const_string_view (State::*);
+	using argument_pointer = const_string_view (State::*);
+
 	//! @brief Pointer type to a member variable that handles a (maybe optional) multi-argument (either a list of positional arguments or an optional argument that can be specified multiple times).
-	using multi_argument_variable_t = std::vector<const_string_view> (State::*);
+	using multi_argument_pointer = std::vector<const_string_view> (State::*);
+
 	//! @brief Pointer type to a member function that handles a (maybe optional) argument.
-	using argument_setter_t = bool (State::*)(std::ostream&, const_string_view);
+	using argument_setter = bool (State::*)(std::ostream&, const_string_view);
 
 private:
-	class argument_handler;
-	struct argument_handler_context;
-
 	struct option_info
 	{
 		std::vector<char> short_options;
 		std::vector<std::string> long_options;
 		std::string description;
 		std::string argument_name;
-		std::unique_ptr<argument_handler> handler;
+		std::unique_ptr<detail_parser::argument_handler<State>> handler;
 		bool has_argument = false;
 	};
 
@@ -88,17 +98,9 @@ private:
 	{
 		std::string description;
 		std::string argument_name;
-		std::unique_ptr<argument_handler> handler;
+		std::unique_ptr<detail_parser::argument_handler<State>> handler;
 		bool is_multi_argument = false;
 	};
-
-	class flag_variable_handler;
-	class multi_flag_variable_handler;
-	class flag_setter_handler;
-	class argument_variable_handler;
-	class multi_argument_variable_handler;
-	class argument_setter_handler;
-	class help_handler;
 
 public:
 	//! @brief Construct a command line parser.
@@ -118,17 +120,17 @@ public:
 
 	option add_help_option(help_option_settings t_settings = help_option_setting::use_default_short_long_option);
 
-	option add_optional_flag(flag_variable_t t_variable);
-	option add_optional_flag(multi_flag_variable_t t_variable);
-	option add_optional_flag(flag_setter_t t_setter);
+	option add_optional_flag(flag_pointer t_variable);
+	option add_optional_flag(multi_flag_pointer t_variable);
+	option add_optional_flag(flag_setter t_setter);
 
-	option add_optional_argument(argument_variable_t t_variable, const_string_view t_argument_name);
-	option add_optional_argument(multi_argument_variable_t t_variable, const_string_view t_argument_name);
-	option add_optional_argument(argument_setter_t t_setter, const_string_view t_argument_name);
+	option add_optional_argument(argument_pointer t_variable, const_string_view t_argument_name);
+	option add_optional_argument(multi_argument_pointer t_variable, const_string_view t_argument_name);
+	option add_optional_argument(argument_setter t_setter, const_string_view t_argument_name);
 
-	void add_positional_argument(argument_variable_t t_variable, const_string_view t_argument_name);
-	void add_positional_argument(multi_argument_variable_t t_variable, const_string_view t_argument_name);
-	void add_positional_argument(argument_setter_t t_setter, const_string_view t_argument_name, bool t_is_multi_argument = false);
+	void add_positional_argument(argument_pointer t_variable, const_string_view t_argument_name);
+	void add_positional_argument(multi_argument_pointer t_variable, const_string_view t_argument_name);
+	void add_positional_argument(argument_setter t_setter, const_string_view t_argument_name, bool t_is_multi_argument = false);
 
 	//! @brief Print the help message.
 	//! @param t_output_stream The output stream where the help message will be displayed.
@@ -149,7 +151,7 @@ private:
 	std::vector<positional_argument_info> m_positional_arguments;
 	std::vector<option_info> m_optional_arguments;
 	std::unordered_map<char, std::size_t> m_optional_arguments_by_short_option;
-	std::unordered_map<const_string_view, std::size_t> m_optional_arguments_by_long_option;
+	std::unordered_map<std::string, std::size_t> m_optional_arguments_by_long_option;
 };
 
 }

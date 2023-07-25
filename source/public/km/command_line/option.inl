@@ -63,11 +63,14 @@ option<State> option<State>::with_long_option(const_string_view t_long_option) &
 template<typename State>
 void option<State>::set_description(const_string_view t_description)
 {
+	using option_info = typename parser::option_info;
+
 	if (m_info_index >= m_parser.m_optional_arguments.size())
 	{
 		m_parser.m_error_stream << "Internal error: option info index is out of range." << std::endl;
 		return;
 	}
+
 	option_info& info = m_parser.m_optional_arguments[m_info_index];
 
 	info.description = to_std_string(t_description);
@@ -76,6 +79,8 @@ void option<State>::set_description(const_string_view t_description)
 template<typename State>
 void option<State>::set_short_option(char t_short_option)
 {
+	using option_info = typename parser::option_info;
+
 	if (m_info_index >= m_parser.m_optional_arguments.size())
 	{
 		m_parser.m_error_stream << "Internal error: option info index is out of range." << std::endl;
@@ -102,6 +107,8 @@ void option<State>::set_short_option(char t_short_option)
 template<typename State>
 void option<State>::set_long_option(const_string_view t_long_option)
 {
+	using option_info = typename parser::option_info;
+
 	if (m_info_index >= m_parser.m_optional_arguments.size())
 	{
 		m_parser.m_error_stream << "Internal error: option info index is out of range." << std::endl;
@@ -117,7 +124,7 @@ void option<State>::set_long_option(const_string_view t_long_option)
 	}
 
 	info.long_options.emplace_back(to_std_string(t_long_option));
-	auto const [it, successful] = m_parser.m_optional_arguments_by_long_option.try_emplace(to_string_view(info.long_options.back()), m_info_index);
+	auto const [it, successful] = m_parser.m_optional_arguments_by_long_option.try_emplace(info.long_options.back(), m_info_index);
 	if (!successful)
 	{
 		info.long_options.pop_back();

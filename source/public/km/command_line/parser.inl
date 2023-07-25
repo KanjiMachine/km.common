@@ -21,37 +21,48 @@
 namespace km::command_line
 {
 
-template<typename State>
-class parser<State>::argument_handler
+namespace detail_parser
 {
-public:
-	virtual ~argument_handler() {}
-	virtual bool handle(argument_handler_context& t_context, const_string_view t_value) = 0;
-};
 
 //! @brief Data structure passed to argument_handler::handle().
+//! @tparam State The parser's state type.
 template<typename State>
-struct parser<State>::argument_handler_context
+struct argument_handler_context
 {
 	//! @brief The output parameters.
 	State& out;
+
 	//! @brief The stream where to output error messages.
 	std::ostream& error_stream;
+
 	//! @brief Whether the help screen has been requested or not.
 	//! The help handler sets this flag to true when invoked.
 	bool help_requested = false;
 };
 
+//! @brief Interface for argument handlers.
+//! @tparam State The parser's state type.
 template<typename State>
-class parser<State>::flag_variable_handler : public parser<State>::argument_handler
+class argument_handler
 {
 public:
-	flag_variable_handler(flag_variable_t t_variable) :
-		m_variable(t_variable)
+	virtual ~argument_handler() {}
+	virtual bool handle(argument_handler_context<State>& t_context, const_string_view t_value) = 0;
+};
+
+template<typename State>
+class flag_pointer_handler : public argument_handler<State>
+{
+public:
+	using handler_type = typename parser<State>::flag_pointer;
+
+public:
+	flag_pointer_handler(handler_type t_variable) :
+		m_variable{ t_variable }
 	{
 	}
 
-	virtual bool handle(argument_handler_context& t_context, const_string_view /*t_argument*/) override
+	virtual bool handle(argument_handler_context<State>& t_context, const_string_view /*t_argument*/) override
 	{
 		if (m_variable == nullptr)
 		{
@@ -64,19 +75,22 @@ public:
 	}
 
 private:
-	flag_variable_t m_variable;
+	handler_type m_variable;
 };
 
 template<typename State>
-class parser<State>::multi_flag_variable_handler : public parser<State>::argument_handler
+class multi_flag_pointer_handler : public argument_handler<State>
 {
 public:
-	multi_flag_variable_handler(multi_flag_variable_t t_variable) :
-		m_variable(t_variable)
+	using handler_type = typename parser<State>::multi_flag_pointer;
+
+public:
+	multi_flag_pointer_handler(handler_type t_variable) :
+		m_variable{ t_variable }
 	{
 	}
 
-	virtual bool handle(argument_handler_context& t_context, const_string_view /*t_argument*/) override
+	virtual bool handle(argument_handler_context<State>& t_context, const_string_view /*t_argument*/) override
 	{
 		if (m_variable == nullptr)
 		{
@@ -89,19 +103,22 @@ public:
 	}
 
 private:
-	multi_flag_variable_t m_variable;
+	handler_type m_variable;
 };
 
 template<typename State>
-class parser<State>::flag_setter_handler : public parser<State>::argument_handler
+class flag_setter_handler : public argument_handler<State>
 {
 public:
-	flag_setter_handler(flag_setter_t t_setter) :
-		m_setter(t_setter)
+	using handler_type = typename parser<State>::flag_setter;
+
+public:
+	flag_setter_handler(handler_type t_setter) :
+		m_setter{ t_setter }
 	{
 	}
 
-	virtual bool handle(argument_handler_context& t_context, const_string_view /*t_argument*/) override
+	virtual bool handle(argument_handler_context<State>& t_context, const_string_view /*t_argument*/) override
 	{
 		if (m_setter == nullptr)
 		{
@@ -113,19 +130,22 @@ public:
 	}
 
 private:
-	flag_setter_t m_setter;
+	handler_type m_setter;
 };
 
 template<typename State>
-class parser<State>::argument_variable_handler : public parser<State>::argument_handler
+class argument_pointer_handler : public argument_handler<State>
 {
 public:
-	argument_variable_handler(argument_variable_t t_variable) :
-		m_variable(t_variable)
+	using handler_type = typename parser<State>::argument_pointer;
+
+public:
+	argument_pointer_handler(handler_type t_variable) :
+		m_variable{ t_variable }
 	{
 	}
 
-	virtual bool handle(argument_handler_context& t_context, const_string_view t_argument) override
+	virtual bool handle(argument_handler_context<State>& t_context, const_string_view t_argument) override
 	{
 		if (m_variable == nullptr)
 		{
@@ -138,19 +158,22 @@ public:
 	}
 
 private:
-	argument_variable_t m_variable;
+	handler_type m_variable;
 };
 
 template<typename State>
-class parser<State>::multi_argument_variable_handler : public parser<State>::argument_handler
+class multi_argument_pointer_handler : public argument_handler<State>
 {
 public:
-	multi_argument_variable_handler(multi_argument_variable_t t_variable) :
-		m_variable(t_variable)
+	using handler_type = typename parser<State>::multi_argument_pointer;
+
+public:
+	multi_argument_pointer_handler(handler_type t_variable) :
+		m_variable{ t_variable }
 	{
 	}
 
-	virtual bool handle(argument_handler_context& t_context, const_string_view t_argument) override
+	virtual bool handle(argument_handler_context<State>& t_context, const_string_view t_argument) override
 	{
 		if (m_variable == nullptr)
 		{
@@ -163,19 +186,22 @@ public:
 	}
 
 private:
-	multi_argument_variable_t m_variable;
+	handler_type m_variable;
 };
 
 template<typename State>
-class parser<State>::argument_setter_handler : public parser<State>::argument_handler
+class argument_setter_handler : public argument_handler<State>
 {
 public:
-	argument_setter_handler(argument_setter_t t_setter) :
-		m_setter(t_setter)
+	using handler_type = typename parser<State>::argument_setter;
+
+public:
+	argument_setter_handler(handler_type t_setter) :
+		m_setter{ t_setter }
 	{
 	}
 
-	virtual bool handle(argument_handler_context& t_context, const_string_view t_argument) override
+	virtual bool handle(argument_handler_context<State>& t_context, const_string_view t_argument) override
 	{
 		if (m_setter == nullptr)
 		{
@@ -187,19 +213,21 @@ public:
 	}
 
 private:
-	argument_setter_t m_setter;
+	handler_type m_setter;
 };
 
 template<typename State>
-class parser<State>::help_handler : public parser<State>::argument_handler
+class help_handler : public argument_handler<State>
 {
 public:
-	virtual bool handle(argument_handler_context& t_context, const_string_view /*t_argument*/) override
+	virtual bool handle(argument_handler_context<State>& t_context, const_string_view /*t_argument*/) override
 	{
 		t_context.help_requested = true;
 		return true;
 	}
 };
+
+}
 
 template<typename State>
 parser<State>::parser(const_string_view t_program_name, std::ostream& t_error_stream) :
@@ -283,7 +311,7 @@ template<typename State>
 option<State> parser<State>::add_help_option(help_option_settings t_settings)
 {
 	option_info info;
-	info.handler = std::make_unique<help_handler>();
+	info.handler = std::make_unique<detail_parser::help_handler<State>>();
 	m_optional_arguments.push_back(std::move(info));
 
 	option option{ *this, m_optional_arguments.size() - 1 };
@@ -300,67 +328,67 @@ option<State> parser<State>::add_help_option(help_option_settings t_settings)
 }
 
 template<typename State>
-option<State> parser<State>::add_optional_flag(flag_variable_t t_variable)
+option<State> parser<State>::add_optional_flag(flag_pointer t_variable)
 {
 	option_info info;
-	info.handler = std::make_unique<flag_variable_handler>(t_variable);
+	info.handler = std::make_unique<detail_parser::flag_pointer_handler<State>>(t_variable);
 	m_optional_arguments.push_back(std::move(info));
 	return option{ *this, m_optional_arguments.size() - 1 };
 }
 
 template<typename State>
-option<State> parser<State>::add_optional_flag(multi_flag_variable_t t_variable)
+option<State> parser<State>::add_optional_flag(multi_flag_pointer t_variable)
 {
 	option_info info;
-	info.handler = std::make_unique<multi_flag_variable_handler>(t_variable);
+	info.handler = std::make_unique<detail_parser::multi_flag_pointer_handler<State>>(t_variable);
 	m_optional_arguments.push_back(std::move(info));
 	return option{ *this, m_optional_arguments.size() - 1 };
 }
 
 template<typename State>
-option<State> parser<State>::add_optional_flag(flag_setter_t t_setter)
+option<State> parser<State>::add_optional_flag(flag_setter t_setter)
 {
 	option_info info;
-	info.handler = std::make_unique<flag_setter_handler>(t_setter);
+	info.handler = std::make_unique<detail_parser::flag_setter_handler<State>>(t_setter);
 	m_optional_arguments.push_back(std::move(info));
 	return option{ *this, m_optional_arguments.size() - 1 };
 }
 
 template<typename State>
-option<State> parser<State>::add_optional_argument(argument_variable_t t_variable, const_string_view t_argument_name)
-{
-	option_info info;
-	info.has_argument = true;
-	info.argument_name = to_std_string(t_argument_name);
-	info.handler = std::make_unique<argument_variable_handler>(t_variable);
-	m_optional_arguments.push_back(std::move(info));
-	return option{ *this, m_optional_arguments.size() - 1 };
-}
-
-template<typename State>
-option<State> parser<State>::add_optional_argument(multi_argument_variable_t t_variable, const_string_view t_argument_name)
+option<State> parser<State>::add_optional_argument(argument_pointer t_variable, const_string_view t_argument_name)
 {
 	option_info info;
 	info.has_argument = true;
 	info.argument_name = to_std_string(t_argument_name);
-	info.handler = std::make_unique<multi_argument_variable_handler>(t_variable);
+	info.handler = std::make_unique<detail_parser::argument_pointer_handler<State>>(t_variable);
 	m_optional_arguments.push_back(std::move(info));
 	return option{ *this, m_optional_arguments.size() - 1 };
 }
 
 template<typename State>
-option<State> parser<State>::add_optional_argument(argument_setter_t t_setter, const_string_view t_argument_name)
+option<State> parser<State>::add_optional_argument(multi_argument_pointer t_variable, const_string_view t_argument_name)
 {
 	option_info info;
 	info.has_argument = true;
 	info.argument_name = to_std_string(t_argument_name);
-	info.handler = std::make_unique<argument_setter_handler>(t_setter);
+	info.handler = std::make_unique<detail_parser::multi_argument_pointer_handler<State>>(t_variable);
 	m_optional_arguments.push_back(std::move(info));
 	return option{ *this, m_optional_arguments.size() - 1 };
 }
 
 template<typename State>
-void parser<State>::add_positional_argument(argument_variable_t t_variable, const_string_view t_argument_name)
+option<State> parser<State>::add_optional_argument(argument_setter t_setter, const_string_view t_argument_name)
+{
+	option_info info;
+	info.has_argument = true;
+	info.argument_name = to_std_string(t_argument_name);
+	info.handler = std::make_unique<detail_parser::argument_setter_handler<State>>(t_setter);
+	m_optional_arguments.push_back(std::move(info));
+	return option{ *this, m_optional_arguments.size() - 1 };
+}
+
+template<typename State>
+void parser<State>::add_positional_argument(argument_pointer t_variable, const_string_view t_argument_name)
 {
 	if (!can_add_positional_argument())
 	{
@@ -370,12 +398,12 @@ void parser<State>::add_positional_argument(argument_variable_t t_variable, cons
 
 	positional_argument_info info;
 	info.argument_name = to_std_string(t_argument_name);
-	info.handler = std::make_unique<argument_variable_handler>(t_variable);
+	info.handler = std::make_unique<detail_parser::argument_pointer_handler<State>>(t_variable);
 	m_positional_arguments.push_back(std::move(info));
 }
 
 template<typename State>
-void parser<State>::add_positional_argument(multi_argument_variable_t t_variable, const_string_view t_argument_name)
+void parser<State>::add_positional_argument(multi_argument_pointer t_variable, const_string_view t_argument_name)
 {
 	if (!can_add_positional_argument())
 	{
@@ -386,12 +414,12 @@ void parser<State>::add_positional_argument(multi_argument_variable_t t_variable
 	positional_argument_info info;
 	info.argument_name = to_std_string(t_argument_name);
 	info.is_multi_argument = true;
-	info.handler = std::make_unique<multi_argument_variable_handler>(t_variable);
+	info.handler = std::make_unique<detail_parser::multi_argument_pointer_handler<State>>(t_variable);
 	m_positional_arguments.push_back(std::move(info));
 }
 
 template<typename State>
-void parser<State>::add_positional_argument(argument_setter_t t_setter, const_string_view t_argument_name, bool t_is_multi_argument)
+void parser<State>::add_positional_argument(argument_setter t_setter, const_string_view t_argument_name, bool t_is_multi_argument)
 {
 	if (!can_add_positional_argument())
 	{
@@ -402,7 +430,7 @@ void parser<State>::add_positional_argument(argument_setter_t t_setter, const_st
 	positional_argument_info info;
 	info.argument_name = to_std_string(t_argument_name);
 	info.is_multi_argument = t_is_multi_argument;
-	info.handler = std::make_unique<argument_setter_handler>(t_setter);
+	info.handler = std::make_unique<detail_parser::argument_setter_handler<State>>(t_setter);
 	m_positional_arguments.push_back(std::move(info));
 }
 
@@ -691,9 +719,9 @@ parse_result parser<State>::_parse(State& t_parser_state, span<const_string_view
 		parse_only_positional_arguments
 	} state = _state::parse_any;
 
-	argument_handler_context context{ t_parser_state, m_error_stream, false };
+	detail_parser::argument_handler_context<State> context{ t_parser_state, m_error_stream, false };
 
-	std::deque<std::reference_wrapper<argument_handler>> optional_arguments;
+	std::deque<std::reference_wrapper<detail_parser::argument_handler<State>>> optional_arguments;
 	std::size_t current_positional_argument_index = 0;
 	bool current_positional_argument_is_multi_argument = false;
 
@@ -715,7 +743,7 @@ parse_result parser<State>::_parse(State& t_parser_state, span<const_string_view
 				{
 					// Long option.
 					std::size_t const long_option_name_end_offset = argument.find_first_of('=', 2);
-					const_string_view const long_option = argument.substring(2, long_option_name_end_offset - 2);
+					std::string const long_option = to_std_string(argument.substring(2, long_option_name_end_offset - 2));
 					auto const it = m_optional_arguments_by_long_option.find(long_option);
 					if (it == m_optional_arguments_by_long_option.cend())
 					{
@@ -834,7 +862,7 @@ parse_result parser<State>::_parse(State& t_parser_state, span<const_string_view
 			}
 
 			// Call the first handler in the list.
-			argument_handler& handler = optional_arguments.front();
+			detail_parser::argument_handler<State>& handler = optional_arguments.front();
 			optional_arguments.pop_front();
 			if (!handler.handle(context, argument))
 			{
