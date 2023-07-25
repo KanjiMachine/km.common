@@ -12,21 +12,25 @@
 #include <string>
 #include <type_traits>
 
+#include "traits.h"
+
 namespace km
 {
 
-//! @brief Constexpr variant of std::strcmp.
+//! @brief Constexpr variant of std::strcmp that works with every char type.
 //! @param t_left The first string.
 //! @param t_right The second string.
 //! @return 0 if the two strings are equal, or the difference (as unsigned char) between the first char that differs in the first and second string.
-constexpr int strcmp(char const* t_left, char const* t_right) noexcept;
+template<typename T, typename = std::enable_if_t<traits::is_char_type_v<T>>>
+constexpr int strcmp(T const* t_left, T const* t_right) noexcept;
 
-//! @brief Constexpr variant of std::strncmp.
+//! @brief Constexpr variant of std::strncmp that works with every char type.
 //! @param t_left The first string.
 //! @param t_right The second string.
 //! @param t_max_length The maximum amount of characters to compare.
 //! @return 0 if the two strings are equal, or the difference (as unsigned char) between the first char that differs in the first and second string.
-constexpr int strncmp(char const* t_left, char const* t_right, std::size_t t_max_length) noexcept;
+template<typename T, typename = std::enable_if_t<traits::is_char_type_v<T>>>
+constexpr int strncmp(T const* t_left, T const* t_right, std::size_t t_max_length) noexcept;
 
 //! @brief Constexpr variant of strcasecmp (case-insensitive strcmp, POSIX standard).
 //! @param t_left The first string.
@@ -41,34 +45,31 @@ constexpr int strcasecmp(char const* t_left, char const* t_right) noexcept;
 //! @return 0 if the two strings are equal (case-insensitive), or the difference (as unsigned char) between the first char that differs in the first and second string.
 constexpr int strncasecmp(char const* t_left, char const* t_right, std::size_t t_max_length) noexcept;
 
-//! @brief Constexpr variant of std::strlen.
+//! @brief Constexpr variant of std::strlen that works with every char type.
 //! @param t_string The string.
 //! @return The length of t_string.
-constexpr std::size_t strlen(char const* t_string) noexcept;
+template<typename T, typename = std::enable_if_t<traits::is_char_type_v<T>>>
+constexpr std::size_t strlen(T const* t_string) noexcept;
 
-//! @brief Constexpr variant of std::strnlen.
+//! @brief Constexpr variant of std::strnlen that works with every char type.
 //! @param t_string The string.
 //! @param t_max_length The string's maximum length.
 //! @return The length of t_string or t_max_length if the string is not null-terminated.
-constexpr std::size_t strnlen(const char* t_string, std::size_t t_max_length) noexcept;
+template<typename T, typename = std::enable_if_t<traits::is_char_type_v<T>>>
+constexpr std::size_t strnlen(T const* t_string, std::size_t t_max_length) noexcept;
 
-//! @brief Constexpr variant of std::wcslen.
-//! @param t_string The string.
-//! @return The length of t_string.
-constexpr std::size_t wcslen(wchar_t const* t_string) noexcept;
-
-//! @brief Constexpr variant of std::isspace that is locale-independent.
-//! @param t_ch The char to check.
+//! @brief Locale-independent constexpr variant of std::isspace.
+//! @param t_ch The char to check (char only).
 //! @return A non-zero value if t_ch is a whitespace character, 0 otherwise.
 constexpr int isspace(int t_ch) noexcept;
 
-//! @brief Constexpr variant of std::toupper that is locale-independent.
-//! @param t_ch The char to convert.
+//! @brief Locale-independent constexpr variant of std::toupper.
+//! @param t_ch The char to convert (char only).
 //! @return The uppercase variant of t_ch.
 constexpr int toupper(int t_ch) noexcept;
 
-//! @brief Constexpr variant of std::tolower that is locale-independent.
-//! @param t_ch The char to convert.
+//! @brief Locale-independent constexpr variant of std::tolower.
+//! @param t_ch The char to convert (char only).
 //! @return The lowercase variant of t_ch.
 constexpr int tolower(int t_ch) noexcept;
 

@@ -70,6 +70,8 @@ constexpr bool is_not_undetermined(tri_state t_value) noexcept
 	return t_value != tri_state::undetermined_value;
 }
 
+#if !KM_COMMON_DISABLE_COMPILE_TIME_TESTS
+
 // Compile-time tests for the tri_state API.
 
 // is_false
@@ -132,5 +134,7 @@ static_assert(is_true(tri_state::true_value || tri_state::undetermined_value), "
 static_assert(is_undetermined(tri_state::undetermined_value || tri_state::false_value), "km::tri_state operator|| is not correct.");
 static_assert(is_true(tri_state::undetermined_value || tri_state::true_value), "km::tri_state operator|| is not correct.");
 static_assert(is_undetermined(tri_state::undetermined_value || tri_state::undetermined_value), "km::tri_state operator|| is not correct.");
+
+#endif
 
 }

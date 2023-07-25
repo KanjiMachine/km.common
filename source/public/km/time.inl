@@ -140,6 +140,8 @@ struct impl
 		return ((t_doy * 5) + 2) / 153;
 	}
 
+#if !KM_COMMON_DISABLE_COMPILE_TIME_TESTS
+
 	//! @brief Perform a test of the month_to_doy() and doy_to_month() functions, in order to make sure that it gives the correct results for every valid input.
 	//! This function throws upon failure, which makes compilation fail if it's constant evaluated (e.g. in a static_assert).
 	static constexpr bool test_month_doy_conversion()
@@ -168,6 +170,8 @@ struct impl
 		return true;
 	}
 	static_assert(test_month_doy_conversion(), "DayOfYear <=> Month conversion is broken.");
+
+#endif
 
 	//! @brief Data structure that represents a time point split into its parts.
 	struct parts

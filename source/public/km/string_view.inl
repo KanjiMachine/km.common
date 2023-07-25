@@ -33,7 +33,7 @@ constexpr basic_string_view<T, Traits>::basic_string_view(pointer t_string, size
 template<typename T, typename Traits>
 template<std::size_t Length>
 constexpr basic_string_view<T, Traits>::basic_string_view(T(&t_string)[Length]) noexcept :
-	base{ t_string, Length - 1 }
+	base{ t_string, strnlen(t_string, Length) }
 {
 }
 

@@ -15,11 +15,12 @@
 namespace km
 {
 
-constexpr int strcmp(char const* t_left, char const* t_right) noexcept
+template<typename T, typename>
+constexpr int strcmp(T const* t_left, T const* t_right) noexcept
 {
 	while (*t_left || *t_right)
 	{
-		int const diff = static_cast<unsigned char>(*t_left) - static_cast<unsigned char>(*t_right);
+		int const diff = (int)(*t_left) - (int)(*t_right);
 		if (diff != 0)
 		{
 			return diff;
@@ -32,11 +33,12 @@ constexpr int strcmp(char const* t_left, char const* t_right) noexcept
 	return 0;
 }
 
-constexpr int strncmp(char const* t_left, char const* t_right, std::size_t t_max_length) noexcept
+template<typename T, typename>
+constexpr int strncmp(T const* t_left, T const* t_right, std::size_t t_max_length) noexcept
 {
-	while ((t_max_length > 0) && (*t_left || *t_right))
+	while (t_max_length && (*t_left || *t_right))
 	{
-		int const diff = static_cast<unsigned char>(*t_left) - static_cast<unsigned char>(*t_right);
+		int const diff = (int)(*t_left) - (int)(*t_right);
 		if (diff != 0)
 		{
 			return diff;
@@ -54,7 +56,7 @@ constexpr int strcasecmp(char const* t_left, char const* t_right) noexcept
 {
 	while (*t_left || *t_right)
 	{
-		int const diff = toupper(static_cast<unsigned char>(*t_left)) - toupper(static_cast<unsigned char>(*t_right));
+		int const diff = toupper(static_cast<int>(*t_left)) - toupper(static_cast<int>(*t_right));
 		if (diff != 0)
 		{
 			return diff;
@@ -71,7 +73,7 @@ constexpr int strncasecmp(char const* t_left, char const* t_right, std::size_t t
 {
 	while ((t_max_length > 0) && (*t_left || *t_right))
 	{
-		int const diff = toupper(static_cast<unsigned char>(*t_left)) - toupper(static_cast<unsigned char>(*t_right));
+		int const diff = toupper(static_cast<int>(*t_left)) - toupper(static_cast<int>(*t_right));
 		if (diff != 0)
 		{
 			return diff;
@@ -85,9 +87,10 @@ constexpr int strncasecmp(char const* t_left, char const* t_right, std::size_t t
 	return 0;
 }
 
-constexpr std::size_t strlen(char const* t_string) noexcept
+template<typename T, typename>
+constexpr std::size_t strlen(T const* t_string) noexcept
 {
-	char const* end = t_string;
+	T const* end = t_string;
 	while (*end)
 	{
 		++end;
@@ -95,9 +98,10 @@ constexpr std::size_t strlen(char const* t_string) noexcept
 	return end - t_string;
 }
 
-constexpr std::size_t strnlen(const char* t_string, std::size_t t_max_length) noexcept
+template<typename T, typename>
+constexpr std::size_t strnlen(T const* t_string, std::size_t t_max_length) noexcept
 {
-	char const* end = t_string;
+	T const* end = t_string;
 	while (t_max_length && *end)
 	{
 		++end;
@@ -106,26 +110,15 @@ constexpr std::size_t strnlen(const char* t_string, std::size_t t_max_length) no
 	return end - t_string;
 }
 
-constexpr std::size_t wcslen(wchar_t const* t_string) noexcept
-{
-	wchar_t const* end = t_string;
-	while (*end)
-	{
-		++end;
-	}
-	return end - t_string;
-}
-
 constexpr int isspace(int t_ch) noexcept
 {
-	auto const c = (unsigned char)t_ch;
 	return
-		(c == ' ') || // Space (0x20)
-		(c == '\f') || // Form feed (0x0c)
-		(c == '\n') || // Line feed (0x0a)
-		(c == '\r') || // Carriage return (0x0d)
-		(c == '\t') || // Horizontal tab (0x09)
-		(c == '\v'); // Vertical tab (0x0b)
+		(t_ch == ' ') || // Space (0x20)
+		(t_ch == '\f') || // Form feed (0x0c)
+		(t_ch == '\n') || // Line feed (0x0a)
+		(t_ch == '\r') || // Carriage return (0x0d)
+		(t_ch == '\t') || // Horizontal tab (0x09)
+		(t_ch == '\v'); // Vertical tab (0x0b)
 }
 
 constexpr int toupper(int t_ch) noexcept
