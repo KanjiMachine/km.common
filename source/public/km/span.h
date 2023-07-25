@@ -143,13 +143,28 @@ public:
 	//! @return A pointer to the first element of the range.
 	constexpr pointer get_data() const noexcept;
 
+	//! @brief Get a pointer to the first element of the range represented by this span.
+	//! This method exists in order to provide compatibility with std::span (C++20) and other STL containers.
+	//! @return A pointer to the first element of the range.
+	constexpr pointer data() const noexcept;
+
 	//! @brief Get the size of the range represented by this span.
 	//! @return The size of the range.
 	constexpr size_type get_size() const noexcept;
 
+	//! @brief Get the size of the range represented by this span.
+	//! This method exists in order to provide compatibility with std::span (C++20) and other STL containers.
+	//! @return The size of the range.
+	constexpr size_type size() const noexcept;
+
 	//! @brief Check if the range represented by this span is empty or not.
 	//! @return true if the span is empty; false otherwise.
 	constexpr bool is_empty() const noexcept;
+
+	//! @brief Check if the range represented by this span is empty or not.
+	//! This method exists in order to provide compatibility with std::span (C++20) and other STL containers.
+	//! @return true if the span is empty; false otherwise.
+	constexpr bool empty() const noexcept;
 
 	//! @brief Swap this span object with another one of the same type.
 	//! @param t_other The span object to swap with.
@@ -178,50 +193,6 @@ void swap(span_iterator<T>& t_left, span_iterator<T>& t_right) noexcept;
 //! @param t_right The second span object.
 template<typename T>
 void swap(span<T>& t_left, span<T>& t_right) noexcept;
-
-//! @brief ADL overload for std::begin() that provides compatibility with STL containers and range-based for loop.
-template<typename T>
-constexpr typename span<T>::iterator begin(span<T> const& t_container) noexcept;
-
-//! @brief ADL overload for std::end() that provides compatibility with STL containers and range-based for loop.
-template<typename T>
-constexpr typename span<T>::iterator end(span<T> const& t_container) noexcept;
-
-//! @brief ADL overload for std::cbegin() that provides compatibility with STL containers.
-template<typename T>
-constexpr typename span<T>::const_iterator cbegin(span<T> const& t_container) noexcept;
-
-//! @brief ADL overload for std::cend() that provides compatibility with STL containers.
-template<typename T>
-constexpr typename span<T>::const_iterator cend(span<T> const& t_container) noexcept;
-
-//! @brief ADL overload for std::rbegin() that provides compatibility with STL containers.
-template<typename T>
-constexpr typename span<T>::reverse_iterator rbegin(span<T> const& t_container) noexcept;
-
-//! @brief ADL overload for std::rend() that provides compatibility with STL containers.
-template<typename T>
-constexpr typename span<T>::reverse_iterator rend(span<T> const& t_container) noexcept;
-
-//! @brief ADL overload for std::crbegin() that provides compatibility with STL containers.
-template<typename T>
-constexpr typename span<T>::const_reverse_iterator crbegin(span<T> const& t_container) noexcept;
-
-//! @brief ADL overload for std::crend() that provides compatibility with STL containers.
-template<typename T>
-constexpr typename span<T>::const_reverse_iterator crend(span<T> const& t_container) noexcept;
-
-//! @brief ADL overload for std::size() that provides compatibility with STL containers.
-template<typename T>
-constexpr typename span<T>::size_type size(span<T> const& t_container) noexcept;
-
-//! @brief ADL overload for std::empty() that provides compatibility with STL containers.
-template<typename T>
-constexpr bool empty(span<T> const& t_container) noexcept;
-
-//! @brief ADL overload for std::data() that provides compatibility with STL containers.
-template<typename T>
-constexpr typename span<T>::pointer data(span<T> const& t_container) noexcept;
 
 }
 

@@ -61,7 +61,10 @@ constexpr span_iterator<T>& span_iterator<T>::operator=(span_iterator t_other) n
 template<typename T>
 constexpr bool span_iterator<T>::operator==(span_iterator t_other) const noexcept
 {
-	return (m_end - m_current) == (t_other.m_end - t_other.m_current);
+	// Either they're both end iterators or they're both valid iterators to the same element.
+	std::ptrdiff_t const diff = m_end - m_current;
+	std::ptrdiff_t const other_diff = t_other.m_end - t_other.m_current;
+	return (diff == other_diff) && ((m_end == t_other.m_end) || (diff == 0));
 }
 
 template<typename T>
@@ -232,15 +235,33 @@ constexpr typename span<T>::pointer span<T>::get_data() const noexcept
 }
 
 template<typename T>
+constexpr typename span<T>::pointer span<T>::data() const noexcept
+{
+	return get_data();
+}
+
+template<typename T>
 constexpr typename span<T>::size_type span<T>::get_size() const noexcept
 {
 	return m_size;
 }
 
 template<typename T>
+constexpr typename span<T>::size_type span<T>::size() const noexcept
+{
+	return get_size();
+}
+
+template<typename T>
 constexpr bool span<T>::is_empty() const noexcept
 {
 	return (m_size == 0);
+}
+
+template<typename T>
+constexpr bool span<T>::empty() const noexcept
+{
+	return is_empty();
 }
 
 template<typename T>
@@ -274,72 +295,6 @@ template<typename T>
 void swap(span<T>& t_left, span<T>& t_right) noexcept
 {
 	t_left.swap(t_right);
-}
-
-template<typename T>
-constexpr typename span<T>::iterator begin(span<T> const& t_container) noexcept
-{
-	return t_container.begin();
-}
-
-template<typename T>
-constexpr typename span<T>::iterator end(span<T> const& t_container) noexcept
-{
-	return t_container.end();
-}
-
-template<typename T>
-constexpr typename span<T>::const_iterator cbegin(span<T> const& t_container) noexcept
-{
-	return t_container.cbegin();
-}
-
-template<typename T>
-constexpr typename span<T>::const_iterator cend(span<T> const& t_container) noexcept
-{
-	return t_container.cend();
-}
-
-template<typename T>
-constexpr typename span<T>::reverse_iterator rbegin(span<T> const& t_container) noexcept
-{
-	return t_container.rbegin();
-}
-
-template<typename T>
-constexpr typename span<T>::reverse_iterator rend(span<T> const& t_container) noexcept
-{
-	return t_container.rend();
-}
-
-template<typename T>
-constexpr typename span<T>::const_reverse_iterator crbegin(span<T> const& t_container) noexcept
-{
-	return t_container.crbegin();
-}
-
-template<typename T>
-constexpr typename span<T>::const_reverse_iterator crend(span<T> const& t_container) noexcept
-{
-	return t_container.crend();
-}
-
-template<typename T>
-constexpr std::size_t size(span<T> const& t_container) noexcept
-{
-	return t_container.get_size();
-}
-
-template<typename T>
-constexpr bool empty(span<T> const& t_container) noexcept
-{
-	return t_container.is_empty();
-}
-
-template<typename T>
-constexpr typename span<T>::pointer data(span<T> const& t_container) noexcept
-{
-	return t_container.get_data();
 }
 
 }
