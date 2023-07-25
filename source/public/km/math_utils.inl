@@ -28,11 +28,11 @@ constexpr T sum_no_overflow(T t_a, T t_b)
 		if constexpr (std::is_unsigned_v<T>)
 		{
 			// With unsigned it's always overflow.
-			return std::numeric_limits<T>::max();
+			result = std::numeric_limits<T>::max();
 		}
 		else
 		{
-			return (t_b >= 0) ? std::numeric_limits<T>::max() : std::numeric_limits<T>::min();
+			result = (t_b >= 0) ? std::numeric_limits<T>::max() : std::numeric_limits<T>::min();
 		}
 	}
 	return result;
@@ -98,11 +98,11 @@ constexpr T diff_no_overflow(T t_a, T t_b)
 		if constexpr (std::is_unsigned_v<T>)
 		{
 			// With unsigned it's always underflow.
-			return std::numeric_limits<T>::min();
+			result = std::numeric_limits<T>::min();
 		}
 		else
 		{
-			return (t_b >= 0) ? std::numeric_limits<T>::min() : std::numeric_limits<T>::max();
+			result = (t_b >= 0) ? std::numeric_limits<T>::min() : std::numeric_limits<T>::max();
 		}
 	}
 	return result;
