@@ -106,6 +106,12 @@ constexpr T euclidean_div(T t_a, T t_b) noexcept;
 template<typename T, typename = std::enable_if_t<std::is_integral_v<T>>>
 constexpr T euclidean_mod(T t_a, T t_b) noexcept;
 
+//! @brief Check if a number is a power of 2 or not.
+//! @param t_value The numeric value to check.
+//! @return true if it's a power of 2; false otherwise.
+template<typename T, typename = std::enable_if_t<std::is_unsigned_v<T>>>
+constexpr bool is_power_of_2(T t_value) noexcept;
+
 //! @brief Convert an unsigned number to a signed one by re-interpreting its bit representation.
 //! This function acts as a replacement for std::bit_cast<> (C++20) with integer numbers from unsigned to signed.
 //! @param t_value The unsigned value to convert.

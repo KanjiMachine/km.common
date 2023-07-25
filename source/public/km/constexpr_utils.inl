@@ -184,6 +184,12 @@ constexpr T euclidean_mod(T t_a, T t_b) noexcept
 }
 
 template<typename T, typename>
+constexpr bool is_power_of_2(T t_value) noexcept
+{
+	return (t_value != 0) && ((t_value & (t_value - 1)) == 0);
+}
+
+template<typename T, typename>
 constexpr std::make_signed_t<T> as_signed(T t_value) noexcept
 {
 	using signed_t = std::make_signed_t<T>;

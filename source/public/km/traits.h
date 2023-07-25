@@ -15,24 +15,14 @@
 namespace km::traits
 {
 
-//! @brief Check if a number is a power of 2 or not.
-//! This function can be used in constant evaluation.
-//! @param t_value The numeric value to check.
-//! @return true if it's a power of 2; false otherwise.
-template<typename T, typename = std::enable_if_t<std::is_unsigned_v<T>>>
-constexpr bool is_power_of_2(T t_value)
-{
-	return (t_value != 0) && ((t_value & (t_value - 1)) == 0);
-}
-
-//! Replacement of std::type_identity (C++20).
+//! @brief Replacement of std::type_identity (C++20).
 template<typename T>
 struct type_identity
 {
 	using type = T;
 };
 
-//! Replacement of std::type_identity_t (C++20).
+//! @brief Replacement of std::type_identity_t (C++20).
 template<typename T>
 using type_identity_t = typename type_identity<T>::type;
 
@@ -94,26 +84,21 @@ constexpr bool only_one_v = only_one<Traits...>::value;
 
 //! @brief Trait class that checks if a type belongs to a types list.
 //! @tparam T The type to check.
-//! @tparam U The head of the types list.
-//! @tparam ...OtherTypes The rest of the types list.
-template<typename T, typename U, typename ...OtherTypes>
-struct is_any_of {};
+//! @tparam ...Types The types list.
+template<typename T, typename ...Types>
+struct is_any_of : std::false_type {};
 
-template<typename T, typename U>
-struct is_any_of<T, U> : std::is_same<T, U> {};
+template<typename T, typename ...Types>
+struct is_any_of<T, T, Types...> : std::true_type {};
 
-template<typename T, typename U, typename V, typename ...OtherTypes>
-struct is_any_of<T, U, V, OtherTypes...> : std::disjunction<
-	std::is_same<T, U>,
-	is_any_of<T, V, OtherTypes...>
-> {};
+template<typename T, typename FirstType, typename ...OtherTypes>
+struct is_any_of<T, FirstType, OtherTypes...> : is_any_of<T, OtherTypes...> {};
 
 //! @brief Compile-time constant equal to true if a type belongs to a list of types.
 //! @tparam T The type to check.
-//! @tparam U The head of the list of types.
-//! @tparam ...OtherTypes The rest of the list of types.
-template<typename T, typename U, typename... OtherTypes>
-constexpr bool is_any_of_v = is_any_of<T, U, OtherTypes...>::value;
+//! @tparam ...Types The types list.
+template<typename T, typename ...Types>
+constexpr bool is_any_of_v = is_any_of<T, Types...>::value;
 
 //! @brief Trait class that provides the index of the first occurrence of a type in a list of types.
 //! If the type is not in the list, then a compile-time error occurs.
@@ -122,15 +107,14 @@ constexpr bool is_any_of_v = is_any_of<T, U, OtherTypes...>::value;
 template<typename T, typename ...Types>
 struct index_of
 {
-	// Triggered only in case of empty list.
-	static_assert(std::is_same_v<T, T>, "T is not in the provided list of types.");
+	static_assert(static_error_v<T>, "The type is not in the list.");
 };
 
+template<typename T, typename ...Types>
+struct index_of<T, T, Types...> : std::integral_constant<std::size_t, 0> {};
+
 template<typename T, typename FirstType, typename ...OtherTypes>
-struct index_of<T, FirstType, OtherTypes...> : std::integral_constant<
-	std::size_t,
-	std::is_same_v<T, FirstType> ? 0 : (1 + index_of<T, OtherTypes...>::value)
-> {};
+struct index_of<T, FirstType, OtherTypes...> : std::integral_constant<std::size_t, 1 + index_of<T, OtherTypes...>::value> {};
 
 //! @brief Compile-time constant that equals to the index of the first occurrence of a type in a list of types.
 //! If the type is not in the list, then a compile-time error occurs.
@@ -143,19 +127,22 @@ static constexpr std::size_t index_of_v = index_of<T, Types...>::value;
 //! @tparam Index The index of the type in the list.
 //! @tparam ...Types The list of types.
 template<std::size_t Index, typename ...Types>
-struct type_at {};
+struct type_at
+{
+	static_assert(static_error_v<std::integral_constant<std::size_t, Index>>, "Index is out of range.");
+};
 
 template<typename FirstType, typename ...OtherTypes>
-struct type_at<0, FirstType, OtherTypes...>
-{
-	using type = FirstType;
-};
+struct type_at<0, FirstType, OtherTypes...> : type_identity<FirstType> {};
 
 template<std::size_t Index, typename FirstType, typename ...OtherTypes>
-struct type_at<Index, FirstType, OtherTypes...>
-{
-	using type = type_at<Index - 1, OtherTypes...>;
-};
+struct type_at<Index, FirstType, OtherTypes...> : type_at<Index - 1, OtherTypes...> {};
+
+//! @brief Typedef for the type at a specific index in a list of types.
+//! @tparam Index The index of the type in the list.
+//! @tparam ...Types The list of types.
+template<std::size_t Index, typename ...Types>
+using type_at_t = typename type_at<Index, Types...>::type;
 
 //! @brief Trait class that tells whether a type is convertible to another type only by adding cv (const/volatile) qualifiers.
 //! @tparam T The type to convert from.
@@ -180,16 +167,61 @@ struct type_list
 	//! @brief The length of this type list.
 	static constexpr std::size_t size = sizeof...(Types);
 
+	//! @brief km::traits::is_any_of for this type list.
+	//! @tparam T The type to check.
+	template<typename T>
+	using contains = is_any_of<T, Types...>;
+
+	//! @brief km::traits::is_any_of_v for this type list.
+	//! @tparam T The type to check.
+	template<typename T>
+	static constexpr bool contains_v = contains<T>::value;
+
+	//! @brief km::traits::index_of for this type list.
+	//! @tparam T The type to get the index of.
+	template<typename T>
+	using index_of = traits::index_of<T, Types...>;
+
 	//! @brief km::traits::index_of_v for this type list.
 	//! @tparam T The type to get the index of.
 	template<typename T>
-	static constexpr bool index_of_v = index_of<T, Types...>::value;
+	static constexpr bool index_of_v = index_of<T>::value;
 
 	//! @brief km::traits::type_at for this type list.
 	//! @tparam Index The index of the type.
 	template<std::size_t Index>
-	using type_at_t = typename type_at<Index, Types...>::type;
+	using type_at = traits::type_at<Index, Types...>;
+
+	//! @brief km::traits::type_at_t for this type list.
+	//! @tparam Index The index of the type.
+	template<std::size_t Index>
+	using type_at_t = typename type_at<Index>::type;
+
+	//! @brief Trait class that builds a new type list by appending the given list of types to this list.
+	//! @tparam ...OtherTypes The types to append.
+	template<typename ...OtherTypes>
+	using append = type_identity<type_list<Types..., OtherTypes...>>;
+
+	//! @brief Typedef for the type list obtained by appending the given list of types to this list.
+	//! @tparam ...OtherTypes The types to append.
+	template<typename ...OtherTypes>
+	using append_t = typename append<OtherTypes...>::type;
 };
+
+//! @brief Trait class that combines 2 type lists into one.
+//! @tparam T The first type list.
+//! @tparam U The second type list.
+template<typename T, typename U>
+struct concat_type_lists {};
+
+template<typename ...FirstListTypes, typename ...SecondListTypes>
+struct concat_type_lists<type_list<FirstListTypes...>, type_list<SecondListTypes...>> : type_list<FirstListTypes...>::append<SecondListTypes...> {};
+
+//! @brief Typedef for the concatenation of 2 type lists.
+//! @tparam T The first type list.
+//! @tparam U The second type list.
+template<typename T, typename U>
+using concat_type_lists_t = typename concat_type_lists<T, U>::type;
 
 //! @brief Trait class that extracts the return type and argument types from a pointer-to-function type.
 //! @tparam T The pointer-to-function type.
@@ -229,10 +261,6 @@ struct member_function_traits<ReturnValue(Object::*)(Args...)>
 	using return_type = ReturnValue;
 	using argument_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
-	static constexpr bool object_is_const = false;
-	static constexpr bool object_is_volatile = false;
-	static constexpr bool object_is_reference = false;
-	static constexpr bool object_is_rvalue_reference = false;
 };
 
 template<typename Object, typename ReturnValue, typename ...Args>
@@ -243,10 +271,6 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) const>
 	using return_type = ReturnValue;
 	using argument_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
-	static constexpr bool object_is_const = true;
-	static constexpr bool object_is_volatile = false;
-	static constexpr bool object_is_reference = false;
-	static constexpr bool object_is_rvalue_reference = false;
 };
 
 template<typename Object, typename ReturnValue, typename ...Args>
@@ -257,10 +281,6 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) volatile>
 	using return_type = ReturnValue;
 	using argument_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
-	static constexpr bool object_is_const = false;
-	static constexpr bool object_is_volatile = true;
-	static constexpr bool object_is_reference = false;
-	static constexpr bool object_is_rvalue_reference = false;
 };
 
 template<typename Object, typename ReturnValue, typename ...Args>
@@ -271,10 +291,6 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) const volatile>
 	using return_type = ReturnValue;
 	using argument_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
-	static constexpr bool object_is_const = true;
-	static constexpr bool object_is_volatile = true;
-	static constexpr bool object_is_reference = false;
-	static constexpr bool object_is_rvalue_reference = false;
 };
 
 template<typename Object, typename ReturnValue, typename ...Args>
@@ -285,10 +301,6 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) &>
 	using return_type = ReturnValue;
 	using argument_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
-	static constexpr bool object_is_const = false;
-	static constexpr bool object_is_volatile = false;
-	static constexpr bool object_is_reference = true;
-	static constexpr bool object_is_rvalue_reference = false;
 };
 
 template<typename Object, typename ReturnValue, typename ...Args>
@@ -299,10 +311,6 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) const&>
 	using return_type = ReturnValue;
 	using argument_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
-	static constexpr bool object_is_const = true;
-	static constexpr bool object_is_volatile = false;
-	static constexpr bool object_is_reference = true;
-	static constexpr bool object_is_rvalue_reference = false;
 };
 
 template<typename Object, typename ReturnValue, typename ...Args>
@@ -313,10 +321,6 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) volatile&>
 	using return_type = ReturnValue;
 	using argument_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
-	static constexpr bool object_is_const = false;
-	static constexpr bool object_is_volatile = true;
-	static constexpr bool object_is_reference = true;
-	static constexpr bool object_is_rvalue_reference = false;
 };
 
 template<typename Object, typename ReturnValue, typename ...Args>
@@ -327,10 +331,6 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) const volatile&>
 	using return_type = ReturnValue;
 	using argument_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
-	static constexpr bool object_is_const = true;
-	static constexpr bool object_is_volatile = true;
-	static constexpr bool object_is_reference = true;
-	static constexpr bool object_is_rvalue_reference = false;
 };
 
 template<typename Object, typename ReturnValue, typename ...Args>
@@ -341,10 +341,6 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) &&>
 	using return_type = ReturnValue;
 	using argument_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
-	static constexpr bool object_is_const = false;
-	static constexpr bool object_is_volatile = false;
-	static constexpr bool object_is_reference = true;
-	static constexpr bool object_is_rvalue_reference = true;
 };
 
 template<typename Object, typename ReturnValue, typename ...Args>
@@ -355,10 +351,6 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) const&&>
 	using return_type = ReturnValue;
 	using argument_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
-	static constexpr bool object_is_const = true;
-	static constexpr bool object_is_volatile = false;
-	static constexpr bool object_is_reference = true;
-	static constexpr bool object_is_rvalue_reference = true;
 };
 
 template<typename Object, typename ReturnValue, typename ...Args>
@@ -369,10 +361,6 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) volatile&&>
 	using return_type = ReturnValue;
 	using argument_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
-	static constexpr bool object_is_const = false;
-	static constexpr bool object_is_volatile = true;
-	static constexpr bool object_is_reference = true;
-	static constexpr bool object_is_rvalue_reference = true;
 };
 
 template<typename Object, typename ReturnValue, typename ...Args>
@@ -383,10 +371,6 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) const volatile&&>
 	using return_type = ReturnValue;
 	using argument_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
-	static constexpr bool object_is_const = true;
-	static constexpr bool object_is_volatile = true;
-	static constexpr bool object_is_reference = true;
-	static constexpr bool object_is_rvalue_reference = true;
 };
 
 //! @brief Trait class that checks whether the type is a pointer to non-member object or not.
