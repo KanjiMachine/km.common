@@ -67,7 +67,7 @@ void option<State>::set_description(const_string_view t_description)
 
 	if (m_info_index >= m_parser.m_optional_arguments.size())
 	{
-		m_parser.m_error_stream << "Internal error: option info index is out of range." << std::endl;
+		m_parser.m_error_stream << "Internal error: Option info index is out of range." << std::endl;
 		return;
 	}
 
@@ -83,7 +83,7 @@ void option<State>::set_short_option(char t_short_option)
 
 	if (m_info_index >= m_parser.m_optional_arguments.size())
 	{
-		m_parser.m_error_stream << "Internal error: option info index is out of range." << std::endl;
+		m_parser.m_error_stream << "Internal error: Option info index is out of range." << std::endl;
 		return;
 	}
 	option_info& info = m_parser.m_optional_arguments[m_info_index];
@@ -111,7 +111,7 @@ void option<State>::set_long_option(const_string_view t_long_option)
 
 	if (m_info_index >= m_parser.m_optional_arguments.size())
 	{
-		m_parser.m_error_stream << "Internal error: option info index is out of range." << std::endl;
+		m_parser.m_error_stream << "Internal error: Option info index is out of range." << std::endl;
 		return;
 	}
 	option_info& info = m_parser.m_optional_arguments[m_info_index];

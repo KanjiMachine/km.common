@@ -22,6 +22,8 @@ namespace km::command_line
 {
 template<typename State>
 class option;
+template<typename State>
+class positional_argument;
 }
 
 namespace km::command_line::detail_parser
@@ -60,10 +62,14 @@ class parser
 	static_assert(std::is_class_v<State>, "State must be of class type.");
 
 	friend class option<State>;
+	friend class positional_argument<State>;
 
 public:
 	//! @brief The option type associated to this parser type.
 	using option = option<State>;
+
+	//! @brief The positional argument type associated to this parser type.
+	using positional_argument = positional_argument<State>;
 
 	//! @brief Pointer type to a member variable that will store a single flag.
 	using flag_pointer = bool (State::*);
@@ -128,9 +134,13 @@ public:
 	option add_optional_argument(multi_argument_pointer t_variable, const_string_view t_argument_name);
 	option add_optional_argument(argument_setter t_setter, const_string_view t_argument_name);
 
-	void add_positional_argument(argument_pointer t_variable, const_string_view t_argument_name);
-	void add_positional_argument(multi_argument_pointer t_variable, const_string_view t_argument_name);
-	void add_positional_argument(argument_setter t_setter, const_string_view t_argument_name, bool t_is_multi_argument = false);
+	positional_argument add_positional_argument(argument_pointer t_variable, const_string_view t_argument_name);
+	positional_argument add_positional_argument(multi_argument_pointer t_variable, const_string_view t_argument_name);
+	positional_argument add_positional_argument(argument_setter t_setter, const_string_view t_argument_name, bool t_is_multi_argument = false);
+
+	//! @brief Print the help message on the configured help output stream.
+	//! If no help output stream has been set, then nothing happens.
+	void print_help() const;
 
 	//! @brief Print the help message.
 	//! @param t_output_stream The output stream where the help message will be displayed.

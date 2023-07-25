@@ -12,9 +12,11 @@
 #include <deque>
 #include <functional>
 #include <iomanip>
+#include <limits>
 #include <vector>
 
 #include "option.h"
+#include "positional_argument.h"
 #include "../constexpr_utils.h"
 #include "../span_utils.h"
 
@@ -278,9 +280,9 @@ parse_result parser<State>::parse(State& t_parser_state, span<const_string_view 
 	parse_result const result = _parse(t_parser_state, t_command_line_arguments);
 
 	// Print the help screen if explicitly requested or in case of failure (if enabled).
-	if (m_help_output_stream && ((result == parse_result::help) || ((result == parse_result::failure) && m_show_help_on_parse_failure)))
+	if ((result == parse_result::help) || ((result == parse_result::failure) && m_show_help_on_parse_failure))
 	{
-		print_help(*m_help_output_stream);
+		print_help();
 	}
 
 	return result;
@@ -308,7 +310,7 @@ parse_result parser<State>::parse(State& t_parser_state, char const* const* t_ar
 }
 
 template<typename State>
-option<State> parser<State>::add_help_option(help_option_settings t_settings)
+typename parser<State>::option parser<State>::add_help_option(help_option_settings t_settings)
 {
 	option_info info;
 	info.handler = std::make_unique<detail_parser::help_handler<State>>();
@@ -328,7 +330,7 @@ option<State> parser<State>::add_help_option(help_option_settings t_settings)
 }
 
 template<typename State>
-option<State> parser<State>::add_optional_flag(flag_pointer t_variable)
+typename parser<State>::option parser<State>::add_optional_flag(flag_pointer t_variable)
 {
 	option_info info;
 	info.handler = std::make_unique<detail_parser::flag_pointer_handler<State>>(t_variable);
@@ -337,7 +339,7 @@ option<State> parser<State>::add_optional_flag(flag_pointer t_variable)
 }
 
 template<typename State>
-option<State> parser<State>::add_optional_flag(multi_flag_pointer t_variable)
+typename parser<State>::option parser<State>::add_optional_flag(multi_flag_pointer t_variable)
 {
 	option_info info;
 	info.handler = std::make_unique<detail_parser::multi_flag_pointer_handler<State>>(t_variable);
@@ -346,7 +348,7 @@ option<State> parser<State>::add_optional_flag(multi_flag_pointer t_variable)
 }
 
 template<typename State>
-option<State> parser<State>::add_optional_flag(flag_setter t_setter)
+typename parser<State>::option parser<State>::add_optional_flag(flag_setter t_setter)
 {
 	option_info info;
 	info.handler = std::make_unique<detail_parser::flag_setter_handler<State>>(t_setter);
@@ -355,7 +357,7 @@ option<State> parser<State>::add_optional_flag(flag_setter t_setter)
 }
 
 template<typename State>
-option<State> parser<State>::add_optional_argument(argument_pointer t_variable, const_string_view t_argument_name)
+typename parser<State>::option parser<State>::add_optional_argument(argument_pointer t_variable, const_string_view t_argument_name)
 {
 	option_info info;
 	info.has_argument = true;
@@ -366,7 +368,7 @@ option<State> parser<State>::add_optional_argument(argument_pointer t_variable, 
 }
 
 template<typename State>
-option<State> parser<State>::add_optional_argument(multi_argument_pointer t_variable, const_string_view t_argument_name)
+typename parser<State>::option parser<State>::add_optional_argument(multi_argument_pointer t_variable, const_string_view t_argument_name)
 {
 	option_info info;
 	info.has_argument = true;
@@ -377,7 +379,7 @@ option<State> parser<State>::add_optional_argument(multi_argument_pointer t_vari
 }
 
 template<typename State>
-option<State> parser<State>::add_optional_argument(argument_setter t_setter, const_string_view t_argument_name)
+typename parser<State>::option parser<State>::add_optional_argument(argument_setter t_setter, const_string_view t_argument_name)
 {
 	option_info info;
 	info.has_argument = true;
@@ -388,27 +390,28 @@ option<State> parser<State>::add_optional_argument(argument_setter t_setter, con
 }
 
 template<typename State>
-void parser<State>::add_positional_argument(argument_pointer t_variable, const_string_view t_argument_name)
+typename parser<State>::positional_argument parser<State>::add_positional_argument(argument_pointer t_variable, const_string_view t_argument_name)
 {
 	if (!can_add_positional_argument())
 	{
 		m_error_stream << "Internal error: Cannot add any more positional arguments." << std::endl;
-		return;
+		return positional_argument{ *this, std::numeric_limits<std::size_t>::max() };
 	}
 
 	positional_argument_info info;
 	info.argument_name = to_std_string(t_argument_name);
 	info.handler = std::make_unique<detail_parser::argument_pointer_handler<State>>(t_variable);
 	m_positional_arguments.push_back(std::move(info));
+	return positional_argument{ *this, m_positional_arguments.size() - 1 };
 }
 
 template<typename State>
-void parser<State>::add_positional_argument(multi_argument_pointer t_variable, const_string_view t_argument_name)
+typename parser<State>::positional_argument parser<State>::add_positional_argument(multi_argument_pointer t_variable, const_string_view t_argument_name)
 {
 	if (!can_add_positional_argument())
 	{
 		m_error_stream << "Internal error: Cannot add any more positional arguments." << std::endl;
-		return;
+		return positional_argument{ *this, std::numeric_limits<std::size_t>::max() };
 	}
 
 	positional_argument_info info;
@@ -416,15 +419,16 @@ void parser<State>::add_positional_argument(multi_argument_pointer t_variable, c
 	info.is_multi_argument = true;
 	info.handler = std::make_unique<detail_parser::multi_argument_pointer_handler<State>>(t_variable);
 	m_positional_arguments.push_back(std::move(info));
+	return positional_argument{ *this, m_positional_arguments.size() - 1 };
 }
 
 template<typename State>
-void parser<State>::add_positional_argument(argument_setter t_setter, const_string_view t_argument_name, bool t_is_multi_argument)
+typename parser<State>::positional_argument parser<State>::add_positional_argument(argument_setter t_setter, const_string_view t_argument_name, bool t_is_multi_argument)
 {
 	if (!can_add_positional_argument())
 	{
 		m_error_stream << "Internal error: Cannot add any more positional arguments." << std::endl;
-		return;
+		return positional_argument{ *this, std::numeric_limits<std::size_t>::max() };
 	}
 
 	positional_argument_info info;
@@ -432,6 +436,7 @@ void parser<State>::add_positional_argument(argument_setter t_setter, const_stri
 	info.is_multi_argument = t_is_multi_argument;
 	info.handler = std::make_unique<detail_parser::argument_setter_handler<State>>(t_setter);
 	m_positional_arguments.push_back(std::move(info));
+	return positional_argument{ *this, m_positional_arguments.size() - 1 };
 }
 
 namespace detail_parser
@@ -452,6 +457,15 @@ inline std::string replace(std::string const& t_string, const_string_view t_what
 	return result;
 }
 
+}
+
+template<typename State>
+void parser<State>::print_help() const
+{
+	if (m_help_output_stream)
+	{
+		print_help(*m_help_output_stream);
+	}
 }
 
 template<typename State>

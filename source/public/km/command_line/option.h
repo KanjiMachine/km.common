@@ -7,7 +7,7 @@
 #pragma once
 
 // C++
-#include <memory>
+#include <cstddef>
 
 #include "../string_view.h"
 

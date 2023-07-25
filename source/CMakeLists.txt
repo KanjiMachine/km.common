@@ -77,6 +77,8 @@ set(
 	"command_line/option.inl"
 	"command_line/parser.h"
 	"command_line/parser.inl"
+	"command_line/positional_argument.h"
+	"command_line/positional_argument.inl"
 	# Hash classes and functions.
 	"hash/common.h"
 	"hash/fnv1a.h"
