@@ -32,7 +32,7 @@ enum class number_to_string_format
 //! @param t_value The value to convert to string.
 //! @return true if the value was converted successfully; false otherwise.
 template<number_to_string_format Format, typename T, typename = std::enable_if_t<std::is_arithmetic_v<T> && !std::is_same_v<bool, T> && !traits::is_char_type_v<T>>>
-bool number_to_string(string_view t_string, T t_value);
+bool number_to_string(string_view& t_string, T t_value);
 
 //! @brief Parse a string into the corresponding number.
 //! The format used is detected automatically.

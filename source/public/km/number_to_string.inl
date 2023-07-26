@@ -17,7 +17,7 @@ namespace km
 {
 
 template<number_to_string_format Format, typename T, typename>
-bool number_to_string(string_view t_string, T t_value)
+bool number_to_string(string_view& t_string, T t_value)
 {
 	if constexpr (std::is_floating_point_v<T>)
 	{
