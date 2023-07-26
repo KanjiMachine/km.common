@@ -87,6 +87,11 @@ set(
 	"hashing/sha1.h"
 	"hashing/sha1.inl"
 	"hashing/traits.h"
+	# Platform detection headers.
+	"platform/architecture.h"
+	"platform/compiler.h"
+	"platform/features.h"
+	"platform/target.h"
 )
 list(TRANSFORM PUBLIC_SOURCES PREPEND "${PUBLIC_PREFIX}/")
 
