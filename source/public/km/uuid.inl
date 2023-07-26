@@ -15,7 +15,6 @@
 
 #include "constexpr_utils.h"
 #include "endian.h"
-#include "hash/fnv1a.h"
 #include "span_utils.h"
 #include "string_view_utils.h"
 
@@ -462,12 +461,11 @@ inline void uuid::swap(uuid& t_other) noexcept
 	swap(m_low_part, t_other.m_low_part);
 }
 
-inline std::size_t uuid::get_hash() const noexcept
+template<typename Hash, typename>
+void uuid::hash(Hash& t_hash) const noexcept
 {
-	return hash::fnv1a<std::size_t>{}
-		.process(hash::object, m_high_part)
-		.process(hash::object, m_low_part)
-		.finalize();
+	hashing::process(t_hash, hashing::object, m_high_part);
+	hashing::process(t_hash, hashing::object, m_low_part);
 }
 
 constexpr uuid& uuid::operator=(uuid t_other) noexcept

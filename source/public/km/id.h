@@ -11,6 +11,9 @@
 #include <cstdint>
 #include <functional>
 
+#include "hashing/fnv1a.h"
+#include "hashing/functions.h"
+
 namespace km
 {
 
@@ -56,8 +59,9 @@ public:
 	void swap(id& t_other) noexcept;
 
 	//! @brief Compute the hash for this identifier object.
-	//! @return The hash for this identifier object.
-	std::size_t get_hash() const noexcept;
+	//! @param t_hash The hash object to use.
+	template<typename Hash, typename = std::enable_if_t<hashing::traits::is_hash_v<Hash>>>
+	void hash(Hash& t_hash) const noexcept;
 
 	constexpr id& operator=(id t_other) noexcept;
 	constexpr bool operator==(id t_other) const noexcept;
@@ -79,11 +83,8 @@ void swap(id<TagType, TagValue, ValueType, InvalidValue>& t_left, id<TagType, Ta
 
 }
 
-//! Specialization of std::hash for km::Id.
+// The specialization of std::hash for km::id is based on FNV-1a.
 template<typename TagType, TagType TagValue, typename ValueType, ValueType InvalidValue>
-struct std::hash<km::id<TagType, TagValue, ValueType, InvalidValue>>
-{
-	std::size_t operator()(km::id<TagType, TagValue, ValueType, InvalidValue> t_value) const noexcept { return t_value.get_hash(); }
-};
+struct std::hash<km::id<TagType, TagValue, ValueType, InvalidValue>> : km::hasher<km::id<TagType, TagValue, ValueType, InvalidValue>, km::hashing::fnv1a<std::size_t>> {};
 
 #include "id.inl"

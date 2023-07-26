@@ -13,7 +13,6 @@
 #include <utility>
 
 #include "constexpr_utils.h"
-#include "hash/fnv1a.h"
 
 namespace km
 {
@@ -130,9 +129,10 @@ void basic_string_view<T, Traits>::swap(basic_string_view& t_other) noexcept
 }
 
 template<typename T, typename Traits>
-std::size_t basic_string_view<T, Traits>::get_hash() const noexcept
+template<typename Hash, typename>
+void basic_string_view<T, Traits>::hash(Hash& t_hash) const noexcept
 {
-	return hash::compute_fnv1a<std::size_t>({ reinterpret_cast<std::byte const*>(get_data()), get_length() });
+	hashing::process(t_hash, { reinterpret_cast<std::byte const*>(get_data()), get_length() * sizeof(T) });
 }
 
 template<typename T, typename Traits>

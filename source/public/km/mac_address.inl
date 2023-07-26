@@ -13,7 +13,6 @@
 #include <version>
 
 #include "constexpr_utils.h"
-#include "hash/fnv1a.h"
 #include "span.h"
 #include "string_view_utils.h"
 
@@ -219,9 +218,10 @@ inline void mac_address::swap(mac_address& t_other) noexcept
 	swap(m_octets, t_other.m_octets);
 }
 
-inline std::size_t mac_address::get_hash() const noexcept
+template<typename Hash, typename>
+void mac_address::hash(Hash& t_hash) const noexcept
 {
-	return hash::compute_fnv1a<std::size_t>(hash::object, m_octets);
+	hashing::process(t_hash, hashing::object, m_octets);
 }
 
 constexpr mac_address& mac_address::operator=(mac_address t_other) noexcept

@@ -80,11 +80,13 @@ set(
 	"command_line/positional_argument.h"
 	"command_line/positional_argument.inl"
 	# Hash classes and functions.
-	"hash/common.h"
-	"hash/fnv1a.h"
-	"hash/fnv1a.inl"
-	"hash/sha1.h"
-	"hash/sha1.inl"
+	"hashing/fnv1a.h"
+	"hashing/fnv1a.inl"
+	"hashing/functions.h"
+	"hashing/functions.inl"
+	"hashing/sha1.h"
+	"hashing/sha1.inl"
+	"hashing/traits.h"
 )
 list(TRANSFORM PUBLIC_SOURCES PREPEND "${PUBLIC_PREFIX}/")
 

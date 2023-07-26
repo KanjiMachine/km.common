@@ -12,7 +12,6 @@
 #include <utility>
 
 #include "constexpr_utils.h"
-#include "hash/fnv1a.h"
 
 namespace km
 {
@@ -513,9 +512,10 @@ void time<StorageType, UnitsPerDay>::swap(time& t_other) noexcept
 }
 
 template<typename StorageType, StorageType UnitsPerDay>
-std::size_t time<StorageType, UnitsPerDay>::get_hash() const noexcept
+template<typename Hash, typename>
+void time<StorageType, UnitsPerDay>::hash(Hash& t_hash) const noexcept
 {
-	return hash::compute_fnv1a<std::size_t>(hash::object, m_units);
+	hashing::process(t_hash, hashing::object, m_units);
 }
 
 template<typename StorageType, StorageType UnitsPerDay>

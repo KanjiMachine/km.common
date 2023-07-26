@@ -12,6 +12,8 @@
 #include <limits>
 #include <type_traits>
 
+#include "hashing/fnv1a.h"
+#include "hashing/functions.h"
 #include "platform.h"
 
 namespace km
@@ -134,8 +136,9 @@ public:
 	void swap(time& t_other) noexcept;
 
 	//! @brief Compute the hash for this time object.
-	//! @return The hash for this time object.
-	std::size_t get_hash() const noexcept;
+	//! @param t_hash The hash object to use.
+	template<typename Hash, typename = std::enable_if_t<hashing::traits::is_hash_v<Hash>>>
+	void hash(Hash& t_hash) const noexcept;
 
 	//! Copy-assignment operator.
 	constexpr time& operator=(time) noexcept;
@@ -192,11 +195,8 @@ static_assert(nanoseconds::has_seconds, "km::nanoseconds must be able to store s
 
 }
 
-//! Specialization of std::hash for km::time.
+// The specialization of std::hash for km::time is based on FNV-1a.
 template<typename StorageType, StorageType UnitsPerDay>
-struct std::hash<km::time<StorageType, UnitsPerDay>>
-{
-	std::size_t operator()(km::time<StorageType, UnitsPerDay> t_value) const noexcept { return t_value.get_hash(); }
-};
+struct std::hash<km::time<StorageType, UnitsPerDay>> : km::hasher<km::time<StorageType, UnitsPerDay>, km::hashing::fnv1a<std::size_t>> {};
 
 #include "time.inl"

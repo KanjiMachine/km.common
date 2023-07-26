@@ -7,8 +7,11 @@
 #pragma once
 
 // C++
+#include <functional>
 #include <string>
 
+#include "hashing/fnv1a.h"
+#include "hashing/functions.h"
 #include "platform.h"
 #include "span.h"
 
@@ -173,9 +176,10 @@ public:
 	//! @param t_other The string view object to swap with.
 	void swap(basic_string_view& t_other) noexcept;
 
-	//! @brief Compute the hash for this string view object.
-	//! @return The hash for this string view object.
-	std::size_t get_hash() const noexcept;
+	//! @brief Compute the hash for this identifier object.
+	//! @param t_hash The hash object to use.
+	template<typename Hash, typename = std::enable_if_t<hashing::traits::is_hash_v<Hash>>>
+	void hash(Hash& t_hash) const noexcept;
 
 	constexpr basic_string_view& operator=(basic_string_view) noexcept;
 	constexpr bool operator==(basic_string_view) const noexcept;
@@ -238,11 +242,8 @@ constexpr typename basic_string_view<T, Traits>::pointer data(basic_string_view<
 
 }
 
-//! Specialization of std::hash for km::basic_string_view.
+// The specialization of std::hash for km::basic_string_view is based on FNV-1a.
 template<typename T, typename Traits>
-struct std::hash<km::basic_string_view<T, Traits>>
-{
-	std::size_t operator()(km::basic_string_view<T, Traits> t_value) const noexcept { return t_value.get_hash(); }
-};
+struct std::hash<km::basic_string_view<T, Traits>> : km::hasher<km::basic_string_view<T, Traits>, km::hashing::fnv1a<std::size_t>> {};
 
 #include "string_view.inl"

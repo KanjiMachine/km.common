@@ -14,6 +14,8 @@
 #include <string>
 #include <vector>
 
+#include "hashing/fnv1a.h"
+#include "hashing/functions.h"
 #include "mac_address.h"
 #include "platform.h"
 #include "span.h"
@@ -145,8 +147,9 @@ public:
 	void swap(uuid& t_other) noexcept;
 
 	//! @brief Compute the hash for this UUID object.
-	//! @return The hash for this UUID object.
-	std::size_t get_hash() const noexcept;
+	//! @param t_hash The hash object to use.
+	template<typename Hash, typename = std::enable_if_t<hashing::traits::is_hash_v<Hash>>>
+	void hash(Hash& t_hash) const noexcept;
 
 	constexpr uuid& operator=(uuid) noexcept;
 	constexpr bool operator==(uuid) const noexcept;
@@ -174,11 +177,8 @@ void swap(uuid& t_left, uuid& t_right) noexcept;
 
 }
 
-//! Specialization of std::hash for km::uuid.
+// The specialization of std::hash for km::uuid is based on FNV-1a.
 template<>
-struct std::hash<km::uuid>
-{
-	std::size_t operator()(km::uuid t_value) const noexcept { return t_value.get_hash(); }
-};
+struct std::hash<km::uuid> : km::hasher<km::uuid, km::hashing::fnv1a<std::size_t>> {};
 
 #include "uuid.inl"

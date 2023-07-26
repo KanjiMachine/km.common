@@ -12,7 +12,6 @@
 #include <utility>
 
 #include "constexpr_utils.h"
-#include "hash/fnv1a.h"
 
 #define KM_DEFINE_BIT_MASK_TYPE_(T_BIT_MASK_TYPE, T_ENUM_TYPE, T_FRIEND_DECL) \
 	using T_BIT_MASK_TYPE = ::km::bit_mask<T_ENUM_TYPE>; \
@@ -90,9 +89,10 @@ void bit_mask<Enum>::swap(bit_mask& t_value) noexcept
 }
 
 template<typename Enum>
-std::size_t bit_mask<Enum>::get_hash() const noexcept
+template<typename Hash, typename>
+void bit_mask<Enum>::hash(Hash& t_hash) const noexcept
 {
-	return hash::compute_fnv1a<std::size_t>(hash::object, m_value);
+	hashing::process(t_hash, hashing::object, m_value);
 }
 
 template<typename Enum>

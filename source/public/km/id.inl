@@ -12,7 +12,6 @@
 #include <utility>
 
 #include "constexpr_utils.h"
-#include "hash/fnv1a.h"
 
 namespace km
 {
@@ -61,9 +60,10 @@ void id<TagType, TagValue, ValueType, InvalidValue>::swap(id& t_other) noexcept
 }
 
 template<typename TagType, TagType TagValue, typename ValueType, ValueType InvalidValue>
-std::size_t id<TagType, TagValue, ValueType, InvalidValue>::get_hash() const noexcept
+template<typename Hash, typename>
+void id<TagType, TagValue, ValueType, InvalidValue>::hash(Hash& t_hash) const noexcept
 {
-	return hash::compute_fnv1a<std::size_t>(hash::object, m_value);
+	hashing::process(t_hash, hashing::object, m_value);
 }
 
 template<typename TagType, TagType TagValue, typename ValueType, ValueType InvalidValue>

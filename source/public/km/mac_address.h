@@ -13,6 +13,8 @@
 #include <optional>
 #include <string>
 
+#include "hashing/fnv1a.h"
+#include "hashing/functions.h"
 #include "platform.h"
 #include "string_view.h"
 
@@ -104,8 +106,9 @@ public:
 	void swap(mac_address& t_other) noexcept;
 
 	//! @brief Compute the hash for this MAC address object.
-	//! @return The hash for this MAC address object.
-	std::size_t get_hash() const noexcept;
+	//! @param t_hash The hash object to use.
+	template<typename Hash, typename = std::enable_if_t<hashing::traits::is_hash_v<Hash>>>
+	void hash(Hash& t_hash) const noexcept;
 
 	constexpr mac_address& operator=(mac_address) noexcept;
 	constexpr bool operator==(mac_address) const noexcept;
@@ -125,11 +128,8 @@ private:
 void swap(mac_address& t_left, mac_address& t_right) noexcept;
 }
 
-//! Specialization of std::hash for km::mac_address.
+// The specialization of std::hash for km::mac_address is based on FNV-1a.
 template<>
-struct std::hash<km::mac_address>
-{
-	std::size_t operator()(km::mac_address t_value) const noexcept { return t_value.get_hash(); }
-};
+struct std::hash<km::mac_address> : km::hasher<km::mac_address, km::hashing::fnv1a<std::size_t>> {};
 
 #include "mac_address.inl"

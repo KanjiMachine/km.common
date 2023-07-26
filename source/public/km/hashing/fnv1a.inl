@@ -1,5 +1,5 @@
 //!
-//! @file   km/hash/fnv1a.inl
+//! @file   km/hashing/fnv1a.inl
 //! @author KanjiMachine
 //! @brief  Fowler-Noll-Vo hashing algorithm FNV-1a.
 //!
@@ -11,7 +11,7 @@
 // C++
 #include <limits>
 
-namespace km::hash
+namespace km::hashing
 {
 
 template<typename T, typename E>
@@ -57,7 +57,7 @@ constexpr typename fnv1a<T, E>::value_type fnv1a<T, E>::basis() noexcept
 }
 
 template<typename T, typename E>
-constexpr fnv1a<T, E>& fnv1a<T, E>::process(span<std::byte const> t_bytes) & noexcept
+constexpr void fnv1a<T, E>::process(span<std::byte const> t_bytes) noexcept
 {
 	constexpr value_type fnv_prime = prime();
 	for (std::byte b : t_bytes)
@@ -65,40 +65,12 @@ constexpr fnv1a<T, E>& fnv1a<T, E>::process(span<std::byte const> t_bytes) & noe
 		m_result ^= value_type(b);
 		m_result *= fnv_prime;
 	}
-
-	return *this;
 }
 
 template<typename T, typename E>
-constexpr fnv1a<T, E> fnv1a<T, E>::process(span<std::byte const> t_bytes) && noexcept
+constexpr typename fnv1a<T, E>::digest_type fnv1a<T, E>::finalize() const noexcept
 {
-	return process(t_bytes);
-}
-
-template<typename T, typename E>
-template<typename U, typename>
-fnv1a<T, E>& fnv1a<T, E>::process(object_tag, U const& t_object) & noexcept
-{
-	return process({ reinterpret_cast<std::byte const*>(&t_object), sizeof(U) });
-}
-
-template<typename T, typename E>
-template<typename U, typename>
-fnv1a<T, E> fnv1a<T, E>::process(object_tag, U const& t_object) && noexcept
-{
-	return process(object, t_object);
-}
-
-template<typename T, typename>
-constexpr T compute_fnv1a(span<std::byte const> t_bytes) noexcept
-{
-	return fnv1a<T>{}.process(t_bytes).finalize();
-}
-
-template<typename T, typename U, typename>
-T compute_fnv1a(object_tag, U const& t_object) noexcept
-{
-	return fnv1a<T>{}.process(object, t_object).finalize();
+	return m_result;
 }
 
 }

@@ -1,5 +1,5 @@
 //!
-//! @file   km/hash/sha1.inl
+//! @file   km/hashing/sha1.inl
 //! @author KanjiMachine
 //! @brief  Secure Hashing Algorithm, version 1.
 //!
@@ -12,7 +12,7 @@
 #include "../endian.h"
 #include "../math_utils.h"
 
-namespace km::hash
+namespace km::hashing
 {
 
 constexpr sha1::sha1() noexcept :
@@ -46,12 +46,6 @@ inline void sha1::process(span<std::byte const> t_bytes) noexcept
 			current_block_offset = 0;
 		}
 	}
-}
-
-template<typename U, typename>
-void sha1::process(object_tag, U const& t_object) noexcept
-{
-	return process({ reinterpret_cast<std::byte const*>(&t_object), sizeof(U) });
 }
 
 inline void sha1::process_current_block() noexcept
@@ -115,7 +109,7 @@ inline void sha1::process_current_block() noexcept
 	m_h[4] += e;
 }
 
-inline sha1::result sha1::finalize() noexcept
+inline sha1::digest_type sha1::finalize() noexcept
 {
 	// Push a single 1 bit, then fill the current block with 0 bits until there's 64 bits left in the block.
 	std::size_t current_block_offset = static_cast<std::size_t>(m_length) & (sizeof(m_block) - 1);
@@ -144,29 +138,14 @@ inline sha1::result sha1::finalize() noexcept
 	process_current_block();
 
 	// Output the result.
-	result result_;
+	digest_type result;
 	std::size_t offset = 0;
 	for (std::size_t i = 0; i < array_size(m_h); ++i)
 	{
-		number_to_byte_array(m_h[i], reinterpret_cast<std::byte*>(result_.data) + offset, endian::big);
+		number_to_byte_array(m_h[i], reinterpret_cast<std::byte*>(result.data) + offset, endian::big);
 		offset += sizeof(std::uint32_t);
 	}
-	return result_;
-}
-
-inline sha1::result compute_sha1(span<std::byte const> t_bytes) noexcept
-{
-	sha1 hasher{};
-	hasher.process(t_bytes);
-	return hasher.finalize();
-}
-
-template<typename U, typename>
-sha1::result compute_sha1(object_tag, U const& t_object) noexcept
-{
-	sha1 hasher;
-	hasher.process(object, t_object);
-	return hasher.finalize();
+	return result;
 }
 
 }

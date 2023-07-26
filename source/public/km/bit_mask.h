@@ -12,6 +12,8 @@
 #include <functional>
 #include <type_traits>
 
+#include "hashing/fnv1a.h"
+#include "hashing/functions.h"
 #include "platform.h"
 
 //! Define a bit mask type based on an existing enum type.
@@ -88,8 +90,9 @@ public:
 	void swap(bit_mask& t_other) noexcept;
 
 	//! @brief Compute the hash for this bit mask object.
-	//! @return The hash for this bit mask object.
-	std::size_t get_hash() const noexcept;
+	//! @param t_hash The hash object to use.
+	template<typename Hash, typename = std::enable_if_t<hashing::traits::is_hash_v<Hash>>>
+	void hash(Hash& t_hash) const noexcept;
 
 	constexpr bit_mask& operator=(bit_mask t_other) noexcept;
 	constexpr bool operator==(bit_mask t_other) const noexcept;
@@ -165,11 +168,8 @@ constexpr std::uint64_t bit64(int t_position) noexcept;
 
 }
 
-//! Specialization of std::hash for km::bit_mask.
+// The specialization of std::hash for km::bit_mask is based on FNV-1a.
 template<typename Enum>
-struct std::hash<km::bit_mask<Enum>>
-{
-	std::size_t operator()(km::bit_mask<Enum> t_value) const noexcept { return t_value.get_hash(); }
-};
+struct std::hash<km::bit_mask<Enum>> : km::hasher<km::bit_mask<Enum>, km::hashing::fnv1a<std::size_t>> {};
 
 #include "bit_mask.inl"
