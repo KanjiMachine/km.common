@@ -55,6 +55,8 @@ set(
 	"number_to_string.h"
 	"number_to_string.inl"
 	"platform.h"
+	"scope.h"
+	"scope.inl"
 	"scoped_value.h"
 	"scoped_value.inl"
 	"span.h"
