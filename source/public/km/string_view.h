@@ -137,8 +137,11 @@ public:
 	using base::crbegin;
 	using base::crend;
 	using base::get_data;
+	using base::data;
 	using base::get_size;
+	using base::size;
 	using base::is_empty;
+	using base::empty;
 	using base::operator[];
 
 	//! @brief Get the length of this string view.
