@@ -1,16 +1,17 @@
 //!
-//! @file   km/number_to_string.inl
+//! @file   km/number_utils.inl
 //! @author KanjiMachine
-//! @brief  Utilities for number-to-string conversion and viceversa.
+//! @brief  Utilities for converting numbers to strings or byte arrays and viceversa.
 //!
 
 #pragma once
 
-#include "number_to_string.h"
+#include "number_utils.h"
 
 // C++
 #include <charconv>
 #include <climits>
+#include <cmath>
 #include <cstring>
 
 namespace km
@@ -272,6 +273,170 @@ bool string_to_number(const_string_view t_string, T& t_value)
 	}
 
 	return true;
+}
+
+namespace detail_number_utils
+{
+
+template<bool SwapBytes, typename T>
+bool _number_to_byte_array(span<std::byte> t_bytes, T t_value) noexcept
+{
+#if !KM_NUMBER_UTILS_NO_BUFFER_CHECK
+	if (t_bytes.get_size() < sizeof(T))
+	{
+		// Wrong buffer size.
+		return false;
+	}
+#endif
+
+	if constexpr (std::is_integral_v<T>)
+	{
+		// Before C++20, signed integers are not guaranteed to use 2's complement. However, C++ doesn't provide a way to test it at compile-time, so we just assume it here.
+		// We're also assuming no trap representations nor padding bits for integer types (guaranteed as of C++20).
+
+		// Integral types can be byte-swapped safely before memcpy-ing them.
+		if constexpr (SwapBytes)
+		{
+			// Swap bytes before copying to byte array.
+			t_value = byteswap(t_value);
+		}
+		std::memcpy(t_bytes.get_data(), &t_value, sizeof(T));
+	}
+	else if constexpr (std::is_floating_point_v<T>)
+	{
+		static_assert(std::numeric_limits<T>::is_iec559, "Conversion from floating point types other than IEEE 754 is not implemented yet.");
+
+		// Do now allow conversion of NaN values.
+		if (std::isnan(t_value))
+		{
+			return false;
+		}
+
+		// Floating point types cannot be byte-swapped with byteswap(), so we do it in the output byte buffer.
+		std::memcpy(t_bytes.get_data(), &t_value, sizeof(T));
+
+		if constexpr (SwapBytes)
+		{
+			// Swap bytes.
+			constexpr std::size_t half_size = sizeof(T) / 2;
+			for (std::size_t i = 0; i < half_size; ++i)
+			{
+				using std::swap;
+				swap(t_bytes[i], t_bytes[sizeof(T) - i]);
+			}
+		}
+	}
+	else
+	{
+		static_assert(traits::static_error_v<T>, "Type T is not a valid arithmetic type.");
+	}
+
+	return true;
+}
+
+template<bool SwapBytes, typename T>
+bool _byte_array_to_number(span<std::byte const> t_bytes, T& t_value) noexcept
+{
+#if !KM_NUMBER_UTILS_NO_BUFFER_CHECK
+	if (t_bytes.get_size() < sizeof(T))
+	{
+		// Wrong buffer size.
+		return false;
+	}
+#endif
+
+	if constexpr (std::is_integral_v<T>)
+	{
+		// Before C++20, signed integers are not guaranteed to use 2's complement. However, C++ doesn't provide a way to test it at compile-time, so we just assume it here.
+
+		// Integral types can be byte-swapped safely before memcpy-ing them.
+		std::memcpy(&t_value, t_bytes.get_data(), sizeof(T));
+
+		if constexpr (SwapBytes)
+		{
+			// Swap bytes to match native endianness.
+			t_value = byteswap(t_value);
+		}
+
+		// We're also assuming no trap representations nor padding bits for integer types (guaranteed as of C++20).
+		return true;
+	}
+	else if constexpr (std::is_floating_point_v<T>)
+	{
+		static_assert(std::numeric_limits<T>::is_iec559, "Conversion to floating point types other than IEEE 754 is not implemented yet.");
+
+		if constexpr (SwapBytes)
+		{
+			// Floating point types cannot be byte-swapped with byteswap(), so we do it in a temporary byte buffer.
+			std::byte buffer[sizeof(T)];
+			std::memcpy(buffer, t_bytes.get_data(), sizeof(buffer));
+
+			// Swap bytes.
+			constexpr std::size_t half_size = sizeof(T) / 2;
+			for (std::size_t i = 0; i < half_size; ++i)
+			{
+				using std::swap;
+				swap(buffer[i], buffer[sizeof(T) - i]);
+			}
+
+			std::memcpy(&t_value, buffer, sizeof(T));
+		}
+		else
+		{
+			std::memcpy(&t_value, t_bytes.get_data(), sizeof(T));
+		}
+
+		// Do now allow conversion of NaN values.
+		return !std::isnan(t_value);
+	}
+	else
+	{
+		static_assert(traits::static_error_v<T>, "Type T is not a valid arithmetic type.");
+	}
+}
+
+}
+
+template<endian Endian, typename T, typename>
+bool number_to_byte_array(span<std::byte> t_bytes, T t_value) noexcept
+{
+	static_assert((endian::native == endian::little) || (endian::native == endian::big) || traits::static_error_v<T>, "Native endian-ness must be either 'little' or 'big'. Other values are not supported.");
+	return detail_number_utils::_number_to_byte_array<Endian != endian::native>(t_bytes, t_value);
+}
+
+template<typename T, typename>
+bool number_to_byte_array(span<std::byte> t_bytes, T t_value, endian t_endian) noexcept
+{
+	static_assert((endian::native == endian::little) || (endian::native == endian::big) || traits::static_error_v<T>, "Native endian-ness must be either 'little' or 'big'. Other values are not supported.");
+	if (t_endian == endian::native)
+	{
+		return detail_number_utils::_number_to_byte_array<false>(t_bytes, t_value);
+	}
+	else
+	{
+		return detail_number_utils::_number_to_byte_array<true>(t_bytes, t_value);
+	}
+}
+
+template<endian Endian, typename T, typename>
+bool byte_array_to_number(span<std::byte const> t_bytes, T& t_value) noexcept
+{
+	static_assert((endian::native == endian::little) || (endian::native == endian::big) || traits::static_error_v<T>, "Native endian-ness must be either 'little' or 'big'. Other values are not supported.");
+	return detail_number_utils::_byte_array_to_number<Endian != endian::native>(t_bytes, t_value);
+}
+
+template<typename T, typename>
+bool byte_array_to_number(span<std::byte const> t_bytes, T& t_value, endian t_endian) noexcept
+{
+	static_assert((endian::native == endian::little) || (endian::native == endian::big) || traits::static_error_v<T>, "Native endian-ness must be either 'little' or 'big'. Other values are not supported.");
+	if (t_endian == endian::native)
+	{
+		return detail_number_utils::_byte_array_to_number<false>(t_bytes, t_value);
+	}
+	else
+	{
+		return detail_number_utils::_byte_array_to_number<true>(t_bytes, t_value);
+	}
 }
 
 }

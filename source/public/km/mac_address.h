@@ -19,7 +19,7 @@
 #include "string_view.h"
 
 #if !KM_HAS_UINT8
-#error "km::mac_address requires 8-bit integer type std::uint8_t, but the target platform doesn't define it."
+#error "km::mac_address requires 8-bit fixed-width integer type, but the target platform doesn't define it."
 #endif
 
 namespace km

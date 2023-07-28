@@ -58,6 +58,31 @@ constexpr bool is_char_type_v = is_char_type<T>::value;
 template<typename>
 constexpr bool static_error_v = false;
 
+//! @brief Trait class that determines if it's possible to convert from one arithmetic type to another without performing a narrowing conversion.
+//! @tparam To The destination type.
+//! @tparam From The source type.
+template<typename To, typename From, typename = void>
+struct is_non_narrowing_conversion : std::false_type {};
+
+template<typename To, typename From>
+struct is_non_narrowing_conversion<
+	To,
+	From,
+	std::enable_if_t<
+		std::conjunction_v<
+			std::is_arithmetic<To>,
+			std::is_arithmetic<From>
+		>,
+		std::void_t<decltype(To{ std::declval<From>() })>
+	>
+> : std::true_type {};
+
+//! @brief Compile-time constant equal to true iff it's possible to convert from one arithmetic type to another without performing a narrowing conversion.
+//! @tparam To The destination type.
+//! @tparam From The source type.
+template<typename To, typename From>
+constexpr bool is_non_narrowing_conversion_v = is_non_narrowing_conversion<To, From>::value;
+
 //! @brief Trait class that computes the logical XOR between the trait classes in the list.
 //! All the trait classes passed as argument are evaluated.
 //! @tparam ...Traits List of trait classes to combine.

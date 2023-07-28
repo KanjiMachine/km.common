@@ -53,32 +53,4 @@ static_assert(byteswap<std::uint32_t>(UINT32_C(0x01020304)) == UINT32_C(0x040302
 static_assert(byteswap<std::uint64_t>(UINT64_C(0x0102030405060708)) == UINT64_C(0x0807060504030201), "Wrong implementation for km::byteswap<std::uint64_t>().");
 #endif
 
-template<typename T, typename>
-void byte_array_to_number(std::byte const* t_bytes, T& t_value, endian t_endian) noexcept
-{
-	// Make the static_assert() dependent on the template parameter; it will be evaluated only when the function template is actually used.
-	static_assert(std::is_same_v<T, T> && ((endian::native == endian::little) || (endian::native == endian::big)), "Native endianness must be either little or big. Other values are not supported.");
-
-	std::memcpy(&t_value, t_bytes, sizeof(T));
-	if (t_endian != endian::native)
-	{
-		// Swap bytes to match native endianness.
-		t_value = byteswap(t_value);
-	}
-}
-
-template<typename T, typename>
-void number_to_byte_array(T t_value, std::byte* t_bytes, endian t_endian) noexcept
-{
-	// Make the static_assert() dependent on the template parameter; it will be evaluated only when the function template is actually used.
-	static_assert(std::is_same_v<T, T> && ((endian::native == endian::little) || (endian::native == endian::big)), "Native endianness must be either little or big. Other values are not supported.");
-
-	if (t_endian != endian::native)
-	{
-		// Swap bytes before copying to byte array.
-		t_value = byteswap(t_value);
-	}
-	std::memcpy(t_bytes, &t_value, sizeof(T));
-}
-
 }

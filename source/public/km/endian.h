@@ -13,13 +13,17 @@
 namespace km
 {
 
-//! Enum class for endianness.
+//! @brief Machine endian-ness.
+//! It determines the order of bytes (least significant to most significant) for multi-byte values.
 //! It's a replacement for std::endian, which is available starting from C++20.
 enum class endian
 {
-	little, //!< Little-endian.
-	big,    //!< Big-endian.
-	native  //!< Native endianness (either big, little or an entirely different value).
+	//! @brief Little-endian.
+	little,
+	//! @brief Big-endian.
+	big,
+	//! @brief Native endianness. It's either big, little or an entirely different value.
+	native
 #if KM_ENDIAN == 1
 	= little
 #elif KM_ENDIAN == 2
@@ -27,31 +31,13 @@ enum class endian
 #endif
 };
 
-//! Swaps the bytes in t_value.
+//! Swaps the bytes in an object.
 //! This function participates in overload resolution only if T is an integral type.
 //! It's a replacement for std::byteswap(), which is available starting from C++23.
 //! @param t_value The value.
 //! @return t_value with bytes swapped.
 template<typename T, typename = std::enable_if_t<std::is_integral_v<T>>>
 constexpr T byteswap(T t_value) noexcept;
-
-//! Converts a byte array to a value of type T.
-//! This function participates in overload resolution only if T is an unsigned integral type.
-//! This function is not constexpr because it's implemented via std::memcpy().
-//! @param t_bytes The byte array to convert from.
-//! @param t_value Output parameter that will store the converted value.
-//! @param t_endian The order of bytes in t_pBytes.
-template<typename T, typename = std::enable_if_t<std::is_integral_v<T> && std::is_unsigned_v<T>>>
-void byte_array_to_number(std::byte const* t_bytes, T& t_value, endian t_endian = endian::native) noexcept;
-
-//! Converts a value of type T to a byte array.
-//! This function participates in overload resolution only if T is an unsigned integral type.
-//! This function is not constexpr because it's implemented via std::memcpy().
-//! @param t_value The value to convert.
-//! @param t_bytes The byte array where the conversion's result will be stored, according to t_endian.
-//! @param t_endian The order of bytes in t_pBytes.
-template<typename T, typename = std::enable_if_t<std::is_integral_v<T> && std::is_unsigned_v<T>>>
-void number_to_byte_array(T t_value, std::byte* t_bytes, endian t_endian = endian::native) noexcept;
 
 }
 

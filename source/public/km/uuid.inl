@@ -15,6 +15,7 @@
 
 #include "constexpr_utils.h"
 #include "endian.h"
+#include "number_utils.h"
 #include "span_utils.h"
 #include "string_view_utils.h"
 
@@ -226,15 +227,14 @@ inline std::optional<uuid> uuid::from_byte_array(span<std::byte const> t_bytes) 
 
 	// Low part is always big-endian.
 	std::uint64_t low_part;
-	byte_array_to_number(t_bytes.get_data() + sizeof(std::uint64_t), low_part, endian::big);
+	byte_array_to_number<endian::big>({ t_bytes.get_data() + sizeof(std::uint64_t), sizeof(std::uint64_t) }, low_part);
 
 	// High part is either little- or big-endian, depending on the UUID variant.
 	std::uint64_t const n = (low_part & detail_uuid::low_part_variant_mask) >> detail_uuid::low_part_variant_shift;
-	endian const endian = ((n & detail_uuid::variant2_mask) == detail_uuid::variant2_value) ? endian::little : endian::big;
+	endian const high_part_endian = ((n & detail_uuid::variant2_mask) == detail_uuid::variant2_value) ? endian::little : endian::big;
 	std::uint64_t high_part;
-	byte_array_to_number(t_bytes.get_data(), high_part, endian);
+	byte_array_to_number({ t_bytes.get_data(), sizeof(std::uint64_t) }, high_part, high_part_endian);
 
-	// The constructor is private, so we can only hope for the compiler to elide the copy.
 	auto result = std::make_optional<uuid>();
 	result->m_high_part = high_part;
 	result->m_low_part = low_part;
@@ -437,11 +437,11 @@ inline bool uuid::to_byte_array(span<std::byte> t_bytes) const noexcept
 	}
 
 	// Low part is always big-endian.
-	number_to_byte_array(m_low_part, t_bytes.get_data() + sizeof(std::uint64_t), endian::big);
+	number_to_byte_array<endian::big>({ t_bytes.get_data() + sizeof(std::uint64_t), sizeof(std::uint64_t) }, m_low_part);
 
 	// High part is either little- or big-endian, depending on the UUID variant.
-	endian const endian = (get_variant() == 2) ? endian::little : endian::big;
-	number_to_byte_array(m_high_part, t_bytes.get_data(), endian);
+	endian const high_part_endian = (get_variant() == 2) ? endian::little : endian::big;
+	number_to_byte_array({ t_bytes.get_data(), sizeof(std::uint64_t) }, m_high_part, high_part_endian);
 
 	return true;
 }

@@ -22,7 +22,7 @@
 #include "string_view.h"
 
 #if !KM_HAS_UINT64
-#error "km::uuid requires 64-bit integer type std::uint64_t, but the target platform doesn't define it."
+#error "km::uuid requires 64-bit fixed-width integer type, but the target platform doesn't define it."
 #endif
 
 #if KM_HAS_INT64
