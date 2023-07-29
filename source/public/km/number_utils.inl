@@ -1,7 +1,7 @@
 //!
 //! @file   km/number_utils.inl
 //! @author KanjiMachine
-//! @brief  Utilities for converting numbers to strings or byte arrays and viceversa.
+//! @brief  Utilities for converting numbers to strings or bytes and viceversa.
 //!
 
 #pragma once
@@ -18,83 +18,76 @@ namespace km
 {
 
 template<number_to_string_format Format, typename T, typename>
-bool number_to_string(string_view& t_string, T t_value)
+char* number_to_string(T t_value, char* t_out, char* t_end)
 {
 	if constexpr (std::is_floating_point_v<T>)
 	{
 		// We support only decimal notation for floating points.
 		static_assert(Format == number_to_string_format::decimal, "km::number_to_string() supports only decimal format for floating point numbers.");
 
-		if (t_string.is_empty())
+		if (t_end == t_out)
 		{
-			return false;
+			return nullptr;
 		}
 
-		char* const begin = t_string.get_data();
-		char* const end = begin + t_string.get_length();
-		auto const [ last, ec ] = std::to_chars(begin, end, t_value);
+		auto const [ last, ec ] = std::to_chars(t_out, t_end, t_value);
 		if (ec != std::errc{})
 		{
-			return false;
+			return nullptr;
 		}
 
-		// Trim out the part that hasn't been used.
-		t_string = t_string.substring(0, last - begin);
+		return last;
 	}
 	else
 	{
-		char* begin;
+		char* out = t_out;
 		int base;
 		if constexpr (Format == number_to_string_format::decimal)
 		{
 			// Check that the buffer is valid.
-			if (t_string.is_empty())
+			if (t_end == out)
 			{
-				return false;
+				return nullptr;
 			}
-			begin = t_string.get_data();
 			base = 10;
 		}
 		else if constexpr (Format == number_to_string_format::hex)
 		{
 			// Check that there is enough space for the prefix '0x'.
-			if (t_string.get_length() < 2)
+			if ((t_end - out) < 2)
 			{
-				return false;
+				return nullptr;
 			}
-			begin = t_string.get_data() + 2;
+
+			out += 2;
 			base = 16;
 		}
 		else if constexpr (Format == number_to_string_format::binary)
 		{
 			// Check that there is enough space for the prefix '0b'.
-			if (t_string.get_length() < 2)
+			if ((t_end - out) < 2)
 			{
-				return false;
+				return nullptr;
 			}
-			begin = t_string.get_data() + 2;
+			out += 2;
 			base = 2;
 		}
 		else if constexpr (Format == number_to_string_format::octal)
 		{
 			// Check that there is enough space for the prefix '0'.
-			if (t_string.get_length() < 1)
+			if ((t_end - out) < 1)
 			{
-				return false;
+				return nullptr;
 			}
-			begin = t_string.get_data() + 2;
+			++out;
 			base = 8;
 		}
-		char* const end = t_string.get_data() + t_string.get_length();
 
-		auto const [ last, ec ] = std::to_chars(begin, end, t_value, base);
+		auto const [ last, ec ] = std::to_chars(out, t_end, t_value, base);
 		if (ec != std::errc{})
 		{
-			return false;
+			return nullptr;
 		}
-
-		// Trim out the part that hasn't been used.
-		t_string = t_string.substring(0, last - t_string.get_data());
 
 		if constexpr (Format == number_to_string_format::hex)
 		{
@@ -104,20 +97,20 @@ bool number_to_string(string_view& t_string, T t_value)
 				if (t_value < 0)
 				{
 					// Move the minus sign at the beginning.
-					t_string[0] = '-';
-					t_string[1] = '0';
-					t_string[2] = 'x';
+					t_out[0] = '-';
+					t_out[1] = '0';
+					t_out[2] = 'x';
 				}
 				else
 				{
-					t_string[0] = '0';
-					t_string[1] = 'x';
+					t_out[0] = '0';
+					t_out[1] = 'x';
 				}
 			}
 			else
 			{
-				t_string[0] = '0';
-				t_string[1] = 'x';
+				t_out[0] = '0';
+				t_out[1] = 'x';
 			}
 		}
 		else if constexpr (Format == number_to_string_format::binary)
@@ -128,20 +121,20 @@ bool number_to_string(string_view& t_string, T t_value)
 				if (t_value < 0)
 				{
 					// Move the minus sign at the beginning.
-					t_string[0] = '-';
-					t_string[1] = '0';
-					t_string[2] = 'b';
+					t_out[0] = '-';
+					t_out[1] = '0';
+					t_out[2] = 'b';
 				}
 				else
 				{
-					t_string[0] = '0';
-					t_string[1] = 'b';
+					t_out[0] = '0';
+					t_out[1] = 'b';
 				}
 			}
 			else
 			{
-				t_string[0] = '0';
-				t_string[1] = 'x';
+				t_out[0] = '0';
+				t_out[1] = 'x';
 			}
 		}
 		else if constexpr (Format == number_to_string_format::octal)
@@ -152,107 +145,115 @@ bool number_to_string(string_view& t_string, T t_value)
 				if (t_value < 0)
 				{
 					// Move the minus sign at the beginning.
-					t_string[0] = '-';
-					t_string[1] = '0';
+					t_out[0] = '-';
+					t_out[1] = '0';
 				}
 				else
 				{
-					t_string[0] = '0';
+					t_out[0] = '0';
 				}
 			}
 			else
 			{
-				t_string[0] = '0';
+				t_out[0] = '0';
 			}
 		}
-	}
 
-	return true;
+		return last;
+	}
 }
 
 template<typename T, typename>
-bool string_to_number(const_string_view t_string, T& t_value)
+char const* string_to_number(T& t_value, char const* t_in, char const* t_end)
 {
 	if constexpr (std::is_floating_point_v<T>)
 	{
 		// We support only decimal notation for floating points, so no need to check the prefix and determine the format.
-		if (t_string.is_empty())
+		if (t_end == t_in)
 		{
-			return false;
+			return nullptr;
 		}
 
-		char const* const begin = t_string.get_data();
-		char const* const end = begin + t_string.get_length();
-		auto const [ last, ec ] = std::from_chars(begin, end, t_value);
-		if ((ec != std::errc{}) || (last != end))
+		auto const [ last, ec ] = std::from_chars(t_in, t_end, t_value);
+		if (ec != std::errc{})
 		{
-			// Either parsing failed or we didn't use all the chars in the string.
-			return false;
+			// Parsing failed.
+			return nullptr;
 		}
+
+		return last;
 	}
 	else
 	{
-		// This is the max length for a string representation of a number, which is a binary number with its prefix.
-		constexpr std::size_t max_length = (CHAR_BIT * sizeof(T)) + 2;
+		// This is the max length for a string representation of a number, excluding its prefix.
+		constexpr std::size_t max_length = (CHAR_BIT * sizeof(T));
 
-		std::size_t size = t_string.get_length();
-		if ((size == 0) || (size > max_length))
+		if (t_end == t_in)
 		{
 			// Not a valid number.
-			return false;
+			return nullptr;
 		}
 
 		// Use a temporary buffer that is as big as the biggest representation we can get.
 		// We need to strip the prefix before parsing the string with std::from_chars.
 		char buffer[max_length];
 
-		char const* begin = t_string.get_data();
 		char* current = buffer;
-		if (*begin == '-')
+		if (*t_in == '-')
 		{
 			// Copy the minus sign as-is.
-			*current++ = *begin++;
-			if (--size == 0)
+			*current++ = *t_in++;
+			if (t_end == t_in)
 			{
 				// Nothing else beside the negative sign.
-				return false;
+				return nullptr;
 			}
 		}
 
 		// Detect the format by looking for a prefix.
 		int base;
-		if (*begin == '0')
+		if (*t_in == '0')
 		{
-			++begin;
-			if (--size == 0)
+			++t_in;
+			if (t_end == t_in)
 			{
 				// This is just the number 0. Early out.
 				t_value = 0;
-				return true;
+				return t_in;
 			}
 
-			switch (*begin)
+			switch (*t_in)
 			{
 			case 'x':
 			case 'X':
 				// Assume hex.
-				++begin;
-				--size;
+				++t_in;
 				base = 16;
 				break;
 
 			case 'b':
 			case 'B':
 				// Assume binary.
-				++begin;
-				--size;
+				++t_in;
 				base = 2;
 				break;
 
-			default:
+			case '0':
+			case '1':
+			case '2':
+			case '3':
+			case '4':
+			case '5':
+			case '6':
+			case '7':
 				// Assume octal.
 				base = 8;
 				break;
+
+			default:
+				// Unrecognized char. Parse it as 0 and stop here.
+				t_value = 0;
+				return t_in;
 			}
 		}
 		else
@@ -262,50 +263,51 @@ bool string_to_number(const_string_view t_string, T& t_value)
 		}
 
 		// Copy the rest of the number to the local buffer.
-		std::strncpy(current, begin, size);
-		current += size;
-		auto const [last, ec] = std::from_chars(buffer, current, t_value, base);
-		if ((ec != std::errc{}) || (last != current))
+		std::size_t effective_buffer_length = static_cast<std::size_t>(std::min(buffer + max_length - current, t_end - t_in));
+		std::memcpy(current, t_in, effective_buffer_length);
+		auto const [ last, ec ] = std::from_chars(buffer, current + effective_buffer_length, t_value, base);
+		if (ec != std::errc{})
 		{
-			// Either parsing failed or we didn't use all the chars in the string.
-			return false;
+			// Parsing failed.
+			return nullptr;
 		}
-	}
 
-	return true;
+		return last;
+	}
 }
 
 namespace detail_number_utils
 {
 
+// Before C++20, signed integers are not guaranteed to use 2's complement; however, C++ doesn't provide a way to test it at compile-time, so we just assume it here.
+// We're also assuming no trap representations nor padding bits for integer types (guaranteed as of C++20).
+// Floating points are converted only if they use the corresponding IEEE 754 binary format.
+
 template<bool SwapBytes, typename T>
-bool _number_to_byte_array(span<std::byte> t_bytes, T t_value) noexcept
+std::byte* _number_to_bytes(T t_value, std::byte* t_out, std::byte* t_end) noexcept
 {
-#if !KM_NUMBER_UTILS_NO_BUFFER_CHECK
-	if (t_bytes.get_size() < sizeof(T))
+	static_assert(traits::is_number_type_convertible_to_bytes_v<T>, "Type T doesn't support number <-> bytes conversion.");
+
+#if !KM_NUMBER_TO_BYTES_NO_BUFFER_CHECK
+	if ((t_end - t_out) < sizeof(T))
 	{
 		// Wrong buffer size.
-		return false;
+		return nullptr;
 	}
 #endif
 
 	if constexpr (std::is_integral_v<T>)
 	{
-		// Before C++20, signed integers are not guaranteed to use 2's complement. However, C++ doesn't provide a way to test it at compile-time, so we just assume it here.
-		// We're also assuming no trap representations nor padding bits for integer types (guaranteed as of C++20).
-
 		// Integral types can be byte-swapped safely before memcpy-ing them.
 		if constexpr (SwapBytes)
 		{
 			// Swap bytes before copying to byte array.
 			t_value = byteswap(t_value);
 		}
-		std::memcpy(t_bytes.get_data(), &t_value, sizeof(T));
+		std::memcpy(t_out, &t_value, sizeof(T));
 	}
 	else if constexpr (std::is_floating_point_v<T>)
 	{
-		static_assert(std::numeric_limits<T>::is_iec559, "Conversion from floating point types other than IEEE 754 is not implemented yet.");
-
 		// Do now allow conversion of NaN values.
 		if (std::isnan(t_value))
 		{
@@ -313,7 +315,7 @@ bool _number_to_byte_array(span<std::byte> t_bytes, T t_value) noexcept
 		}
 
 		// Floating point types cannot be byte-swapped with byteswap(), so we do it in the output byte buffer.
-		std::memcpy(t_bytes.get_data(), &t_value, sizeof(T));
+		std::memcpy(t_out, &t_value, sizeof(T));
 
 		if constexpr (SwapBytes)
 		{
@@ -322,7 +324,7 @@ bool _number_to_byte_array(span<std::byte> t_bytes, T t_value) noexcept
 			for (std::size_t i = 0; i < half_size; ++i)
 			{
 				using std::swap;
-				swap(t_bytes[i], t_bytes[sizeof(T) - i]);
+				swap(t_out[i], t_out[sizeof(T) - i]);
 			}
 		}
 	}
@@ -331,45 +333,40 @@ bool _number_to_byte_array(span<std::byte> t_bytes, T t_value) noexcept
 		static_assert(traits::static_error_v<T>, "Type T is not a valid arithmetic type.");
 	}
 
-	return true;
+	return t_out + sizeof(T);
 }
 
 template<bool SwapBytes, typename T>
-bool _byte_array_to_number(span<std::byte const> t_bytes, T& t_value) noexcept
+std::byte const* _bytes_to_number(T& t_value, std::byte const* t_in, std::byte const* t_end) noexcept
 {
-#if !KM_NUMBER_UTILS_NO_BUFFER_CHECK
-	if (t_bytes.get_size() < sizeof(T))
+	static_assert(traits::is_number_type_convertible_to_bytes_v<T>, "Type T doesn't support number <-> bytes conversion.");
+
+#if !KM_NUMBER_TO_BYTES_NO_BUFFER_CHECK
+	if ((t_end - t_in) < sizeof(T))
 	{
 		// Wrong buffer size.
-		return false;
+		return nullptr;
 	}
 #endif
 
 	if constexpr (std::is_integral_v<T>)
 	{
-		// Before C++20, signed integers are not guaranteed to use 2's complement. However, C++ doesn't provide a way to test it at compile-time, so we just assume it here.
-
-		// Integral types can be byte-swapped safely before memcpy-ing them.
-		std::memcpy(&t_value, t_bytes.get_data(), sizeof(T));
+		// Integral types can be byte-swapped safely after memcpy-ing them.
+		std::memcpy(&t_value, t_in, sizeof(T));
 
 		if constexpr (SwapBytes)
 		{
 			// Swap bytes to match native endianness.
 			t_value = byteswap(t_value);
 		}
-
-		// We're also assuming no trap representations nor padding bits for integer types (guaranteed as of C++20).
-		return true;
 	}
 	else if constexpr (std::is_floating_point_v<T>)
 	{
-		static_assert(std::numeric_limits<T>::is_iec559, "Conversion to floating point types other than IEEE 754 is not implemented yet.");
-
 		if constexpr (SwapBytes)
 		{
 			// Floating point types cannot be byte-swapped with byteswap(), so we do it in a temporary byte buffer.
 			std::byte buffer[sizeof(T)];
-			std::memcpy(buffer, t_bytes.get_data(), sizeof(buffer));
+			std::memcpy(buffer, t_in, sizeof(T));
 
 			// Swap bytes.
 			constexpr std::size_t half_size = sizeof(T) / 2;
@@ -383,59 +380,64 @@ bool _byte_array_to_number(span<std::byte const> t_bytes, T& t_value) noexcept
 		}
 		else
 		{
-			std::memcpy(&t_value, t_bytes.get_data(), sizeof(T));
+			std::memcpy(&t_value, t_in, sizeof(T));
 		}
 
 		// Do now allow conversion of NaN values.
-		return !std::isnan(t_value);
+		if (std::isnan(t_value))
+		{
+			return nullptr;
+		}
 	}
 	else
 	{
 		static_assert(traits::static_error_v<T>, "Type T is not a valid arithmetic type.");
 	}
+
+	return t_in + sizeof(T);
 }
 
 }
 
 template<endian Endian, typename T, typename>
-bool number_to_byte_array(span<std::byte> t_bytes, T t_value) noexcept
+std::byte* number_to_bytes(T t_value, std::byte* t_out, std::byte* t_end) noexcept
 {
 	static_assert((endian::native == endian::little) || (endian::native == endian::big) || traits::static_error_v<T>, "Native endian-ness must be either 'little' or 'big'. Other values are not supported.");
-	return detail_number_utils::_number_to_byte_array<Endian != endian::native>(t_bytes, t_value);
+	return detail_number_utils::_number_to_bytes<Endian != endian::native>(t_value, t_out, t_end);
 }
 
 template<typename T, typename>
-bool number_to_byte_array(span<std::byte> t_bytes, T t_value, endian t_endian) noexcept
+std::byte* number_to_bytes(T t_value, std::byte* t_out, std::byte* t_end, endian t_endian) noexcept
 {
 	static_assert((endian::native == endian::little) || (endian::native == endian::big) || traits::static_error_v<T>, "Native endian-ness must be either 'little' or 'big'. Other values are not supported.");
 	if (t_endian == endian::native)
 	{
-		return detail_number_utils::_number_to_byte_array<false>(t_bytes, t_value);
+		return detail_number_utils::_number_to_bytes<false>(t_value, t_out, t_end);
 	}
 	else
 	{
-		return detail_number_utils::_number_to_byte_array<true>(t_bytes, t_value);
+		return detail_number_utils::_number_to_bytes<true>(t_value, t_out, t_end);
 	}
 }
 
 template<endian Endian, typename T, typename>
-bool byte_array_to_number(span<std::byte const> t_bytes, T& t_value) noexcept
+std::byte const* bytes_to_number(T& t_value, std::byte const* t_in, std::byte const* t_end) noexcept
 {
 	static_assert((endian::native == endian::little) || (endian::native == endian::big) || traits::static_error_v<T>, "Native endian-ness must be either 'little' or 'big'. Other values are not supported.");
-	return detail_number_utils::_byte_array_to_number<Endian != endian::native>(t_bytes, t_value);
+	return detail_number_utils::_bytes_to_number<Endian != endian::native>(t_value, t_in, t_end);
 }
 
 template<typename T, typename>
-bool byte_array_to_number(span<std::byte const> t_bytes, T& t_value, endian t_endian) noexcept
+std::byte const* bytes_to_number(T& t_value, std::byte const* t_in, std::byte const* t_end, endian t_endian) noexcept
 {
 	static_assert((endian::native == endian::little) || (endian::native == endian::big) || traits::static_error_v<T>, "Native endian-ness must be either 'little' or 'big'. Other values are not supported.");
 	if (t_endian == endian::native)
 	{
-		return detail_number_utils::_byte_array_to_number<false>(t_bytes, t_value);
+		return detail_number_utils::_bytes_to_number<false>(t_value, t_in, t_end);
 	}
 	else
 	{
-		return detail_number_utils::_byte_array_to_number<true>(t_bytes, t_value);
+		return detail_number_utils::_bytes_to_number<true>(t_value, t_in, t_end);
 	}
 }
 

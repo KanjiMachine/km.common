@@ -218,22 +218,35 @@ inline std::optional<uuid> uuid::from_byte_array(span<std::byte const> t_bytes) 
 {
 	static_assert(CHAR_BIT == 8, "km::uuid::from_byte_array() assumes 8-bit bytes, but a byte on the target platform has a different size.");
 
+#if KM_NUMBER_TO_BYTES_NO_BUFFER_CHECK
 	// Check that the span is big enough to contain a valid representation.
 	constexpr std::size_t size = byte_array_length();
 	if (t_bytes.get_size() < size)
 	{
 		return {};
 	}
+#endif
+
+	std::byte const* in = t_bytes.get_data();
+	std::byte const* const end = in + t_bytes.get_size();
 
 	// Low part is always big-endian.
 	std::uint64_t low_part;
-	byte_array_to_number<endian::big>({ t_bytes.get_data() + sizeof(std::uint64_t), sizeof(std::uint64_t) }, low_part);
+	in = bytes_to_number<endian::big>(low_part, in, end);
+	if (in == nullptr)
+	{
+		return std::nullopt;
+	}
 
 	// High part is either little- or big-endian, depending on the UUID variant.
 	std::uint64_t const n = (low_part & detail_uuid::low_part_variant_mask) >> detail_uuid::low_part_variant_shift;
 	endian const high_part_endian = ((n & detail_uuid::variant2_mask) == detail_uuid::variant2_value) ? endian::little : endian::big;
 	std::uint64_t high_part;
-	byte_array_to_number({ t_bytes.get_data(), sizeof(std::uint64_t) }, high_part, high_part_endian);
+	in = bytes_to_number(high_part, in, end, high_part_endian);
+	if (in == nullptr)
+	{
+		return std::nullopt;
+	}
 
 	auto result = std::make_optional<uuid>();
 	result->m_high_part = high_part;
@@ -429,21 +442,30 @@ inline bool uuid::to_byte_array(span<std::byte> t_bytes) const noexcept
 {
 	static_assert(CHAR_BIT == 8, "km::uuid::to_byte_array() assumes 8-bit bytes, but a byte on the target platform has a different size.");
 
+#if KM_NUMBER_TO_BYTES_NO_BUFFER_CHECK
 	// Check that the span is big enough to contain a valid representation.
 	constexpr std::size_t size = byte_array_length();
 	if (t_bytes.get_size() < size)
 	{
 		return false;
 	}
+#endif
+
+	std::byte* out = t_bytes.get_data();
+	std::byte* const end = out + t_bytes.get_size();
 
 	// Low part is always big-endian.
-	number_to_byte_array<endian::big>({ t_bytes.get_data() + sizeof(std::uint64_t), sizeof(std::uint64_t) }, m_low_part);
+	out = number_to_bytes<endian::big>(m_low_part, out, end);
+	if (out == nullptr)
+	{
+		return false;
+	}
 
 	// High part is either little- or big-endian, depending on the UUID variant.
 	endian const high_part_endian = (get_variant() == 2) ? endian::little : endian::big;
-	number_to_byte_array({ t_bytes.get_data(), sizeof(std::uint64_t) }, m_high_part, high_part_endian);
+	out = number_to_bytes(m_high_part, out, end, high_part_endian);
 
-	return true;
+	return out != nullptr;
 }
 
 inline std::vector<std::byte> uuid::to_byte_array() const
