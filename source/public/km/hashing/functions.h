@@ -43,13 +43,13 @@ typename Hash::digest_type compute(object_tag, T const& t_object, Args&& ...t_ha
 //! @param t_hash The Hash object.
 //! @param t_bytes The data to hash.
 template<typename Hash, typename = std::enable_if_t<traits::is_hash_v<Hash>>>
-typename void process(Hash& t_hash, span<std::byte const> t_bytes) noexcept;
+void process(Hash& t_hash, span<std::byte const> t_bytes) noexcept;
 
 //! @brief Feed an object to an Hash object.
 //! @param t_hash The Hash object.
 //! @param t_object The object to hash.
 template<typename Hash, typename T, typename = std::enable_if_t<traits::is_hashable_v<T, Hash>>>
-typename void process(Hash& t_hash, object_tag, T const& t_object) noexcept;
+void process(Hash& t_hash, object_tag, T const& t_object) noexcept;
 
 }
 

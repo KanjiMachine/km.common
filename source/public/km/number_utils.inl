@@ -311,7 +311,7 @@ std::byte* _number_to_bytes(T t_value, std::byte* t_out, std::byte* t_end) noexc
 		// Do now allow conversion of NaN values.
 		if (std::isnan(t_value))
 		{
-			return false;
+			return nullptr;
 		}
 
 		// Floating point types cannot be byte-swapped with byteswap(), so we do it in the output byte buffer.

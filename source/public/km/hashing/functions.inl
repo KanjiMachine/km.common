@@ -28,13 +28,13 @@ typename Hash::digest_type compute(object_tag, T const& t_object, Args&& ...t_ha
 }
 
 template<typename Hash, typename>
-typename void process(Hash& t_hash, span<std::byte const> t_bytes) noexcept
+void process(Hash& t_hash, span<std::byte const> t_bytes) noexcept
 {
 	t_hash.process(t_bytes);
 }
 
 template<typename Hash, typename T, typename>
-typename void process(Hash& t_hash, object_tag, T const& t_object) noexcept
+void process(Hash& t_hash, object_tag, T const& t_object) noexcept
 {
 	if constexpr (traits::has_member_hash_v<T, Hash>)
 	{
