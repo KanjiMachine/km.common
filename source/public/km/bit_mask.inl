@@ -16,8 +16,11 @@
 #define KM_DEFINE_BIT_MASK_TYPE_(T_BIT_MASK_TYPE, T_ENUM_TYPE, T_FRIEND_DECL) \
 	using T_BIT_MASK_TYPE = ::km::bit_mask<T_ENUM_TYPE>; \
 	T_FRIEND_DECL constexpr T_BIT_MASK_TYPE operator&(T_ENUM_TYPE t_left, T_ENUM_TYPE t_right) noexcept { return T_BIT_MASK_TYPE{ t_left } & T_BIT_MASK_TYPE{ t_right }; } \
+	T_FRIEND_DECL constexpr T_BIT_MASK_TYPE operator&(T_ENUM_TYPE t_left, T_BIT_MASK_TYPE t_right) noexcept { return T_BIT_MASK_TYPE{ t_left } & t_right; } \
 	T_FRIEND_DECL constexpr T_BIT_MASK_TYPE operator|(T_ENUM_TYPE t_left, T_ENUM_TYPE t_right) noexcept { return T_BIT_MASK_TYPE{ t_left } | T_BIT_MASK_TYPE{ t_right }; } \
+	T_FRIEND_DECL constexpr T_BIT_MASK_TYPE operator|(T_ENUM_TYPE t_left, T_BIT_MASK_TYPE t_right) noexcept { return T_BIT_MASK_TYPE{ t_left } | t_right; } \
 	T_FRIEND_DECL constexpr T_BIT_MASK_TYPE operator^(T_ENUM_TYPE t_left, T_ENUM_TYPE t_right) noexcept { return T_BIT_MASK_TYPE{ t_left } ^ T_BIT_MASK_TYPE{ t_right }; } \
+	T_FRIEND_DECL constexpr T_BIT_MASK_TYPE operator^(T_ENUM_TYPE t_left, T_BIT_MASK_TYPE t_right) noexcept { return T_BIT_MASK_TYPE{ t_left } ^ t_right; } \
 	T_FRIEND_DECL constexpr T_BIT_MASK_TYPE operator*(T_ENUM_TYPE t_value, bool t_enable) noexcept { return t_enable ? T_BIT_MASK_TYPE{ t_value } : T_BIT_MASK_TYPE{}; } \
 	T_FRIEND_DECL constexpr T_BIT_MASK_TYPE operator*(bool t_enable, T_ENUM_TYPE t_value) noexcept { return T_BIT_MASK_TYPE{ t_value } * t_enable; } \
 	T_FRIEND_DECL constexpr T_BIT_MASK_TYPE operator~(T_ENUM_TYPE t_value) noexcept { return ~T_BIT_MASK_TYPE{ t_value }; }
@@ -79,6 +82,18 @@ constexpr bit_mask<Enum>& bit_mask<Enum>::remove(bit_mask t_value) noexcept
 {
 	m_value &= ~t_value.m_value;
 	return *this;
+}
+
+template<typename Enum>
+constexpr bit_mask<Enum> bit_mask<Enum>::with(bit_mask t_value) noexcept
+{
+	return *this | t_value;
+}
+
+template<typename Enum>
+constexpr bit_mask<Enum> bit_mask<Enum>::without(bit_mask t_value) noexcept
+{
+	return *this & ~t_value;
 }
 
 template<typename Enum>

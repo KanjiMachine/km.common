@@ -85,6 +85,16 @@ public:
 	//! @return this.
 	constexpr bit_mask& remove(bit_mask t_value) noexcept;
 
+	//! @brief Create a copy of this bit mask with additional flags sets.
+	//! @param t_value The flags to set.
+	//! @return A copy of this with t_value set.
+	constexpr bit_mask with(bit_mask t_value) noexcept;
+
+	//! @brief Create a copy of this bit mask with some flags removed.
+	//! @param t_value The flags to unset.
+	//! @return A copy of this without t_value set.
+	constexpr bit_mask without(bit_mask t_value) noexcept;
+
 	//! @brief Swap this bit mask object with another one.
 	//! @param t_other The bit mask object to swap with.
 	void swap(bit_mask& t_other) noexcept;

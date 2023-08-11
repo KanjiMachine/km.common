@@ -16,6 +16,7 @@ namespace km::traits
 {
 
 //! @brief Replacement of std::type_identity (C++20).
+//! @tparam T The type.
 template<typename T>
 struct type_identity
 {
@@ -23,8 +24,19 @@ struct type_identity
 };
 
 //! @brief Replacement of std::type_identity_t (C++20).
+//! @tparam T The type.
 template<typename T>
 using type_identity_t = typename type_identity<T>::type;
+
+//! @brief Trait class that gives back the type without cvr-qualifiers.
+//! @tparam T The type.
+template<typename T>
+struct pure_type : std::remove_cv<std::remove_reference_t<T>> {};
+
+//! @brief Typedef equal to the type without cvr-qualifiers.
+//! @tparam T The type.
+template<typename T>
+using pure_type_t = typename pure_type<T>::type;
 
 //! @brief Trait class that determines if the type is a char type or not.
 //! @tparam T The type to check.

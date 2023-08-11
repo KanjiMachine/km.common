@@ -656,7 +656,7 @@ void parser<State>::print_help(std::ostream& t_output_stream) const
 	// Print the options section (it includes only the documented options).
 	if (!options.empty())
 	{
-		t_output_stream << "options:\n\n";
+		t_output_stream << "Options:\n\n";
 		for (option_info const& info : options)
 		{
 			t_output_stream << "  ";

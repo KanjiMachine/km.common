@@ -73,19 +73,7 @@ std::basic_ostream<T, Traits>& operator<<(std::basic_ostream<T, Traits>& t_strea
 template<typename T>
 constexpr basic_string_view<T, std::char_traits<std::remove_const_t<T>>> to_string_view(T* t_string) noexcept
 {
-	using char_traits_t = std::char_traits<std::remove_const_t<T>>;
-	if constexpr (std::is_same_v<typename char_traits_t::char_type, char>)
-	{
-		return { t_string, t_string ? strlen(t_string) : 0 };
-	}
-	else if constexpr (std::is_same_v<typename char_traits_t::char_type, wchar_t>)
-	{
-		return { t_string, t_string ? wcslen(t_string) : 0 };
-	}
-	else
-	{
-		static_assert(!std::is_same_v<T, T>, "km::to_string_view(): Unsupported char type.");
-	}
+	return { t_string, t_string ? strlen(t_string) : 0 };
 }
 
 template<typename T>
