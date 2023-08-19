@@ -124,7 +124,7 @@ constexpr std::make_signed_t<T> as_signed(T t_value) noexcept;
 //! This function acts as a replacement for std::bit_cast<> (C++20) with integer numbers from signed to unsigned.
 //! @param t_value The signed value to convert.
 //! @return t_value reinterpreted as unsigned value.
-template<typename T, typename = std::enable_if_t<std::is_integral_v<T> && std::is_unsigned_v<T>>>
+template<typename T, typename = std::enable_if_t<std::is_integral_v<T> && std::is_signed_v<T>>>
 constexpr std::make_unsigned_t<T> as_unsigned(T t_value) noexcept;
 
 //! @brief Convert a signed value with Bits bits to a signed value of type T by extending its sign bit.
