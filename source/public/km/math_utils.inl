@@ -156,6 +156,18 @@ static_assert(diff_no_overflow<signed>(std::numeric_limits<signed>::max(), -1) =
 static_assert(diff_no_overflow<signed>(std::numeric_limits<signed>::max(), std::numeric_limits<signed>::min()) == std::numeric_limits<signed>::max(), "Wrong implementation for km::diff_no_overflow().");
 
 template<typename T, typename>
+constexpr T div_floor(T t_a, T t_b)
+{
+	return (t_a / t_b) - ((t_a % t_b) < 0);
+}
+
+template<typename T, typename>
+constexpr T div_ceil(T t_a, T t_b)
+{
+	return (t_a / t_b) + ((t_a % t_b) > 0);
+}
+
+template<typename T, typename>
 constexpr T rotl(T t_value, unsigned int t_count) noexcept
 {
 	constexpr unsigned int mask = (std::numeric_limits<T>::digits - 1);

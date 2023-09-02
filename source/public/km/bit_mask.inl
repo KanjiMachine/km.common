@@ -171,39 +171,44 @@ void swap(bit_mask<Enum>& t_left, bit_mask<Enum>& t_right) noexcept
 	t_left.swap(t_right);
 }
 
-constexpr int bit(int t_position) noexcept
+constexpr signed int bit(int t_position) noexcept
 {
 	return 1 << t_position;
 }
 
-constexpr std::size_t bitsz(int t_position) noexcept
+constexpr unsigned int bit_u(int t_position) noexcept
+{
+	return 1u << t_position;
+}
+
+constexpr std::size_t bit_sz(int t_position) noexcept
 {
 	return std::size_t{ 1 } << t_position;
 }
 
 #if KM_HAS_UINT8
-constexpr std::uint8_t bit8(int t_position) noexcept
+constexpr std::uint8_t bit_8(int t_position) noexcept
 {
 	return UINT8_C(1) << t_position;
 }
 #endif
 
 #if KM_HAS_UINT16
-constexpr std::uint16_t bit16(int t_position) noexcept
+constexpr std::uint16_t bit_16(int t_position) noexcept
 {
 	return UINT16_C(1) << t_position;
 }
 #endif
 
 #if KM_HAS_UINT32
-constexpr std::uint32_t bit32(int t_position) noexcept
+constexpr std::uint32_t bit_32(int t_position) noexcept
 {
 	return UINT32_C(1) << t_position;
 }
 #endif
 
 #if KM_HAS_UINT64
-constexpr std::uint64_t bit64(int t_position) noexcept
+constexpr std::uint64_t bit_64(int t_position) noexcept
 {
 	return UINT64_C(1) << t_position;
 }

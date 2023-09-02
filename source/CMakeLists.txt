@@ -72,6 +72,8 @@ set(
 	"traits.h"
 	"tri_state.h"
 	"tri_state.inl"
+	"unicode.h"
+	"unicode.inl"
 	"uuid.h"
 	"uuid.inl"
 	# Command line parsing utilities.
@@ -94,6 +96,8 @@ set(
 	"platform/compiler.h"
 	"platform/features.h"
 	"platform/target.h"
+	# Unicode implementations.
+	"unicode/utf8.inl"
 )
 list(TRANSFORM PUBLIC_SOURCES PREPEND "${PUBLIC_PREFIX}/")
 

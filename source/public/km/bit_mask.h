@@ -138,42 +138,47 @@ constexpr bit_mask<Enum> operator*(bool t_enable, bit_mask<Enum> t_value) noexce
 template<typename Enum>
 void swap(bit_mask<Enum>& t_left, bit_mask<Enum>& t_right) noexcept;
 
-//! @brief Construct an integer with only a specific bit set.
+//! @brief Construct a signed integer with only a specific bit set.
 //! @param t_position The position of the bit to set, in range [0, sizeof(int) * CHAR_BIT)
 //! @return An integer with only the bit at position t_position set.
-constexpr int bit(int t_position) noexcept;
+constexpr signed int bit(int t_position) noexcept;
+
+//! @brief Construct an unsigned integer with only a specific bit set.
+//! @param t_position The position of the bit to set, in range [0, sizeof(int) * CHAR_BIT)
+//! @return An integer with only the bit at position t_position set.
+constexpr unsigned int bit_u(int t_position) noexcept;
 
 //! @brief Construct a size value with only a specific bit set.
 //! @param t_position The position of the bit to set, in range [0, sizeof(std::size_t) * CHAR_BIT)
 //! @return A size value with only the bit at position t_position set.
-constexpr std::size_t bitsz(int t_position) noexcept;
+constexpr std::size_t bit_sz(int t_position) noexcept;
 
 #if KM_HAS_UINT8
 //! @brief Construct an 8-bit integer with only a specific bit set.
 //! @param t_position The position of the bit to set, in range [0, sizeof(std::uint8_t) * CHAR_BIT)
 //! @return An 8-bit integer with only the bit at position t_position set.
-constexpr std::uint8_t bit8(int t_position) noexcept;
+constexpr std::uint8_t bit_8(int t_position) noexcept;
 #endif
 
 #if KM_HAS_UINT16
 //! @brief Construct a 16-bit integer with only a specific bit set.
 //! @param t_position The position of the bit to set, in range [0, sizeof(std::uint16_t) * CHAR_BIT)
 //! @return A 16-bit integer with only the bit at position t_position set.
-constexpr std::uint16_t bit16(int t_position) noexcept;
+constexpr std::uint16_t bit_16(int t_position) noexcept;
 #endif
 
 #if KM_HAS_UINT32
 //! @brief Construct a 32-bit integer with only a specific bit set.
 //! @param t_position The position of the bit to set, in range [0, sizeof(std::uint32_t) * CHAR_BIT)
 //! @return A 32-bit integer with only the bit at position t_position set.
-constexpr std::uint32_t bit32(int t_position) noexcept;
+constexpr std::uint32_t bit_32(int t_position) noexcept;
 #endif
 
 #if KM_HAS_UINT64
 //! @brief Construct a 64-bit integer with only a specific bit set.
 //! @param t_position The position of the bit to set, in range [0, sizeof(std::uint64_t) * CHAR_BIT)
 //! @return A 64-bit integer with only the bit at position t_position set.
-constexpr std::uint64_t bit64(int t_position) noexcept;
+constexpr std::uint64_t bit_64(int t_position) noexcept;
 #endif
 
 }
