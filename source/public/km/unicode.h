@@ -27,8 +27,28 @@ namespace km::unicode
 //! @brief Text encoding.
 enum class encoding : unsigned int
 {
+	// Encodings.
+
 	//! @brief UTF-8.
-	utf8 = 2u
+	utf8 = 2u,
+	//! @brief UTF-16.
+	utf16 = 3u,
+
+	// Byte order flags.
+	// These flags can be OR-ed with an encoding in order to impose a byte order.
+	// If no byte order is imposed, then it's assumed to be native byte order.
+
+	//! @brief Little endian.
+	little_endian = bit_u(14),
+	//! @brief Big endian.
+	big_endian = bit_u(15),
+
+	// Shorthands for multi-byte encodings with a specific byte order.
+
+	//! @brief UTF-16, little endian.
+	utf16le = utf16 | little_endian,
+	//! @brief UTF-16, big endian.
+	utf16be = utf16 | big_endian
 };
 
 //! @brief The result of encoding_traits::from_code_point() and code_point_inserter::insert().
