@@ -99,6 +99,7 @@ set(
 	# Unicode implementations.
 	"unicode/utf8.inl"
 	"unicode/utf16.inl"
+	"unicode/utf32.inl"
 )
 list(TRANSFORM PUBLIC_SOURCES PREPEND "${PUBLIC_PREFIX}/")
 

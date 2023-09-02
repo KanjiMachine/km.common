@@ -33,6 +33,8 @@ enum class encoding : unsigned int
 	utf8 = 2u,
 	//! @brief UTF-16.
 	utf16 = 3u,
+	//! @brief UTF-32.
+	utf32 = 4u,
 
 	// Byte order flags.
 	// These flags can be OR-ed with an encoding in order to impose a byte order.
@@ -48,7 +50,11 @@ enum class encoding : unsigned int
 	//! @brief UTF-16, little endian.
 	utf16le = utf16 | little_endian,
 	//! @brief UTF-16, big endian.
-	utf16be = utf16 | big_endian
+	utf16be = utf16 | big_endian,
+	//! @brief UTF-32, little endian.
+	utf32le = utf32 | little_endian,
+	//! @brief UTF-32, big endian.
+	utf32be = utf32 | big_endian,
 };
 
 //! @brief The result of encoding_traits::from_code_point() and code_point_inserter::insert().
