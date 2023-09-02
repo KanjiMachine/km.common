@@ -1,7 +1,7 @@
 //!
 //! @file   km/unicode/utf32.inl
 //! @author KanjiMachine
-//! @brief  Implementation details for Unicode utilities - UTF-32.
+//! @brief  Implementation details for Unicode utilities - UTF-32 / UCS-4.
 //!
 
 #pragma once
@@ -18,11 +18,11 @@
 namespace km::unicode::detail_unicode
 {
 
-//! @brief Namespace class providing functions for UTF-32 encoded strings.
+//! @brief Namespace class providing functions for UTF-32 / UCS-4 encoded strings.
 template<bool IsLittleEndian>
 class utf32_functions
 {
-	//! @brief Integral type for manipulation of UTF-32 code units.
+	//! @brief Integral type for manipulation of UTF-32 / UCS-4 code units.
 	using code_unit_type = std::uint_fast32_t;
 
 	//! @brief Read a code unit from a byte buffer.
@@ -74,7 +74,7 @@ class utf32_functions
 public:
 	//! @brief Size of a code unit, in bytes.
 	static constexpr std::size_t code_unit_size{ div_ceil(32, CHAR_BIT) };
-	static_assert(code_unit_size == 4u, "utf32_functions assumes that an UTF-32 code unit fits 4 bytes.");
+	static_assert(code_unit_size == 4u, "utf32_functions assumes that an UTF-32 / UCS-4 code unit fits 4 bytes.");
 
 	//! @brief Compute the amount of code units needed to encode a code point.
 	//! @param t_value The code point value to encode.
@@ -134,11 +134,14 @@ public:
 
 template<>
 struct encoding_traits<encoding::utf32> : utf32_functions<endian::native == endian::little> {};
+static_assert(encoding::utf32 == encoding::ucs4, "UTF-32 and UCS-4 are the same encoding and must have the same km::unicode::encoding value.");
 
 template<>
 struct encoding_traits<encoding::utf32le> : utf32_functions<true> {};
+static_assert(encoding::utf32le == encoding::ucs4le, "UTF-32LE and UCS-4LE are the same encoding and must have the same km::unicode::encoding value.");
 
 template<>
 struct encoding_traits<encoding::utf32be> : utf32_functions<false> {};
+static_assert(encoding::utf32be == encoding::ucs4be, "UTF-32BE and UCS-4BE are the same encoding and must have the same km::unicode::encoding value.");
 
 }
