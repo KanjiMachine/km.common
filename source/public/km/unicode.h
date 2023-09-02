@@ -29,6 +29,8 @@ enum class encoding : unsigned int
 {
 	// Encodings.
 
+	//! @brief ASCII.
+	ascii = 1u,
 	//! @brief UTF-8.
 	utf8 = 2u,
 	//! @brief UTF-16.

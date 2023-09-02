@@ -6,13 +6,12 @@
 
 #pragma once
 
-#include "../unicode.h"
-
 // C++
 #include <climits>
 #include <cstddef>
 
 #include "../math_utils.h"
+#include "../unicode.h"
 
 namespace km::unicode::detail_unicode
 {

@@ -97,6 +97,7 @@ set(
 	"platform/features.h"
 	"platform/target.h"
 	# Unicode implementations.
+	"unicode/ascii.inl"
 	"unicode/ucs2.inl"
 	"unicode/utf8.inl"
 	"unicode/utf16.inl"

@@ -384,6 +384,7 @@ bool convert(std::byte const*& t_source_begin, std::byte const* t_source_end, st
 }
 
 // Encoding traits specializations.
+#include "unicode/ascii.inl"
 #include "unicode/ucs2.inl"
 #include "unicode/utf8.inl"
 #include "unicode/utf16.inl"

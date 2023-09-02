@@ -6,14 +6,14 @@
 
 #pragma once
 
-#include "../unicode.h"
-
 // C++
+#include <climits>
 #include <cstddef>
 #include <cstdint>
 
 #include "../endian.h"
 #include "../math_utils.h"
+#include "../unicode.h"
 
 namespace km::unicode::detail_unicode
 {
