@@ -139,13 +139,14 @@ public:
 				// Beginning of a surrogate pair.
 				if (available_length >= (2 * code_unit_size))
 				{
-					code_unit_type const surrogate_low_code_unit = read_code_unit(t_begin + 2);
+					code_unit_type const surrogate_low_code_unit = read_code_unit(t_begin + code_unit_size);
 					if ((surrogate_low_code_unit & surrogate_high_low_mask) == surrogate_low_value)
 					{
 						// Valid surrogate pair.
-						t_code_point = t_code_point =
-							(static_cast<code_point::value_type>(code_unit & ~surrogate_high_low_mask)) |
-							(static_cast<code_point::value_type>(surrogate_low_code_unit & ~surrogate_high_low_mask) << 10);
+						t_code_point =
+							code_point_surrogate_diff +
+							(static_cast<code_point::value_type>(code_unit & ~surrogate_high_low_mask) << code_point_surrogate_shift) |
+							(static_cast<code_point::value_type>(surrogate_low_code_unit & ~surrogate_high_low_mask));
 					}
 					t_begin += (2 * code_unit_size);
 				}
@@ -172,7 +173,7 @@ public:
 			code_unit_type const code_unit = static_cast<code_unit_type>(t_code_point);
 			if ((code_unit & surrogate_mask) != surrogate_value)
 			{
-				if ((t_begin + code_unit_size) < t_end)
+				if ((t_begin + code_unit_size) <= t_end)
 				{
 					write_code_unit(t_begin, code_unit);
 					t_begin += code_unit_size;
@@ -186,7 +187,7 @@ public:
 		}
 		else if (t_code_point <= code_point::max_value)
 		{
-			if ((t_begin + (2 * code_unit_size)) < t_end)
+			if ((t_begin + (2 * code_unit_size)) <= t_end)
 			{
 				t_code_point -= code_point_surrogate_diff;
 				code_unit_type const surrogate_high_code_unit =

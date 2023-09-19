@@ -79,4 +79,52 @@
 		</Expand>
 	</Type>
 
+	<Type Name="km::unicode::code_point">
+		<DisplayString Condition="m_value == 0x0000">U+0000 &lt;NUL&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x0001">U+0001 &lt;SOH&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x0002">U+0002 &lt;STX&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x0003">U+0003 &lt;ETX&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x0004">U+0004 &lt;EOT&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x0005">U+0005 &lt;ENQ&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x0006">U+0006 &lt;ACK&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x0007">U+0007 &lt;BEL&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x0008">U+0008 &lt;BS&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x0009">U+0009 &lt;HT&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x000A">U+000A &lt;LF&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x000B">U+000B &lt;VT&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x000C">U+000C &lt;FF&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x000D">U+000D &lt;CR&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x000E">U+000E &lt;SO&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x000F">U+000F &lt;SI&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x0010">U+0010 &lt;DLE&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x0011">U+0011 &lt;DC1&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x0012">U+0012 &lt;DC2&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x0013">U+0013 &lt;DC3&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x0014">U+0014 &lt;DC4&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x0015">U+0015 &lt;NAK&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x0016">U+0016 &lt;SYN&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x0017">U+0017 &lt;ETB&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x0018">U+0018 &lt;CAN&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x0019">U+0019 &lt;EM&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x001A">U+001A &lt;SUB&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x001B">U+001B &lt;ESC&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x001C">U+001C &lt;FS&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x001D">U+001D &lt;GS&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x001E">U+001E &lt;RS&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x001F">U+001F &lt;US&gt;</DisplayString>
+		<DisplayString Condition="m_value == 0x007F">U+007F &lt;DEL&gt;</DisplayString>
+    <DisplayString Condition="(m_value &gt;= 0xD800) &amp;&amp; (m_value &lt; 0xDC00)">U+{(unsigned short)m_value,nvoXb} &gt;High surrogate&lt;</DisplayString>
+    <DisplayString Condition="(m_value &gt;= 0xDC00) &amp;&amp; (m_value &lt; 0xE000)">U+{(unsigned short)m_value,nvoXb} &gt;Low surrogate&lt;</DisplayString>
+    <DisplayString Condition="(m_value &gt;= 0x0020) &amp;&amp; (m_value &lt;= 0xFFFF) &amp;&amp; (m_value != 0x007F) &amp;&amp; ((m_value &lt; 0xD800) || (m_value &gt;= 0xE000))">U+{(unsigned short)m_value,nvoXb} '{(char32_t const*)(&amp;m_value),[1]s32b}'</DisplayString>
+		<DisplayString Condition="(m_value &gt; 0xFFFF) &amp;&amp; (m_value &lt;= 0x9FFFF)">U+{(unsigned short)(m_value / 0x10000),d}{(unsigned short)(m_value &amp; 0xFFFF),nvoXb} '{(char32_t const*)(&amp;m_value),[1]s32b}'</DisplayString>
+		<DisplayString Condition="(m_value &gt; 0x9FFFF) &amp;&amp; (m_value &lt;= 0xAFFFF)">U+A{(unsigned short)(m_value &amp; 0xFFFF),nvoXb} '{(char32_t const*)(&amp;m_value),[1]s32b}'</DisplayString>
+		<DisplayString Condition="(m_value &gt; 0xAFFFF) &amp;&amp; (m_value &lt;= 0xBFFFF)">U+B{(unsigned short)(m_value &amp; 0xFFFF),nvoXb} '{(char32_t const*)(&amp;m_value),[1]s32b}'</DisplayString>
+		<DisplayString Condition="(m_value &gt; 0xBFFFF) &amp;&amp; (m_value &lt;= 0xCFFFF)">U+C{(unsigned short)(m_value &amp; 0xFFFF),nvoXb} '{(char32_t const*)(&amp;m_value),[1]s32b}'</DisplayString>
+		<DisplayString Condition="(m_value &gt; 0xCFFFF) &amp;&amp; (m_value &lt;= 0xDFFFF)">U+D{(unsigned short)(m_value &amp; 0xFFFF),nvoXb} '{(char32_t const*)(&amp;m_value),[1]s32b}'</DisplayString>
+		<DisplayString Condition="(m_value &gt; 0xDFFFF) &amp;&amp; (m_value &lt;= 0xEFFFF)">U+E{(unsigned short)(m_value &amp; 0xFFFF),nvoXb} '{(char32_t const*)(&amp;m_value),[1]s32b}'</DisplayString>
+		<DisplayString Condition="(m_value &gt; 0xEFFFF) &amp;&amp; (m_value &lt;= 0xFFFFF)">U+F{(unsigned short)(m_value &amp; 0xFFFF),nvoXb} '{(char32_t const*)(&amp;m_value),[1]s32b}'</DisplayString>
+		<DisplayString Condition="(m_value &gt; 0xFFFFF) &amp;&amp; (m_value &lt;= 0x10FFFF)">U+10{(unsigned short)(m_value &amp; 0xFFFF),nvoXb} '{(char32_t const*)(&amp;m_value),[1]s32b}'</DisplayString>
+		<DisplayString Condition="m_value &gt; 0x10FFFF">&lt;Invalid code point&gt;</DisplayString>
+	</Type>
+
 </AutoVisualizer>

@@ -19,26 +19,26 @@ namespace km
 
 template<typename T, typename Traits>
 constexpr basic_string_view<T, Traits>::basic_string_view() noexcept :
-	base{}
+	_base{}
 {
 }
 
 template<typename T, typename Traits>
 constexpr basic_string_view<T, Traits>::basic_string_view(pointer t_string, size_type t_length) noexcept :
-	base{ t_string, t_length }
+	_base{ t_string, t_length }
 {
 }
 
 template<typename T, typename Traits>
 template<std::size_t Length>
 constexpr basic_string_view<T, Traits>::basic_string_view(T(&t_string)[Length]) noexcept :
-	base{ t_string, strnlen(t_string, Length) }
+	_base{ t_string, strnlen(t_string, Length) }
 {
 }
 
 template<typename T, typename Traits>
 constexpr basic_string_view<T, Traits>::basic_string_view(basic_string_view&& t_other) noexcept :
-	base{ std::move(t_other) }
+	_base{ std::move(t_other) }
 {
 }
 
@@ -125,7 +125,7 @@ constexpr basic_string_view<T, Traits> basic_string_view<T, Traits>::trim() cons
 template<typename T, typename Traits>
 void basic_string_view<T, Traits>::swap(basic_string_view& t_other) noexcept
 {
-	base::swap(t_other);
+	_base::swap(t_other);
 }
 
 template<typename T, typename Traits>
@@ -138,7 +138,7 @@ void basic_string_view<T, Traits>::hash(Hash& t_hash) const noexcept
 template<typename T, typename Traits>
 constexpr basic_string_view<T, Traits>& basic_string_view<T, Traits>::operator=(basic_string_view t_other) noexcept
 {
-	base::operator=(t_other);
+	_base::operator=(t_other);
 	return *this;
 }
 

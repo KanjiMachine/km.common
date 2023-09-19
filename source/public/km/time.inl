@@ -12,6 +12,7 @@
 #include <utility>
 
 #include "constexpr_utils.h"
+#include "math_utils.h"
 
 namespace km
 {

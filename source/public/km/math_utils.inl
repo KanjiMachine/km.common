@@ -168,11 +168,70 @@ constexpr T div_ceil(T t_a, T t_b)
 }
 
 template<typename T, typename>
+constexpr T euclidean_div(T t_a, T t_b) noexcept
+{
+	return div_floor(t_a, t_b);
+}
+
+template<typename T, typename>
+constexpr T euclidean_mod(T t_a, T t_b) noexcept
+{
+	return (t_a % t_b) + (t_b * ((t_a % t_b) < 0));
+}
+
+template<typename T, typename>
 constexpr T rotl(T t_value, unsigned int t_count) noexcept
 {
 	constexpr unsigned int mask = (std::numeric_limits<T>::digits - 1);
 	t_count &= mask;
 	return (t_value << t_count) | (t_value >> ((-t_count) & mask));
+}
+
+template<typename T, size_t Size>
+constexpr std::remove_cv_t<T> array_sum(T (&t_array)[Size]) noexcept
+{
+	std::remove_cv_t<T> total{};
+	for (std::size_t i = 0; i < Size; ++i)
+	{
+		total += t_array[i];
+	}
+	return total;
+}
+
+template<typename T, std::size_t Size>
+constexpr std::remove_cv_t<T> array_min(T(&t_array)[Size]) noexcept
+{
+	std::remove_cv_t<T> current_min = t_array[0];
+	for (std::size_t i = 1; i < Size; ++i)
+	{
+		std::remove_cv_t<T> const current = t_array[i];
+		if (current_min > current)
+		{
+			current_min = current;
+		}
+	}
+	return current_min;
+}
+
+template<typename T, std::size_t Size>
+constexpr std::remove_cv_t<T> array_max(T(&t_array)[Size]) noexcept
+{
+	std::remove_cv_t<T> current_max = t_array[0];
+	for (std::size_t i = 1; i < Size; ++i)
+	{
+		std::remove_cv_t<T> const current = t_array[i];
+		if (current_max < current)
+		{
+			current_max = current;
+		}
+	}
+	return current_max;
+}
+
+template<typename T, typename>
+constexpr bool is_power_of_2(T t_value) noexcept
+{
+	return (t_value != 0) && ((t_value & (t_value - 1)) == 0);
 }
 
 }

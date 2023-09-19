@@ -272,7 +272,8 @@ char const* string_to_number(T& t_value, char const* t_in, char const* t_end)
 			return nullptr;
 		}
 
-		return last;
+		// last points to the internal buffer; translate it to the parameter input buffer.
+		return t_end - (current + effective_buffer_length - last);
 	}
 }
 

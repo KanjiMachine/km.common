@@ -33,13 +33,13 @@ using wstring_view = basic_string_view<wchar_t>;
 //! @brief Non-mutable view over a sequence of wide characters.
 using const_wstring_view = basic_string_view<wchar_t const>;
 
-#if KM_HAS_CHAR8
 //! @brief Mutable view over a sequence of UTF-8 characters.
-using u8string_view = basic_string_view<char8_t>;
+//! Before C++20, it's the same as string_view.
+using u8string_view = basic_string_view<char8>;
 
 //! @brief Non-mutable view over a sequence of UTF-8 characters.
-using const_u8string_view = basic_string_view<char8_t const>;
-#endif
+//! Before C++20, it's the same as const_string_view.
+using const_u8string_view = basic_string_view<char8 const>;
 
 //! @brief Mutable view over a sequence of UTF-16 characters.
 using u16string_view = basic_string_view<char16_t>;
@@ -93,20 +93,20 @@ constexpr const_u32string_view operator""_tsv(char32_t const* t_string, std::siz
 template<typename T, typename Traits>
 class basic_string_view : private span<T>
 {
-	using base = span<T>;
+	using _base = span<T>;
 
 public:
 	using traits_type = Traits;
-	using iterator = typename base::iterator;
-	using const_iterator = typename base::const_iterator;
-	using reverse_iterator = typename base::reverse_iterator;
-	using const_reverse_iterator = typename base::const_reverse_iterator;
-	using value_type = typename base::value_type;
-	using pointer = typename base::pointer;
-	using reference = typename base::reference;
-	using const_reference = typename base::const_reference;
-	using difference_type = typename base::difference_type;
-	using size_type = typename base::size_type;
+	using iterator = typename _base::iterator;
+	using const_iterator = typename _base::const_iterator;
+	using reverse_iterator = typename _base::reverse_iterator;
+	using const_reverse_iterator = typename _base::const_reverse_iterator;
+	using value_type = typename _base::value_type;
+	using pointer = typename _base::pointer;
+	using reference = typename _base::reference;
+	using const_reference = typename _base::const_reference;
+	using difference_type = typename _base::difference_type;
+	using size_type = typename _base::size_type;
 
 public:
 	static constexpr size_type npos = size_type(-1);
@@ -128,21 +128,21 @@ public:
 	constexpr basic_string_view(basic_string_view const&) noexcept = default;
 	constexpr basic_string_view(basic_string_view&&) noexcept;
 
-	using base::begin;
-	using base::end;
-	using base::cbegin;
-	using base::cend;
-	using base::rbegin;
-	using base::rend;
-	using base::crbegin;
-	using base::crend;
-	using base::get_data;
-	using base::data;
-	using base::get_size;
-	using base::size;
-	using base::is_empty;
-	using base::empty;
-	using base::operator[];
+	using _base::begin;
+	using _base::end;
+	using _base::cbegin;
+	using _base::cend;
+	using _base::rbegin;
+	using _base::rend;
+	using _base::crbegin;
+	using _base::crend;
+	using _base::get_data;
+	using _base::data;
+	using _base::get_size;
+	using _base::size;
+	using _base::is_empty;
+	using _base::empty;
+	using _base::operator[];
 
 	//! @brief Get the length of this string view.
 	//! It's the same as get_size()

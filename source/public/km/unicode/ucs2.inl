@@ -94,7 +94,7 @@ public:
 	//! @return A pointer to the next unparsed byte if a code point was read (either valid or invalid); t_begin otherwise.
 	static std::byte const* read(std::byte const* t_begin, std::byte const* t_end, code_point::value_type& t_code_point) noexcept
 	{
-		if ((t_begin + code_unit_size) < t_end)
+		if ((t_begin + code_unit_size) <= t_end)
 		{
 			t_code_point = static_cast<code_point::value_type>(read_code_unit(t_begin));
 			t_begin += code_unit_size;
@@ -112,7 +112,7 @@ public:
 	{
 		if (t_code_point <= max_value)
 		{
-			if ((t_begin + code_unit_size) < t_end)
+			if ((t_begin + code_unit_size) <= t_end)
 			{
 				code_unit_type const code_unit = static_cast<code_unit_type>(t_code_point);
 				write_code_unit(t_begin, code_unit);

@@ -98,8 +98,7 @@ public:
 	//! @return A pointer to the next unparsed byte if a code point was read (either valid or invalid); t_begin otherwise.
 	static std::byte const* read(std::byte const* t_begin, std::byte const* t_end, code_point::value_type& t_code_point) noexcept
 	{
-		std::ptrdiff_t const available_length = t_end - t_begin;
-		if (available_length >= 1)
+		if (t_begin < t_end)
 		{
 			std::byte const first_byte = *t_begin;
 			if ((first_byte & length_1_mask) == length_1_value)
@@ -109,7 +108,7 @@ public:
 			}
 			else if ((first_byte & length_2_mask) == length_2_value)
 			{
-				if (available_length >= 2)
+				if ((t_begin + 2) <= t_end)
 				{
 					std::byte const second_byte = *(t_begin + 1);
 					bool const is_valid_code_point =
@@ -125,7 +124,7 @@ public:
 			}
 			else if ((first_byte & length_3_mask) == length_3_value)
 			{
-				if (available_length >= 3)
+				if ((t_begin + 3) <= t_end)
 				{
 					std::byte const second_byte = *(t_begin + 1);
 					std::byte const third_byte = *(t_begin + 2);
@@ -144,7 +143,7 @@ public:
 			}
 			else if ((first_byte & length_4_mask) == length_4_value)
 			{
-				if (available_length >= 4)
+				if ((t_begin + 4) <= t_end)
 				{
 					std::byte const second_byte = *(t_begin + 1);
 					std::byte const third_byte = *(t_begin + 2);
@@ -178,7 +177,7 @@ public:
 	{
 		if (t_code_point <= length_1_max_value)
 		{
-			if ((t_begin + 1) < t_end)
+			if (t_begin < t_end)
 			{
 				*t_begin = static_cast<std::byte>(t_code_point) & ~length_1_mask;
 				++t_begin;
@@ -186,7 +185,7 @@ public:
 		}
 		else if (t_code_point <= length_2_max_value)
 		{
-			if ((t_begin + 2) < t_end)
+			if ((t_begin + 2) <= t_end)
 			{
 				*t_begin = (static_cast<std::byte>(t_code_point >> 6) & ~length_2_mask) | length_2_value;
 				*(t_begin + 1) = (static_cast<std::byte>(t_code_point) & ~continuation_mask) | continuation_value;
@@ -195,7 +194,7 @@ public:
 		}
 		else if (t_code_point <= length_3_max_value)
 		{
-			if ((t_begin + 3) < t_end)
+			if ((t_begin + 3) <= t_end)
 			{
 				*t_begin = (static_cast<std::byte>(t_code_point >> 12) & ~length_3_mask) | length_3_value;
 				*(t_begin + 1) = (static_cast<std::byte>(t_code_point >> 6) & ~continuation_mask) | continuation_value;
@@ -205,7 +204,7 @@ public:
 		}
 		else if (t_code_point <= code_point::max_value)
 		{
-			if ((t_begin + 4) < t_end)
+			if ((t_begin + 4) <= t_end)
 			{
 				*t_begin = (static_cast<std::byte>(t_code_point >> 18) & ~length_4_mask) | length_4_value;
 				*(t_begin + 1) = (static_cast<std::byte>(t_code_point >> 12) & ~continuation_mask) | continuation_value;

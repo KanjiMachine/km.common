@@ -148,38 +148,9 @@ constexpr T exchange(T& t_object, U&& t_new_value) noexcept(std::conjunction_v<s
 }
 
 template<typename T, std::size_t Size>
-constexpr std::size_t array_size(T const (&t_array)[Size]) noexcept
+constexpr std::size_t array_size(T (&t_array)[Size]) noexcept
 {
 	return Size;
-}
-
-template<typename T, size_t Size>
-constexpr T array_sum(T const (&t_array)[Size]) noexcept
-{
-	T total = 0;
-	for (std::size_t i = 0; i < Size; ++i)
-	{
-		total += t_array[i];
-	}
-	return total;
-}
-
-template<typename T, typename>
-constexpr T euclidean_div(T t_a, T t_b) noexcept
-{
-	return ((t_a >= 0) ? t_a : (t_a - t_b + 1)) / t_b;
-}
-
-template<typename T, typename>
-constexpr T euclidean_mod(T t_a, T t_b) noexcept
-{
-	return t_a - (euclidean_div(t_a, t_b) * t_b);
-}
-
-template<typename T, typename>
-constexpr bool is_power_of_2(T t_value) noexcept
-{
-	return (t_value != 0) && ((t_value & (t_value - 1)) == 0);
 }
 
 template<typename T, typename>

@@ -58,6 +58,19 @@
 #if __cpp_char8_t >= 201811L
 //! @brief char8_t is defined [C++20].
 #define KM_HAS_CHAR8 1
+namespace km
+{
+//! @brief Typedef for UTF-8 char type.
+//! It's the char type used by UTF-8 literals (u8 prefix).
+using char8 = char8_t;
+}
+#else
+namespace km
+{
+//! @brief Typedef for UTF-8 char type.
+//! It's the char type used by UTF-8 literals (u8 prefix).
+using char8 = char;
+}
 #endif
 
 // [C++20] Efficient waiting on atomic values.
