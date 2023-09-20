@@ -59,6 +59,8 @@ set(
 	"scope.inl"
 	"scoped_value.h"
 	"scoped_value.inl"
+	"signal.h"
+	"signal.inl"
 	"span.h"
 	"span.inl"
 	"span_utils.h"
