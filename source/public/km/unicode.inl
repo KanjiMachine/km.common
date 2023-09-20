@@ -381,6 +381,21 @@ bool convert(std::byte const*& t_source_begin, std::byte const* t_source_end, st
 	return it == code_point_iterator<SourceEncoding>{};
 }
 
+inline namespace literals
+{
+
+constexpr code_point operator""_uc(unsigned long long int t_value)
+{
+	if (t_value <= static_cast<unsigned long long int>(code_point::max_value))
+	{
+		return code_point{ static_cast<code_point::value_type>(t_value) };
+	}
+
+	throw "The code point value falls outside the valid range.";
+}
+
+}
+
 }
 
 // Encoding traits specializations.

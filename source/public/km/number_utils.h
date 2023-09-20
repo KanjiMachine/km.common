@@ -79,6 +79,21 @@ enum class number_to_string_format
 	octal
 };
 
+//! @brief Compute the minimum string length required to store any possible representation (using a specific format) of a number of a specific type.
+//! This information is usually used for determining the buffer size when using number_to_string().
+//! @tparam T The numeric type.
+//! @tparam Format The number's string format.
+//! @return The minimum string length.
+template<typename T, number_to_string_format Format, typename = std::enable_if_t<traits::is_number_type_convertible_to_string_v<T>>>
+constexpr std::size_t get_number_to_string_minimum_string_length();
+
+//! @brief Compute the minimum string length required to store any possible representation (using any format) of a number of a specific type.
+//! This information is usually used for determining the buffer size when using string_to_number().
+//! @tparam T The numeric type.
+//! @return The minimum string length.
+template<typename T, typename = std::enable_if_t<traits::is_number_type_convertible_to_string_v<T>>>
+constexpr std::size_t get_string_to_number_minimum_string_length();
+
 //! @brief Convert a number to string.
 //! This function participates in overload resolution only if T supports number <-> string conversion.
 //! @tparam KFormat The format to use for the conversion.

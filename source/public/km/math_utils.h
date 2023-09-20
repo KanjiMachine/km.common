@@ -128,6 +128,20 @@ constexpr std::remove_cv_t<T> array_max(T(&t_array)[Size]) noexcept;
 template<typename T, typename = std::enable_if_t<std::is_unsigned_v<T>>>
 constexpr bool is_power_of_2(T t_value) noexcept;
 
+//! @brief Compute the logarithm of an unsigned integer number, rounding down.
+//! @param t_base The logarithm's base.
+//! @param t_value The value; it must be > 0.
+//! @return floor(log10(t_value)) if t_value > 0; undefined otherwise.
+template<typename T, typename = std::enable_if_t<std::is_unsigned_v<T>>>
+constexpr T log_floor(T t_base, T t_value);
+
+//! @brief Compute the logarithm of an unsigned integer number, rounding up.
+//! @param t_base The logarithm's base.
+//! @param t_value The value; it must be > 0.
+//! @return ceil(log10(t_value)) if t_value > 0; undefined otherwise.
+template<typename T, typename = std::enable_if_t<std::is_unsigned_v<T>>>
+constexpr T log_ceil(T t_base, T t_value);
+
 }
 
 #include "math_utils.inl"

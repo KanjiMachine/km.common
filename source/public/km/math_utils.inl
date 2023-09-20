@@ -234,4 +234,40 @@ constexpr bool is_power_of_2(T t_value) noexcept
 	return (t_value != 0) && ((t_value & (t_value - 1)) == 0);
 }
 
+template<typename T, typename>
+constexpr T log_floor(T t_base, T t_value)
+{
+	return static_cast<T>(t_value > 1) * ((t_value < t_base) ? 0 : (1 + log_floor(t_base, div_floor(t_value, t_base))));
+}
+
+template<typename T, typename>
+constexpr T log_ceil(T t_base, T t_value)
+{
+	return static_cast<T>(t_value > 1) * ((t_value < t_base) ? 1 : (1 + log_ceil(t_base, div_ceil(t_value, t_base))));
+}
+
+static_assert(log_floor(10u, 1u) == 0);
+static_assert(log_floor(10u, 2u) == 0);
+static_assert(log_floor(10u, 9u) == 0);
+static_assert(log_floor(10u, 10u) == 1);
+static_assert(log_floor(10u, 11u) == 1);
+static_assert(log_floor(10u, 99u) == 1);
+static_assert(log_floor(10u, 100u) == 2);
+static_assert(log_floor(10u, 101u) == 2);
+static_assert(log_floor(10u, 999u) == 2);
+static_assert(log_floor(10u, 1000u) == 3);
+static_assert(log_floor(10u, 1001u) == 3);
+
+static_assert(log_ceil(10u, 1u) == 0);
+static_assert(log_ceil(10u, 2u) == 1);
+static_assert(log_ceil(10u, 9u) == 1);
+static_assert(log_ceil(10u, 10u) == 1);
+static_assert(log_ceil(10u, 11u) == 2);
+static_assert(log_ceil(10u, 99u) == 2);
+static_assert(log_ceil(10u, 100u) == 2);
+static_assert(log_ceil(10u, 101u) == 3);
+static_assert(log_ceil(10u, 999u) == 3);
+static_assert(log_ceil(10u, 1000u) == 3);
+static_assert(log_ceil(10u, 1001u) == 4);
+
 }

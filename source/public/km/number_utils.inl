@@ -9,13 +9,101 @@
 #include "number_utils.h"
 
 // C++
+#include <algorithm>
 #include <charconv>
 #include <climits>
 #include <cmath>
 #include <cstring>
 
+#include "math_utils.h"
+
 namespace km
 {
+
+template<typename T, number_to_string_format Format, typename>
+constexpr std::size_t get_number_to_string_minimum_string_length()
+{
+	if constexpr (std::is_floating_point_v<T>)
+	{
+		// We support only decimal notation for floating points.
+		static_assert(Format == number_to_string_format::decimal, "km::number_to_string() supports only decimal format for floating point numbers.");
+		// max_digits10 is the amount of digits required to represent the mantissa.
+		auto const max_digits10 = static_cast<std::size_t>(std::numeric_limits<T>::max_digits10);
+		// max_exponent10 is the maximum exponent value when 10 is used as power base.
+		auto const max_exponent10 = static_cast<std::size_t>(std::numeric_limits<T>::max_exponent10);
+		return
+			1u + // Minus sign (-) for negative numbers.
+			1u + // The decimal point (.) sign.
+			std::max(
+				// Characters required for scientific notation.
+				2u + // Exponent prefix (e+/e-)
+				max_digits10 + // Mantissa digits.
+				std::max(std::size_t(2u), log_floor(std::size_t(10u), max_exponent10) + 1u), // Exponent digits (minimum 2).
+				// Characters required for fixed notation.
+				max_digits10 + // Mantissa digits.
+				max_exponent10 // Exponent adds 0 to the representation.
+			);
+	}
+	else
+	{
+		if constexpr (Format == number_to_string_format::decimal)
+		{
+			// digits10 is the amount of digits that can be always represented by type T; this means every value of type T can be represented with digits10 + 1 digits.
+			auto const digits10 = static_cast<std::size_t>(std::numeric_limits<T>::digits10);
+			return
+				1u + // Minus sign (-) for negative numbers.
+				(digits10 + 1u);
+		}
+		else if constexpr (Format == number_to_string_format::hex)
+		{
+			// Each digit represents 4 bits.
+			return
+				2u + // '0x' prefix.
+				1u + // Minus sign (-) for negative numbers.
+				div_ceil(sizeof(T) * CHAR_BIT, std::size_t(4u));
+		}
+		else if constexpr (Format == number_to_string_format::binary)
+		{
+			// Each digit represents 1 bit.
+			return
+				2u + // '0b' prefix.
+				1u + // Minus sign (-) for negative numbers.
+				(sizeof(T) * CHAR_BIT);
+		}
+		else if constexpr (Format == number_to_string_format::octal)
+		{
+			// Each digit represents 3 bits.
+			return
+				1u + // '0' prefix.
+				1u + // Minus sign (-) for negative numbers.
+				div_ceil(sizeof(T) * CHAR_BIT, std::size_t(3u));
+		}
+		else
+		{
+			static_assert(traits::static_error_v<T>, "Unsupported Format value.");
+		}
+	}
+}
+
+template<typename T, typename>
+constexpr std::size_t get_string_to_number_minimum_string_length()
+{
+	if constexpr (std::is_floating_point_v<T>)
+	{
+		// We support only decimal notation for floating points.
+		return get_number_to_string_minimum_string_length<T, number_to_string_format::decimal>();
+	}
+	else
+	{
+		// Return the biggest among all the minimum requirement for each representation.
+		return std::max({
+			get_number_to_string_minimum_string_length<T, number_to_string_format::decimal>(),
+			get_number_to_string_minimum_string_length<T, number_to_string_format::hex>(),
+			get_number_to_string_minimum_string_length<T, number_to_string_format::octal>(),
+			get_number_to_string_minimum_string_length<T, number_to_string_format::binary>()
+		});
+	}
+}
 
 template<number_to_string_format Format, typename T, typename>
 char* number_to_string(T t_value, char* t_out, char* t_end)

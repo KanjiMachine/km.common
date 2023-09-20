@@ -289,6 +289,26 @@ std::size_t count_code_units(std::byte const* t_source_begin, std::byte const* t
 template<encoding SourceEncoding, encoding DestinationEncoding>
 bool convert(std::byte const*& t_source_begin, std::byte const* t_source_end, std::byte*& t_destination_begin, std::byte* t_destination_end) noexcept;
 
+inline namespace literals
+{
+
+//! @brief Create a code point value by specifying its numerical value.
+//! @param t_value The code point's numerical value; it must be <= code_point::max_value.
+//! @return A code point object corresponding to t_value.
+constexpr code_point operator""_uc(unsigned long long int t_value);
+
+}
+
+}
+
+namespace km
+{
+
+inline namespace literals
+{
+using namespace ::km::unicode::literals;
+}
+
 }
 
 #include "unicode.inl"
