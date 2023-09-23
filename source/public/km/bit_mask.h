@@ -117,6 +117,15 @@ public:
 	//! @return *this if t_enable == true; a zero bit mask value otherwise.
 	constexpr bit_mask operator*(bool t_enable) const noexcept;
 
+	constexpr bit_mask& operator&=(bit_mask t_other) noexcept;
+	constexpr bit_mask& operator|=(bit_mask t_other) noexcept;
+	constexpr bit_mask& operator^=(bit_mask t_other) noexcept;
+
+	//! @brief Keep this bit mask or zero it, depending on the valu eof a boolean flag.
+	//! @param t_enable The boolean flag; if true, then the bit mask value is preserved; if false, then the bit mask becomes zero.
+	//! @return *this;
+	constexpr bit_mask& operator*=(bool t_enable) noexcept;
+
 	explicit constexpr operator value_type() const noexcept { return m_value; }
 	explicit constexpr operator enum_type() const noexcept { return enum_type{ m_value }; }
 	constexpr operator bool() const noexcept { return m_value != 0; }

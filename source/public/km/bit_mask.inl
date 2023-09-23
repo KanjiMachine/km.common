@@ -156,7 +156,35 @@ constexpr bit_mask<Enum> bit_mask<Enum>::operator^(bit_mask t_other) const noexc
 template<typename Enum>
 constexpr bit_mask<Enum> bit_mask<Enum>::operator*(bool t_enable) const noexcept
 {
-	return t_enable ? *this : bit_mask{};
+	return bit_mask{ m_value * static_cast<value_type>(t_enable) };
+}
+
+template<typename Enum>
+constexpr bit_mask<Enum>& bit_mask<Enum>::operator&=(bit_mask t_other) noexcept
+{
+	m_value &= t_other.m_value;
+	return *this;
+}
+
+template<typename Enum>
+constexpr bit_mask<Enum>& bit_mask<Enum>::operator|=(bit_mask t_other) noexcept
+{
+	m_value |= t_other.m_value;
+	return *this;
+}
+
+template<typename Enum>
+constexpr bit_mask<Enum>& bit_mask<Enum>::operator^=(bit_mask t_other) noexcept
+{
+	m_value ^= t_other.m_value;
+	return *this;
+}
+
+template<typename Enum>
+constexpr bit_mask<Enum>& bit_mask<Enum>::operator*=(bool t_enable) noexcept
+{
+	m_value *= static_cast<value_type>(t_enable);
+	return *this;
 }
 
 template<typename Enum>
