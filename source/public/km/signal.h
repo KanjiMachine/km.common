@@ -9,6 +9,7 @@
 // C++
 #include <type_traits>
 
+#include "class_utils.h"
 #include "id.h"
 #include "macro_utils.h"
 
@@ -21,7 +22,7 @@
 //! Member signals are usually placed in the public section of a class definition.
 //! @param T_NAME The name of the member signal variable.
 //! @param T_ARGS The signal's arguments, wrapped in parenthesis; parameter names can be included as comments; e.g. '(int /*t_id*/, std::string const& /*t_data*/)'.
-#define KM_SIGNAL(T_NAME, T_ARGS) mutable ::km::signal<KM_UNPACK T_ARGS> T_NAME
+#define KM_MEMBER_SIGNAL(T_NAME, T_ARGS) mutable ::km::signal<KM_UNPACK T_ARGS> T_NAME
 
 namespace km
 {
@@ -40,7 +41,7 @@ using signal_connection = id<_signal_connection_tag, _signal_connection_tag::val
 //! Receivers can subscribe to a signal by establishing a "connection", which is a link between the signal object and a handler; when the signal is triggered, all the connected handlers will be invoked, receiving the signals' arguments.
 //! @tparam ...Args The signal's arguments types.
 template<typename ...Args>
-class signal final
+class signal : no_copy_no_move
 {
 public:
 	//! @brief The function type associated to this signal.
@@ -64,8 +65,6 @@ public:
 	//! @brief Create a signal.
 	signal();
 
-	signal(signal const&) = delete;
-	signal(signal&&) noexcept = delete;
 	~signal();
 
 	//! @brief Connect a callable object to this signal.
@@ -116,9 +115,6 @@ public:
 	//! A disabled signal won't execute the registered handlers when triggered.
 	void disable() noexcept;
 
-	signal& operator=(signal const&) = delete;
-	signal& operator=(signal&&) noexcept = delete;
-
 	//! @brief Trigger this signal.
 	//! @param ...t_args The actual arguments passed to the signal.
 	template<typename ...ActualArgs, typename = std::enable_if_t<std::is_invocable_v<function_type, ActualArgs...>>>
@@ -145,7 +141,7 @@ private:
 //! @brief Class that automatically disposes of all the signal connections associated to itself upon destruction.
 //! Any class that needs such functionality can inherit (must be public) from this class, then connect to signals as usual.
 //! Only the signal connections that are bound to an object of this type will be automatically disconnected on destruction.
-class signal_receiver
+class signal_receiver : no_copy_no_move
 {
 	template<typename ...Args>
 	friend class signal;
@@ -154,14 +150,9 @@ class signal_receiver
 
 protected:
 	signal_receiver();
-	signal_receiver(signal_receiver const&) = delete;
-	signal_receiver(signal_receiver&&) = delete;
 
 	//! @brief Disconnect all the signal connections associated to this object.
 	~signal_receiver();
-
-	signal_receiver& operator=(signal_receiver const&) = delete;
-	signal_receiver& operator=(signal_receiver&&) = delete;
 
 private:
 	//! @brief Add a signal to the list of signals to disconnect from this object on destruction.
@@ -177,7 +168,7 @@ private:
 //! Signal blockers can be nested (more than one blocker on the same signal); the signal will remain disabled until the oldest blocker is destroyed.
 //! @tparam ...Args The signal's arguments types.
 template<typename ...Args>
-class signal_blocker
+class signal_blocker : no_copy
 {
 public:
 	//! @brief Block a signal until the end of the enclosing scope is reached.

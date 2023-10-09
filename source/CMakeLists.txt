@@ -36,6 +36,7 @@ set(
 	"base64.inl"
 	"bit_mask.h"
 	"bit_mask.inl"
+	"class_utils.h"
 	"constexpr_utils.h"
 	"constexpr_utils.inl"
 	"endian.h"

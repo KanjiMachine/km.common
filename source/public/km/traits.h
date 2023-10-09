@@ -28,15 +28,25 @@ struct type_identity
 template<typename T>
 using type_identity_t = typename type_identity<T>::type;
 
-//! @brief Trait class that gives back the type without cvr-qualifiers.
+//! @brief Replacement of std::remove_cvref (C++20).
 //! @tparam T The type.
 template<typename T>
-struct pure_type : std::remove_cv<std::remove_reference_t<T>> {};
+struct remove_cvref : std::remove_cv<std::remove_reference_t<T>> {};
 
-//! @brief Typedef equal to the type without cvr-qualifiers.
+//! @brief Replacement of std::remove_cvref_t (C++20).
 //! @tparam T The type.
 template<typename T>
-using pure_type_t = typename pure_type<T>::type;
+using remove_cvref_t = typename remove_cvref<T>::type;
+
+//! @brief Trait class that determines if a type is an unqualified type (without cvr-qualifiers).
+//! @tparam T The type.
+template<typename T>
+struct is_unqualified : std::is_same<T, remove_cvref_t<T>> {};
+
+//! @brief Compile-time constant equal to true iff the type is an unqualified type (without cvr-qualifiers).
+//! @tparam T The type.
+template<typename T>
+constexpr bool is_unqualified_v = is_unqualified<T>::value;
 
 //! @brief Trait class that determines if the type is a char type or not.
 //! @tparam T The type to check.

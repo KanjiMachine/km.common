@@ -275,6 +275,11 @@ inline uuid uuid::random()
 	return { high_part, low_part };
 }
 
+constexpr bool uuid::is_random() const noexcept
+{
+	return (4 == get_version()) && (1 == get_variant());
+}
+
 constexpr int uuid::get_version() const noexcept
 {
 	return (m_high_part & detail_uuid::high_part_version_mask) >> detail_uuid::high_part_version_shift;
