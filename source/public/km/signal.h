@@ -126,7 +126,7 @@ private:
 	//! @param t_object The object associated to the connection.
 	//! @param ...t_handler_args Arguments to forward to the handler's constructor.
 	//! @return The new connection's ID.
-	template<typename Object, typename Handler, typename ...HandlerArgs>
+	template<typename Handler, typename Object, typename ...HandlerArgs>
 	signal_connection emplace_connection(Object* t_object, HandlerArgs&&... t_handler_args);
 
 private:

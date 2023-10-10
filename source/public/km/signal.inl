@@ -214,9 +214,7 @@ void signal<Args...>::disconnect_object(Object& t_object)
 	if (!m_is_executing)
 	{
 		// Remove the connections.
-		auto const new_end = std::remove_if(
-			m_connections.cbegin(),
-			m_connections.cend(),
+		auto const filter =
 			[this, &t_object](connection_info const& t_connection)
 			{
 				if (t_connection.object != &t_object)
@@ -227,11 +225,10 @@ void signal<Args...>::disconnect_object(Object& t_object)
 				// This ID can be reused for a new connection.
 				m_free_ids.push_back(t_connection.id);
 				return true;
-			});
-		if (new_end != m_connections.cend())
-		{
-			m_connections.erase(new_end, m_connections.end());
-		}
+			};
+
+		auto const new_end = std::remove_if(m_connections.begin(), m_connections.end(), filter);
+		m_connections.erase(new_end, m_connections.end());
 	}
 	else
 	{
@@ -279,7 +276,10 @@ void signal<Args...>::disconnect_all()
 template<typename ...Args>
 bool signal<Args...>::enable(bool t_enable) noexcept
 {
-	return exchange(m_is_enabled, t_enable);
+	// Can't use exchange() here because it's a bit field.
+	bool was_enabled = m_is_enabled;
+	m_is_enabled = t_enable;
+	return was_enabled;
 }
 
 template<typename ...Args>
@@ -315,24 +315,16 @@ void signal<Args...>::operator()(ActualArgs&& ...t_args)
 		if (m_needs_cleanup)
 		{
 			// Remove the (invalid) connections that have been disconnected while the signal was executing.
-			auto const new_end = std::remove_if(
-				m_connections.cbegin(),
-				m_connections.cend(),
-				[this](connection_info const& t_connection)
-				{
-					return !t_connection.id.is_valid();
-				});
-			if (new_end != m_connections.end())
-			{
-				m_connections.erase(new_end, m_connections.end());
-			}
+			auto const filter = [this](connection_info const& t_connection) { return !t_connection.id.is_valid(); };
+			auto const new_end = std::remove_if(m_connections.begin(), m_connections.end(), filter);
+			m_connections.erase(new_end, m_connections.end());
 			m_needs_cleanup = false;
 		}
 	}
 }
 
 template<typename ...Args>
-template<typename Object, typename Handler, typename ...HandlerArgs>
+template<typename Handler, typename Object, typename ...HandlerArgs>
 signal_connection signal<Args...>::emplace_connection(Object* t_object, HandlerArgs&&... t_handler_args)
 {
 	signal_connection new_id;
