@@ -28,4 +28,9 @@
 #define KM_USED \
 	[[maybe_unused, gnu::used/*, gnu::retain*/]]
 
+//! @brief Mark a symbol (variable/function/type) as module-local ("hidden", as far as symbol visibility is concerned).
+//! Module-local symbols won't be exposed nor shared across shared module objects (DLLs/DSOs).
+#define KM_MODULE_LOCAL \
+	KM_MODULE_LOCAL_
+
 #include "macro_utils.inl"
