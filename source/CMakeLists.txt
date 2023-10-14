@@ -45,6 +45,8 @@ set(
 	"event.inl"
 	"format_string.h"
 	"format_string.inl"
+	"hashed_string.h"
+	"hashed_string.inl"
 	"id.h"
 	"id.inl"
 	"mac_address.h"
