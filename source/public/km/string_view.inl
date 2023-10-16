@@ -136,6 +136,13 @@ void basic_string_view<T, Traits>::hash(Hash& t_hash) const noexcept
 }
 
 template<typename T, typename Traits>
+template<typename U, typename UTraits, typename>
+constexpr basic_string_view<T, Traits>::operator basic_string_view<U, UTraits>() const noexcept
+{
+	return { get_data(), get_length() };
+}
+
+template<typename T, typename Traits>
 constexpr basic_string_view<T, Traits>& basic_string_view<T, Traits>::operator=(basic_string_view t_other) noexcept
 {
 	_base::operator=(t_other);
@@ -161,10 +168,35 @@ constexpr bool basic_string_view<T, Traits>::operator!=(basic_string_view t_othe
 }
 
 template<typename T, typename Traits>
-template<typename U, typename UTraits, typename>
-constexpr basic_string_view<T, Traits>::operator basic_string_view<U, UTraits>() const noexcept
+constexpr bool basic_string_view<T, Traits>::operator<(basic_string_view t_other) const noexcept
 {
-	return { get_data(), get_length() };
+	std::size_t const this_length = get_length();
+	std::size_t const other_length = t_other.get_length();
+	std::size_t const common_length = std::min(this_length, other_length);
+	int const result = strncmp(get_data(), t_other.get_data(), common_length);
+	return (result < 0) || ((result == 0) && (this_length < other_length));
+}
+
+template<typename T, typename Traits>
+constexpr bool basic_string_view<T, Traits>::operator<=(basic_string_view t_other) const noexcept
+{
+	return !operator>(t_other);
+}
+
+template<typename T, typename Traits>
+constexpr bool basic_string_view<T, Traits>::operator>(basic_string_view t_other) const noexcept
+{
+	std::size_t const this_length = get_length();
+	std::size_t const other_length = t_other.get_length();
+	std::size_t const common_length = std::min(this_length, other_length);
+	int const result = strncmp(get_data(), t_other.get_data(), common_length);
+	return (result > 0) || ((result == 0) && (this_length > other_length));
+}
+
+template<typename T, typename Traits>
+constexpr bool basic_string_view<T, Traits>::operator>=(basic_string_view t_other) const noexcept
+{
+	return !operator<(t_other);
 }
 
 template<typename T, typename Traits>

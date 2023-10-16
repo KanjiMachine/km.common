@@ -184,13 +184,45 @@ public:
 	template<typename Hash, typename = std::enable_if_t<hashing::traits::is_hash_v<Hash>>>
 	void hash(Hash& t_hash) const noexcept;
 
-	constexpr basic_string_view& operator=(basic_string_view) noexcept;
-	constexpr bool operator==(basic_string_view) const noexcept;
-	constexpr bool operator!=(basic_string_view) const noexcept;
-
 	// @brief Conversion operator from span of non-const elements to span of const elements.
-	template<typename U, typename UTraits, typename = std::enable_if_t<!std::is_same_v<T, U> && std::is_same_v<T const, U> && std::is_same_v<Traits, UTraits>>>
+	template<typename U, typename UTraits, typename = std::enable_if_t<!std::is_same_v<T, U>&& std::is_same_v<T const, U>&& std::is_same_v<Traits, UTraits>>>
 	constexpr operator basic_string_view<U, UTraits>() const noexcept;
+
+	constexpr basic_string_view& operator=(basic_string_view) noexcept;
+
+	//! @brief Equal operator that performs an encoding-independent comparison between strings.
+	//! @param t_other The string view to compare this with.
+	//! @return true if *this == t_other; false otherwise.
+	constexpr bool operator==(basic_string_view t_other) const noexcept;
+
+	//! @brief Not-equal operator that performs an encoding-independent comparison between strings.
+	//! @param t_other The string view to compare this with.
+	//! @return true if *this != t_other; false otherwise.
+	constexpr bool operator!=(basic_string_view t_other) const noexcept;
+
+	//! @brief Less-than operator that performs an encoding-independent comparison between strings.
+	//! This operator imposes an encoding-independent lexicographic order over strings.
+	//! @param t_other The string view to compare this with.
+	//! @return true if *this < t_other; false otherwise.
+	constexpr bool operator<(basic_string_view t_other) const noexcept;
+
+	//! @brief Less-than-or-equal operator that performs an encoding-independent comparison between strings.
+	//! This operator imposes an encoding-independent lexicographic order over strings.
+	//! @param t_other The string view to compare this with.
+	//! @return true if *this <= t_other; false otherwise.
+	constexpr bool operator<=(basic_string_view t_other) const noexcept;
+
+	//! @brief Greater-than operator that performs an encoding-independent comparison between strings.
+	//! This operator imposes an encoding-independent lexicographic order over strings.
+	//! @param t_other The string view to compare this with.
+	//! @return true if *this > t_other; false otherwise.
+	constexpr bool operator>(basic_string_view t_other) const noexcept;
+
+	//! @brief Greater-than-or-equal operator that performs an encoding-independent comparison between strings.
+	//! This operator imposes an encoding-independent lexicographic order over strings.
+	//! @param t_other The string view to compare this with.
+	//! @return true if *this >= t_other; false otherwise.
+	constexpr bool operator>=(basic_string_view t_other) const noexcept;
 };
 
 //! @brief Swap two string view objects of the same type.
