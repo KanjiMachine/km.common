@@ -15,6 +15,11 @@
 namespace km::traits
 {
 
+//! @brief Compile-time constant that can be used as condition for a static_assert() inside a template to explicitly state that the check should always fail if the containing code path is instantiated.
+//! Any template type parameter from the enclosing template can be used.
+template<typename>
+constexpr bool static_error_v = false;
+
 //! @brief Replacement of std::type_identity (C++20).
 //! @tparam T The type.
 template<typename T>
@@ -75,10 +80,31 @@ struct is_char_type<char32_t> : std::true_type {};
 template<typename T>
 constexpr bool is_char_type_v = is_char_type<T>::value;
 
-//! @brief Compile-time constant that can be used as condition for a static_assert() inside a template to explicitly state that the check should always fail if the containing code path is instantiated.
-//! Any template type parameter from the enclosing template can be used.
-template<typename>
-constexpr bool static_error_v = false;
+//! @brief Replacement of std::is_bounded_array (C++20).
+//! @tparam T The type to check.
+template<typename T>
+struct is_bounded_array : std::false_type {};
+
+template<typename T, std::size_t N>
+struct is_bounded_array<T[N]> : std::true_type {};
+
+//! @brief Replacement of std::is_bounded_array_v (C++20).
+//! @tparam T The type to check.
+template<typename T>
+constexpr bool is_bounded_array_v = is_bounded_array<T>::value;
+
+//! @brief Replacement of std::is_unbounded_array (C++20).
+//! @tparam T The type to check.
+template<typename T>
+struct is_unbounded_array : std::false_type {};
+
+template<typename T>
+struct is_unbounded_array<T[]> : std::true_type {};
+
+//! @brief Replacement of std::is_unbounded_array_v (C++20).
+//! @tparam T The type to check.
+template<typename T>
+constexpr bool is_unbounded_array_v = is_unbounded_array<T>::value;
 
 //! @brief Trait class that determines if it's possible to convert from one arithmetic type to another without performing a narrowing conversion.
 //! @tparam To The destination type.
