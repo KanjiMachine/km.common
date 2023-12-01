@@ -10,6 +10,27 @@
 		</Expand>
 	</Type>
 
+	<Type Name="km::basic_hashed_string&lt;*,*,*&gt;">
+		<DisplayString Condition="m_size == 0">[0x{m_hash,Xb}] &lt;empty&gt;</DisplayString>
+		<DisplayString Condition="m_size > 0">[0x{m_hash,Xb}] {m_data,[m_size]na}</DisplayString>
+		<Expand>
+			<Item Name="Hash">m_hash</Item>
+			<Item Name="Length" ExcludeView="simple">m_size</Item>
+			<ArrayItems>
+				<Size>m_size</Size>
+				<ValuePointer>m_data</ValuePointer>
+			</ArrayItems>
+		</Expand>
+	</Type>
+
+	<Type Name="km::basic_hashed_string_view&lt;*,*,*&gt;">
+		<DisplayString>[0x{m_hash,Xb}] {m_data}</DisplayString>
+		<Expand>
+			<Item Name="Hash">m_hash</Item>
+			<ExpandedItem>m_data</ExpandedItem>
+		</Expand>
+	</Type>
+
 	<Type Name="km::mac_address">
 		<DisplayString>{m_octets[0],nvoXb}-{m_octets[1],nvoXb}-{m_octets[2],nvoXb}-{m_octets[3],nvoXb}-{m_octets[4],nvoXb}-{m_octets[5],nvoXb}</DisplayString>
 	</Type>
@@ -17,7 +38,7 @@
 	<Type Name="km::time&lt;*,*&gt;">
 		<Intrinsic Name="invalid" Expression="km::detail_time::impl&lt;$T1,$T2&gt;::invalid" />
 		<Intrinsic Name="is_valid" Expression="m_units != invalid()" />
-		<DisplayString Condition="!is_valid()">&lt;Invalid&gt;</DisplayString>
+		<DisplayString Condition="!is_valid()">&lt;invalid&gt;</DisplayString>
 		<DisplayString Condition="is_valid()">{m_units} units since zero</DisplayString>
 		<Expand>
 			<Item Name="Units">m_units</Item>
@@ -55,26 +76,26 @@
 	</Type>
 
 	<Type Name="km::basic_string_view&lt;*,*&gt;">
-		<DisplayString Condition="m_begin == nullptr">&lt;Empty&gt;</DisplayString>
+		<DisplayString Condition="m_begin == nullptr">&lt;empty&gt;</DisplayString>
 		<DisplayString Condition="m_begin != nullptr">{m_begin,[m_size]na}</DisplayString>
 		<StringView>m_begin,[m_size]</StringView>
 		<Expand>
 			<Item Name="Length" ExcludeView="simple">m_size</Item>
 			<ArrayItems>
-			<Size>m_size</Size>
-			<ValuePointer>m_begin</ValuePointer>
+				<Size>m_size</Size>
+				<ValuePointer>m_begin</ValuePointer>
 			</ArrayItems>
 		</Expand>
 	</Type>
 
 	<Type Name="km::span&lt;*&gt;">
-		<DisplayString Condition="m_begin == nullptr">&lt;Empty&gt;</DisplayString>
+		<DisplayString Condition="m_begin == nullptr">&lt;empty&gt;</DisplayString>
 		<DisplayString Condition="m_begin != nullptr">{{ Size={m_size} }}</DisplayString>
 		<Expand>
 			<Item Name="Size" ExcludeView="simple">m_size</Item>
 			<ArrayItems>
-			<Size>m_size</Size>
-			<ValuePointer>m_begin</ValuePointer>
+				<Size>m_size</Size>
+				<ValuePointer>m_begin</ValuePointer>
 			</ArrayItems>
 		</Expand>
 	</Type>
@@ -113,9 +134,9 @@
 		<DisplayString Condition="m_value == 0x001E">U+001E &lt;RS&gt;</DisplayString>
 		<DisplayString Condition="m_value == 0x001F">U+001F &lt;US&gt;</DisplayString>
 		<DisplayString Condition="m_value == 0x007F">U+007F &lt;DEL&gt;</DisplayString>
-    <DisplayString Condition="(m_value &gt;= 0xD800) &amp;&amp; (m_value &lt; 0xDC00)">U+{(unsigned short)m_value,nvoXb} &gt;High surrogate&lt;</DisplayString>
-    <DisplayString Condition="(m_value &gt;= 0xDC00) &amp;&amp; (m_value &lt; 0xE000)">U+{(unsigned short)m_value,nvoXb} &gt;Low surrogate&lt;</DisplayString>
-    <DisplayString Condition="(m_value &gt;= 0x0020) &amp;&amp; (m_value &lt;= 0xFFFF) &amp;&amp; (m_value != 0x007F) &amp;&amp; ((m_value &lt; 0xD800) || (m_value &gt;= 0xE000))">U+{(unsigned short)m_value,nvoXb} '{(char32_t const*)(&amp;m_value),[1]s32b}'</DisplayString>
+		<DisplayString Condition="(m_value &gt;= 0xD800) &amp;&amp; (m_value &lt; 0xDC00)">U+{(unsigned short)m_value,nvoXb} &gt;high surrogate&lt;</DisplayString>
+		<DisplayString Condition="(m_value &gt;= 0xDC00) &amp;&amp; (m_value &lt; 0xE000)">U+{(unsigned short)m_value,nvoXb} &gt;low surrogate&lt;</DisplayString>
+		<DisplayString Condition="(m_value &gt;= 0x0020) &amp;&amp; (m_value &lt;= 0xFFFF) &amp;&amp; (m_value != 0x007F) &amp;&amp; ((m_value &lt; 0xD800) || (m_value &gt;= 0xE000))">U+{(unsigned short)m_value,nvoXb} '{(char32_t const*)(&amp;m_value),[1]s32b}'</DisplayString>
 		<DisplayString Condition="(m_value &gt; 0xFFFF) &amp;&amp; (m_value &lt;= 0x9FFFF)">U+{(unsigned short)(m_value / 0x10000),d}{(unsigned short)(m_value &amp; 0xFFFF),nvoXb} '{(char32_t const*)(&amp;m_value),[1]s32b}'</DisplayString>
 		<DisplayString Condition="(m_value &gt; 0x9FFFF) &amp;&amp; (m_value &lt;= 0xAFFFF)">U+A{(unsigned short)(m_value &amp; 0xFFFF),nvoXb} '{(char32_t const*)(&amp;m_value),[1]s32b}'</DisplayString>
 		<DisplayString Condition="(m_value &gt; 0xAFFFF) &amp;&amp; (m_value &lt;= 0xBFFFF)">U+B{(unsigned short)(m_value &amp; 0xFFFF),nvoXb} '{(char32_t const*)(&amp;m_value),[1]s32b}'</DisplayString>
@@ -124,7 +145,7 @@
 		<DisplayString Condition="(m_value &gt; 0xDFFFF) &amp;&amp; (m_value &lt;= 0xEFFFF)">U+E{(unsigned short)(m_value &amp; 0xFFFF),nvoXb} '{(char32_t const*)(&amp;m_value),[1]s32b}'</DisplayString>
 		<DisplayString Condition="(m_value &gt; 0xEFFFF) &amp;&amp; (m_value &lt;= 0xFFFFF)">U+F{(unsigned short)(m_value &amp; 0xFFFF),nvoXb} '{(char32_t const*)(&amp;m_value),[1]s32b}'</DisplayString>
 		<DisplayString Condition="(m_value &gt; 0xFFFFF) &amp;&amp; (m_value &lt;= 0x10FFFF)">U+10{(unsigned short)(m_value &amp; 0xFFFF),nvoXb} '{(char32_t const*)(&amp;m_value),[1]s32b}'</DisplayString>
-		<DisplayString Condition="m_value &gt; 0x10FFFF">&lt;Invalid code point&gt;</DisplayString>
+		<DisplayString Condition="m_value &gt; 0x10FFFF">&lt;invalid&gt;</DisplayString>
 	</Type>
 
 </AutoVisualizer>

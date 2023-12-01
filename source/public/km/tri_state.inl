@@ -20,19 +20,19 @@ namespace km
 constexpr tri_state operator!(tri_state t_value) noexcept
 {
 	using value_type_t = std::underlying_type_t<tri_state>;
-	return tri_state{ value_type_t(tri_state::true_value) - value_type_t(t_value) };
+	return static_cast<tri_state>(static_cast<value_type_t>(tri_state::true_value) - static_cast<value_type_t>(t_value));
 }
 
 constexpr tri_state operator&&(tri_state t_left, tri_state t_right) noexcept
 {
 	using value_type_t = std::underlying_type_t<tri_state>;
-	return tri_state{ std::min(value_type_t(t_left), value_type_t(t_right)) };
+	return static_cast<tri_state>(std::min(static_cast<value_type_t>(t_left), static_cast<value_type_t>(t_right)));
 }
 
 constexpr tri_state operator||(tri_state t_left, tri_state t_right) noexcept
 {
 	using value_type_t = std::underlying_type_t<tri_state>;
-	return tri_state{ std::max(value_type_t(t_left), value_type_t(t_right)) };
+	return static_cast<tri_state>(std::max(static_cast<value_type_t>(t_left), static_cast<value_type_t>(t_right)));
 }
 
 constexpr tri_state to_tri_state(bool t_value) noexcept
