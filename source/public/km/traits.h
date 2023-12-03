@@ -296,7 +296,7 @@ struct concat_type_lists<type_list<FirstListTypes...>, type_list<SecondListTypes
 template<typename T, typename U>
 using concat_type_lists_t = typename concat_type_lists<T, U>::type;
 
-//! @brief Trait class that extracts the return type and argument types from a pointer-to-function type.
+//! @brief Trait class that extracts the return type, argument types and exception specification from a pointer-to-function type.
 //! @tparam T The pointer-to-function type.
 template<typename T>
 struct function_traits {};
@@ -307,6 +307,16 @@ struct function_traits<ReturnValue(*)(Args...)>
 	using return_type = ReturnValue;
 	using argument_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
+	static constexpr bool is_noexcept = false;
+};
+
+template<typename ReturnValue, typename ...Args>
+struct function_traits<ReturnValue(*)(Args...) noexcept>
+{
+	using return_type = ReturnValue;
+	using argument_types = type_list<Args...>;
+	using function_type = ReturnValue(Args...);
+	static constexpr bool is_noexcept = true;
 };
 
 //! @brief Trait class that extracts the object type and variable type from a pointer-to-member-object type.
@@ -321,7 +331,7 @@ struct member_object_traits<Type (Object::*)>
 	using type = Type;
 };
 
-//! @brief Trait class that extracts the object type, return type, argument types and object cvr-qualifiers from a pointer-to-member-function type.
+//! @brief Trait class that extracts the object type, return type, argument types, object cvr-qualifiers and exception specification from a pointer-to-member-function type.
 //! @tparam T The pointer-to-member-function type.
 template<typename T>
 struct member_function_traits {};
@@ -334,6 +344,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...)>
 	using return_type = ReturnValue;
 	using argument_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
+	static constexpr bool is_noexcept = false;
 };
 
 template<typename Object, typename ReturnValue, typename ...Args>
@@ -344,6 +355,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) const>
 	using return_type = ReturnValue;
 	using argument_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
+	static constexpr bool is_noexcept = false;
 };
 
 template<typename Object, typename ReturnValue, typename ...Args>
@@ -354,6 +366,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) volatile>
 	using return_type = ReturnValue;
 	using argument_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
+	static constexpr bool is_noexcept = false;
 };
 
 template<typename Object, typename ReturnValue, typename ...Args>
@@ -364,6 +377,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) const volatile>
 	using return_type = ReturnValue;
 	using argument_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
+	static constexpr bool is_noexcept = false;
 };
 
 template<typename Object, typename ReturnValue, typename ...Args>
@@ -374,6 +388,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) &>
 	using return_type = ReturnValue;
 	using argument_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
+	static constexpr bool is_noexcept = false;
 };
 
 template<typename Object, typename ReturnValue, typename ...Args>
@@ -384,6 +399,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) const&>
 	using return_type = ReturnValue;
 	using argument_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
+	static constexpr bool is_noexcept = false;
 };
 
 template<typename Object, typename ReturnValue, typename ...Args>
@@ -394,6 +410,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) volatile&>
 	using return_type = ReturnValue;
 	using argument_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
+	static constexpr bool is_noexcept = false;
 };
 
 template<typename Object, typename ReturnValue, typename ...Args>
@@ -404,6 +421,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) const volatile&>
 	using return_type = ReturnValue;
 	using argument_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
+	static constexpr bool is_noexcept = false;
 };
 
 template<typename Object, typename ReturnValue, typename ...Args>
@@ -414,6 +432,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) &&>
 	using return_type = ReturnValue;
 	using argument_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
+	static constexpr bool is_noexcept = false;
 };
 
 template<typename Object, typename ReturnValue, typename ...Args>
@@ -424,6 +443,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) const&&>
 	using return_type = ReturnValue;
 	using argument_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
+	static constexpr bool is_noexcept = false;
 };
 
 template<typename Object, typename ReturnValue, typename ...Args>
@@ -434,6 +454,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) volatile&&>
 	using return_type = ReturnValue;
 	using argument_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
+	static constexpr bool is_noexcept = false;
 };
 
 template<typename Object, typename ReturnValue, typename ...Args>
@@ -444,6 +465,139 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) const volatile&&>
 	using return_type = ReturnValue;
 	using argument_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
+	static constexpr bool is_noexcept = false;
+};
+
+template<typename Object, typename ReturnValue, typename ...Args>
+struct member_function_traits<ReturnValue(Object::*)(Args...) noexcept>
+{
+	using object_type = Object;
+	using object_cvr_type = Object;
+	using return_type = ReturnValue;
+	using argument_types = type_list<Args...>;
+	using function_type = ReturnValue(Args...);
+	static constexpr bool is_noexcept = true;
+};
+
+template<typename Object, typename ReturnValue, typename ...Args>
+struct member_function_traits<ReturnValue(Object::*)(Args...) const noexcept>
+{
+	using object_type = Object;
+	using object_cvr_type = Object const;
+	using return_type = ReturnValue;
+	using argument_types = type_list<Args...>;
+	using function_type = ReturnValue(Args...);
+	static constexpr bool is_noexcept = true;
+};
+
+template<typename Object, typename ReturnValue, typename ...Args>
+struct member_function_traits<ReturnValue(Object::*)(Args...) volatile noexcept>
+{
+	using object_type = Object;
+	using object_cvr_type = Object volatile;
+	using return_type = ReturnValue;
+	using argument_types = type_list<Args...>;
+	using function_type = ReturnValue(Args...);
+	static constexpr bool is_noexcept = true;
+};
+
+template<typename Object, typename ReturnValue, typename ...Args>
+struct member_function_traits<ReturnValue(Object::*)(Args...) const volatile noexcept>
+{
+	using object_type = Object;
+	using object_cvr_type = Object const volatile;
+	using return_type = ReturnValue;
+	using argument_types = type_list<Args...>;
+	using function_type = ReturnValue(Args...);
+	static constexpr bool is_noexcept = true;
+};
+
+template<typename Object, typename ReturnValue, typename ...Args>
+struct member_function_traits<ReturnValue(Object::*)(Args...) & noexcept>
+{
+	using object_type = Object;
+	using object_cvr_type = Object&;
+	using return_type = ReturnValue;
+	using argument_types = type_list<Args...>;
+	using function_type = ReturnValue(Args...);
+	static constexpr bool is_noexcept = true;
+};
+
+template<typename Object, typename ReturnValue, typename ...Args>
+struct member_function_traits<ReturnValue(Object::*)(Args...) const& noexcept>
+{
+	using object_type = Object;
+	using object_cvr_type = Object const&;
+	using return_type = ReturnValue;
+	using argument_types = type_list<Args...>;
+	using function_type = ReturnValue(Args...);
+	static constexpr bool is_noexcept = true;
+};
+
+template<typename Object, typename ReturnValue, typename ...Args>
+struct member_function_traits<ReturnValue(Object::*)(Args...) volatile& noexcept>
+{
+	using object_type = Object;
+	using object_cvr_type = Object volatile&;
+	using return_type = ReturnValue;
+	using argument_types = type_list<Args...>;
+	using function_type = ReturnValue(Args...);
+	static constexpr bool is_noexcept = true;
+};
+
+template<typename Object, typename ReturnValue, typename ...Args>
+struct member_function_traits<ReturnValue(Object::*)(Args...) const volatile& noexcept>
+{
+	using object_type = Object;
+	using object_cvr_type = Object const volatile&;
+	using return_type = ReturnValue;
+	using argument_types = type_list<Args...>;
+	using function_type = ReturnValue(Args...);
+	static constexpr bool is_noexcept = true;
+};
+
+template<typename Object, typename ReturnValue, typename ...Args>
+struct member_function_traits<ReturnValue(Object::*)(Args...) && noexcept>
+{
+	using object_type = Object;
+	using object_cvr_type = Object&&;
+	using return_type = ReturnValue;
+	using argument_types = type_list<Args...>;
+	using function_type = ReturnValue(Args...);
+	static constexpr bool is_noexcept = true;
+};
+
+template<typename Object, typename ReturnValue, typename ...Args>
+struct member_function_traits<ReturnValue(Object::*)(Args...) const&& noexcept>
+{
+	using object_type = Object;
+	using object_cvr_type = Object const&&;
+	using return_type = ReturnValue;
+	using argument_types = type_list<Args...>;
+	using function_type = ReturnValue(Args...);
+	static constexpr bool is_noexcept = true;
+};
+
+template<typename Object, typename ReturnValue, typename ...Args>
+struct member_function_traits<ReturnValue(Object::*)(Args...) volatile&& noexcept>
+{
+	using object_type = Object;
+	using object_cvr_type = Object volatile&&;
+	using return_type = ReturnValue;
+	using argument_types = type_list<Args...>;
+	using function_type = ReturnValue(Args...);
+	static constexpr bool is_noexcept = true;
+};
+
+template<typename Object, typename ReturnValue, typename ...Args>
+struct member_function_traits<ReturnValue(Object::*)(Args...) const volatile&& noexcept>
+{
+	using object_type = Object;
+	using object_cvr_type = Object const volatile&&;
+	using return_type = ReturnValue;
+	using argument_types = type_list<Args...>;
+	using function_type = ReturnValue(Args...);
+	static constexpr bool is_noexcept = true;
 };
 
 //! @brief Trait class that checks whether the type is a pointer to non-member object or not.
@@ -485,7 +639,13 @@ template<typename T, typename ArgsList, typename = void>
 struct has_member_operator_new : std::false_type {};
 
 template<typename T, typename ...Args>
-struct has_member_operator_new<T, type_list<Args...>, std::enable_if_t<std::is_same_v<void*, decltype(T::operator new(std::declval<std::size_t>(), std::declval<Args>()...))>>> : std::true_type {};
+struct has_member_operator_new<
+	T,
+	type_list<Args...>,
+	std::enable_if_t<
+		std::is_same_v<void*, decltype(T::operator new(std::declval<std::size_t>(), std::declval<Args>()...))>
+	>
+> : std::true_type {};
 
 //! @brief Compile-time constant equal to true if the class type provides a static member operator new with a specific signature.
 //! @tparam T The type to check.
@@ -500,7 +660,13 @@ template<typename T, typename ArgsList, typename = void>
 struct has_member_operator_delete : std::false_type {};
 
 template<typename T, typename ...Args>
-struct has_member_operator_delete<T, type_list<Args...>, std::enable_if_t<std::is_same_v<void*, decltype(T::operator delete(std::declval<void*>(), std::declval<Args>()...))>>> : std::true_type {};
+struct has_member_operator_delete<
+	T,
+	type_list<Args...>,
+	std::enable_if_t<
+		std::is_same_v<void, decltype(T::operator delete(std::declval<void*>(), std::declval<Args>()...))>
+	>
+> : std::true_type {};
 
 //! @brief Compile-time constant equal to true if the class type provides a static member operator delete with a specific signature.
 //! @tparam T The type to check.
