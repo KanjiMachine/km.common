@@ -305,7 +305,7 @@ template<typename ReturnValue, typename ...Args>
 struct function_traits<ReturnValue(*)(Args...)>
 {
 	using return_type = ReturnValue;
-	using argument_types = type_list<Args...>;
+	using arguments_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
 	static constexpr bool is_noexcept = false;
 };
@@ -314,7 +314,7 @@ template<typename ReturnValue, typename ...Args>
 struct function_traits<ReturnValue(*)(Args...) noexcept>
 {
 	using return_type = ReturnValue;
-	using argument_types = type_list<Args...>;
+	using arguments_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
 	static constexpr bool is_noexcept = true;
 };
@@ -342,7 +342,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...)>
 	using object_type = Object;
 	using object_cvr_type = Object;
 	using return_type = ReturnValue;
-	using argument_types = type_list<Args...>;
+	using arguments_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
 	static constexpr bool is_noexcept = false;
 };
@@ -353,7 +353,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) const>
 	using object_type = Object;
 	using object_cvr_type = Object const;
 	using return_type = ReturnValue;
-	using argument_types = type_list<Args...>;
+	using arguments_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
 	static constexpr bool is_noexcept = false;
 };
@@ -364,7 +364,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) volatile>
 	using object_type = Object;
 	using object_cvr_type = Object volatile;
 	using return_type = ReturnValue;
-	using argument_types = type_list<Args...>;
+	using arguments_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
 	static constexpr bool is_noexcept = false;
 };
@@ -375,7 +375,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) const volatile>
 	using object_type = Object;
 	using object_cvr_type = Object const volatile;
 	using return_type = ReturnValue;
-	using argument_types = type_list<Args...>;
+	using arguments_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
 	static constexpr bool is_noexcept = false;
 };
@@ -386,7 +386,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) &>
 	using object_type = Object;
 	using object_cvr_type = Object&;
 	using return_type = ReturnValue;
-	using argument_types = type_list<Args...>;
+	using arguments_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
 	static constexpr bool is_noexcept = false;
 };
@@ -397,7 +397,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) const&>
 	using object_type = Object;
 	using object_cvr_type = Object const&;
 	using return_type = ReturnValue;
-	using argument_types = type_list<Args...>;
+	using arguments_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
 	static constexpr bool is_noexcept = false;
 };
@@ -408,7 +408,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) volatile&>
 	using object_type = Object;
 	using object_cvr_type = Object volatile&;
 	using return_type = ReturnValue;
-	using argument_types = type_list<Args...>;
+	using arguments_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
 	static constexpr bool is_noexcept = false;
 };
@@ -419,7 +419,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) const volatile&>
 	using object_type = Object;
 	using object_cvr_type = Object const volatile&;
 	using return_type = ReturnValue;
-	using argument_types = type_list<Args...>;
+	using arguments_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
 	static constexpr bool is_noexcept = false;
 };
@@ -430,7 +430,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) &&>
 	using object_type = Object;
 	using object_cvr_type = Object&&;
 	using return_type = ReturnValue;
-	using argument_types = type_list<Args...>;
+	using arguments_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
 	static constexpr bool is_noexcept = false;
 };
@@ -441,7 +441,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) const&&>
 	using object_type = Object;
 	using object_cvr_type = Object const&&;
 	using return_type = ReturnValue;
-	using argument_types = type_list<Args...>;
+	using arguments_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
 	static constexpr bool is_noexcept = false;
 };
@@ -452,7 +452,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) volatile&&>
 	using object_type = Object;
 	using object_cvr_type = Object volatile&&;
 	using return_type = ReturnValue;
-	using argument_types = type_list<Args...>;
+	using arguments_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
 	static constexpr bool is_noexcept = false;
 };
@@ -463,7 +463,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) const volatile&&>
 	using object_type = Object;
 	using object_cvr_type = Object const volatile&&;
 	using return_type = ReturnValue;
-	using argument_types = type_list<Args...>;
+	using arguments_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
 	static constexpr bool is_noexcept = false;
 };
@@ -474,7 +474,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) noexcept>
 	using object_type = Object;
 	using object_cvr_type = Object;
 	using return_type = ReturnValue;
-	using argument_types = type_list<Args...>;
+	using arguments_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
 	static constexpr bool is_noexcept = true;
 };
@@ -485,7 +485,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) const noexcept>
 	using object_type = Object;
 	using object_cvr_type = Object const;
 	using return_type = ReturnValue;
-	using argument_types = type_list<Args...>;
+	using arguments_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
 	static constexpr bool is_noexcept = true;
 };
@@ -496,7 +496,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) volatile noexcept>
 	using object_type = Object;
 	using object_cvr_type = Object volatile;
 	using return_type = ReturnValue;
-	using argument_types = type_list<Args...>;
+	using arguments_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
 	static constexpr bool is_noexcept = true;
 };
@@ -507,7 +507,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) const volatile noe
 	using object_type = Object;
 	using object_cvr_type = Object const volatile;
 	using return_type = ReturnValue;
-	using argument_types = type_list<Args...>;
+	using arguments_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
 	static constexpr bool is_noexcept = true;
 };
@@ -518,7 +518,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) & noexcept>
 	using object_type = Object;
 	using object_cvr_type = Object&;
 	using return_type = ReturnValue;
-	using argument_types = type_list<Args...>;
+	using arguments_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
 	static constexpr bool is_noexcept = true;
 };
@@ -529,7 +529,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) const& noexcept>
 	using object_type = Object;
 	using object_cvr_type = Object const&;
 	using return_type = ReturnValue;
-	using argument_types = type_list<Args...>;
+	using arguments_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
 	static constexpr bool is_noexcept = true;
 };
@@ -540,7 +540,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) volatile& noexcept
 	using object_type = Object;
 	using object_cvr_type = Object volatile&;
 	using return_type = ReturnValue;
-	using argument_types = type_list<Args...>;
+	using arguments_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
 	static constexpr bool is_noexcept = true;
 };
@@ -551,7 +551,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) const volatile& no
 	using object_type = Object;
 	using object_cvr_type = Object const volatile&;
 	using return_type = ReturnValue;
-	using argument_types = type_list<Args...>;
+	using arguments_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
 	static constexpr bool is_noexcept = true;
 };
@@ -562,7 +562,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) && noexcept>
 	using object_type = Object;
 	using object_cvr_type = Object&&;
 	using return_type = ReturnValue;
-	using argument_types = type_list<Args...>;
+	using arguments_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
 	static constexpr bool is_noexcept = true;
 };
@@ -573,7 +573,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) const&& noexcept>
 	using object_type = Object;
 	using object_cvr_type = Object const&&;
 	using return_type = ReturnValue;
-	using argument_types = type_list<Args...>;
+	using arguments_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
 	static constexpr bool is_noexcept = true;
 };
@@ -584,7 +584,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) volatile&& noexcep
 	using object_type = Object;
 	using object_cvr_type = Object volatile&&;
 	using return_type = ReturnValue;
-	using argument_types = type_list<Args...>;
+	using arguments_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
 	static constexpr bool is_noexcept = true;
 };
@@ -595,7 +595,7 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) const volatile&& n
 	using object_type = Object;
 	using object_cvr_type = Object const volatile&&;
 	using return_type = ReturnValue;
-	using argument_types = type_list<Args...>;
+	using arguments_types = type_list<Args...>;
 	using function_type = ReturnValue(Args...);
 	static constexpr bool is_noexcept = true;
 };
@@ -675,81 +675,185 @@ template<typename T, typename ...Args>
 constexpr bool has_member_operator_delete_v = has_member_operator_delete<T, type_list<Args...>>::value;
 
 //! @brief Get the address of an overloaded function by specifying its arguments types.
+//! To select noexcept functions, use 'get_overloaded_noexcept_function()'.
 //! @tparam ...Args The argument types for the overloaded function.
 //! @param t_function Pointer to the overloaded function.
 template<typename ...Args, typename ReturnValue>
-constexpr auto get_overloaded_function(ReturnValue(*t_function)(Args...)) { return t_function; }
+constexpr auto get_overloaded_function(ReturnValue(*t_function)(Args...)) noexcept { return t_function; }
 
 //! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! To select noexcept functions, use 'get_overloaded_noexcept_function()'.
 //! @tparam ...Args The argument types for the overloaded non-static member function.
 //! @param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
-constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...)) { return t_function; }
+constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...)) noexcept { return t_function; }
 
 //! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! To select noexcept functions, use 'get_overloaded_noexcept_function()'.
 //! @tparam ...Args The argument types for the overloaded non-static member function.
 //! @param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
-constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) const) { return t_function; }
+constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) const) noexcept { return t_function; }
 
 //! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! To select noexcept functions, use 'get_overloaded_noexcept_function()'.
 //! @tparam ...Args The argument types for the overloaded non-static member function.
 //! @param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
-constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) volatile) { return t_function; }
+constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) volatile) noexcept { return t_function; }
 
 //! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! To select noexcept functions, use 'get_overloaded_noexcept_function()'.
 //! @tparam ...Args The argument types for the overloaded non-static member function.
 //! @param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
-constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) const volatile) { return t_function; }
+constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) const volatile) noexcept { return t_function; }
 
 //! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! To select noexcept functions, use 'get_overloaded_noexcept_function()'.
 //! @tparam ...Args The argument types for the overloaded non-static member function.
 //! @param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
-constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) &) { return t_function; }
+constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) &) noexcept { return t_function; }
 
 //! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! To select noexcept functions, use 'get_overloaded_noexcept_function()'.
 //! @tparam ...Args The argument types for the overloaded non-static member function.
 //! @param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
-constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) const&) { return t_function; }
+constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) const&) noexcept { return t_function; }
 
 //! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! To select noexcept functions, use 'get_overloaded_noexcept_function()'.
 //! @tparam ...Args The argument types for the overloaded non-static member function.
 //! @param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
-constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) volatile&) { return t_function; }
+constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) volatile&) noexcept { return t_function; }
 
 //! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! To select noexcept functions, use 'get_overloaded_noexcept_function()'.
 //! @tparam ...Args The argument types for the overloaded non-static member function.
 //! @param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
-constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) const volatile&) { return t_function; }
+constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) const volatile&) noexcept { return t_function; }
 
 //! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! To select noexcept functions, use 'get_overloaded_noexcept_function()'.
 //! @tparam ...Args The argument types for the overloaded non-static member function.
 //! @param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
-constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) &&) { return t_function; }
+constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) &&) noexcept { return t_function; }
 
 //! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! To select noexcept functions, use 'get_overloaded_noexcept_function()'.
 //! @tparam ...Args The argument types for the overloaded non-static member function.
 //! @param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
-constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) const&&) { return t_function; }
+constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) const&&) noexcept { return t_function; }
 
 //! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! To select noexcept functions, use 'get_overloaded_noexcept_function()'.
 //! @tparam ...Args The argument types for the overloaded non-static member function.
 //! @param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
-constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) volatile&&) { return t_function; }
+constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) volatile&&) noexcept { return t_function; }
 
 //! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! To select noexcept functions, use 'get_overloaded_noexcept_function()'.
 //! @tparam ...Args The argument types for the overloaded non-static member function.
 //! @param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
-constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) const volatile&&) { return t_function; }
+constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) const volatile&&) noexcept { return t_function; }
+
+//! @brief Get the address of an overloaded noexcept function by specifying its arguments types.
+//! To select potentially throwing functions, use 'get_overloaded_function()'.
+//! @tparam ...Args The argument types for the overloaded function.
+//! @param t_function Pointer to the overloaded function.
+template<typename ...Args, typename ReturnValue>
+constexpr auto get_overloaded_noexcept_function(ReturnValue(*t_function)(Args...) noexcept) noexcept { return t_function; }
+
+//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! To select potentially throwing functions, use 'get_overloaded_function()'.
+//! @tparam ...Args The argument types for the overloaded non-static member function.
+//! @param t_function Pointer to the overloaded non-static member function.
+template<typename ...Args, typename Object, typename ReturnValue>
+constexpr auto get_overloaded_noexcept_function(ReturnValue(Object::* t_function)(Args...) noexcept) noexcept { return t_function; }
+
+//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! To select potentially throwing functions, use 'get_overloaded_function()'.
+//! @tparam ...Args The argument types for the overloaded non-static member function.
+//! @param t_function Pointer to the overloaded non-static member function.
+template<typename ...Args, typename Object, typename ReturnValue>
+constexpr auto get_overloaded_noexcept_function(ReturnValue(Object::* t_function)(Args...) const noexcept) noexcept { return t_function; }
+
+//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! To select potentially throwing functions, use 'get_overloaded_function()'.
+//! @tparam ...Args The argument types for the overloaded non-static member function.
+//! @param t_function Pointer to the overloaded non-static member function.
+template<typename ...Args, typename Object, typename ReturnValue>
+constexpr auto get_overloaded_noexcept_function(ReturnValue(Object::* t_function)(Args...) volatile noexcept) noexcept { return t_function; }
+
+//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! To select potentially throwing functions, use 'get_overloaded_function()'.
+//! @tparam ...Args The argument types for the overloaded non-static member function.
+//! @param t_function Pointer to the overloaded non-static member function.
+template<typename ...Args, typename Object, typename ReturnValue>
+constexpr auto get_overloaded_noexcept_function(ReturnValue(Object::* t_function)(Args...) const volatile noexcept) noexcept { return t_function; }
+
+//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! To select potentially throwing functions, use 'get_overloaded_function()'.
+//! @tparam ...Args The argument types for the overloaded non-static member function.
+//! @param t_function Pointer to the overloaded non-static member function.
+template<typename ...Args, typename Object, typename ReturnValue>
+constexpr auto get_overloaded_noexcept_function(ReturnValue(Object::* t_function)(Args...) & noexcept) noexcept { return t_function; }
+
+//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! To select potentially throwing functions, use 'get_overloaded_function()'.
+//! @tparam ...Args The argument types for the overloaded non-static member function.
+//! @param t_function Pointer to the overloaded non-static member function.
+template<typename ...Args, typename Object, typename ReturnValue>
+constexpr auto get_overloaded_noexcept_function(ReturnValue(Object::* t_function)(Args...) const& noexcept) noexcept { return t_function; }
+
+//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! To select potentially throwing functions, use 'get_overloaded_function()'.
+//! @tparam ...Args The argument types for the overloaded non-static member function.
+//! @param t_function Pointer to the overloaded non-static member function.
+template<typename ...Args, typename Object, typename ReturnValue>
+constexpr auto get_overloaded_noexcept_function(ReturnValue(Object::* t_function)(Args...) volatile& noexcept) noexcept { return t_function; }
+
+//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! To select potentially throwing functions, use 'get_overloaded_function()'.
+//! @tparam ...Args The argument types for the overloaded non-static member function.
+//! @param t_function Pointer to the overloaded non-static member function.
+template<typename ...Args, typename Object, typename ReturnValue>
+constexpr auto get_overloaded_noexcept_function(ReturnValue(Object::* t_function)(Args...) const volatile& noexcept) noexcept { return t_function; }
+
+//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! To select potentially throwing functions, use 'get_overloaded_function()'.
+//! @tparam ...Args The argument types for the overloaded non-static member function.
+//! @param t_function Pointer to the overloaded non-static member function.
+template<typename ...Args, typename Object, typename ReturnValue>
+constexpr auto get_overloaded_noexcept_function(ReturnValue(Object::* t_function)(Args...) && noexcept) noexcept { return t_function; }
+
+//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! To select potentially throwing functions, use 'get_overloaded_function()'.
+//! @tparam ...Args The argument types for the overloaded non-static member function.
+//! @param t_function Pointer to the overloaded non-static member function.
+template<typename ...Args, typename Object, typename ReturnValue>
+constexpr auto get_overloaded_noexcept_function(ReturnValue(Object::* t_function)(Args...) const&& noexcept) noexcept { return t_function; }
+
+//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! To select potentially throwing functions, use 'get_overloaded_function()'.
+//! @tparam ...Args The argument types for the overloaded non-static member function.
+//! @param t_function Pointer to the overloaded non-static member function.
+template<typename ...Args, typename Object, typename ReturnValue>
+constexpr auto get_overloaded_noexcept_function(ReturnValue(Object::* t_function)(Args...) volatile&& noexcept) noexcept { return t_function; }
+
+//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! To select potentially throwing functions, use 'get_overloaded_function()'.
+//! @tparam ...Args The argument types for the overloaded non-static member function.
+//! @param t_function Pointer to the overloaded non-static member function.
+template<typename ...Args, typename Object, typename ReturnValue>
+constexpr auto get_overloaded_noexcept_function(ReturnValue(Object::* t_function)(Args...) const volatile&& noexcept) noexcept { return t_function; }
 
 }
