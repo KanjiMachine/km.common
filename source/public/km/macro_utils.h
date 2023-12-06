@@ -33,4 +33,10 @@
 #define KM_MODULE_LOCAL \
 	KM_MODULE_LOCAL_
 
+//! @brief Give an hint to the compiler that it should apply Empty Base Class Optimization (EBCO) to the class if possible.
+//! This macro should be placed in a class definition, between the 'class' keyword and the class name.
+//! This hint currently affects only MSVC, which doesn't apply proper empty base class optimization when the class inherits from more than one base class.
+#define KM_HINT_EBCO \
+	KM_HINT_EBCO_
+
 #include "macro_utils.inl"

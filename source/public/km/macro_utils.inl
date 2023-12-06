@@ -21,3 +21,10 @@
 #else
 #define KM_MODULE_LOCAL_
 #endif
+
+#if KM_COMPILER_MSVC
+#define KM_HINT_EBCO_ \
+	__declspec(empty_bases)
+#else
+#define KM_HINT_EBCO_
+#endif
