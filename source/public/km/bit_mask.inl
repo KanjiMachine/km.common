@@ -55,13 +55,13 @@ constexpr bit_mask<Enum>::bit_mask(bit_mask&& t_other) noexcept :
 template<typename Enum>
 constexpr bool bit_mask<Enum>::has(enum_type t_value) const noexcept
 {
-	return (static_cast<value_type>(t_value) & m_value) == static_cast<value_type>(t_value);
+	return static_cast<value_type>(static_cast<value_type>(t_value) & m_value) == static_cast<value_type>(t_value);
 }
 
 template<typename Enum>
 constexpr bool bit_mask<Enum>::has_any(bit_mask t_value) const noexcept
 {
-	return (value_type{ t_value } & m_value) != 0;
+	return (static_cast<value_type>(t_value) & m_value) != 0;
 }
 
 template<typename Enum>
@@ -80,7 +80,7 @@ constexpr bit_mask<Enum>& bit_mask<Enum>::add(bit_mask t_value) noexcept
 template<typename Enum>
 constexpr bit_mask<Enum>& bit_mask<Enum>::remove(bit_mask t_value) noexcept
 {
-	m_value &= ~t_value.m_value;
+	m_value &= static_cast<value_type>(~t_value.m_value);
 	return *this;
 }
 
@@ -132,31 +132,31 @@ constexpr bool bit_mask<Enum>::operator!=(bit_mask t_other) const noexcept
 template<typename Enum>
 constexpr bit_mask<Enum> bit_mask<Enum>::operator~() const noexcept
 {
-	return bit_mask{ ~m_value };
+	return bit_mask{ static_cast<value_type>(~m_value) };
 }
 
 template<typename Enum>
 constexpr bit_mask<Enum> bit_mask<Enum>::operator&(bit_mask t_other) const noexcept
 {
-	return bit_mask{ m_value & t_other.m_value };
+	return bit_mask{ static_cast<value_type>(m_value & t_other.m_value) };
 }
 
 template<typename Enum>
 constexpr bit_mask<Enum> bit_mask<Enum>::operator|(bit_mask t_other) const noexcept
 {
-	return bit_mask{ m_value | t_other.m_value };
+	return bit_mask{ static_cast<value_type>(m_value | t_other.m_value) };
 }
 
 template<typename Enum>
 constexpr bit_mask<Enum> bit_mask<Enum>::operator^(bit_mask t_other) const noexcept
 {
-	return bit_mask{ m_value ^ t_other.m_value };
+	return bit_mask{ static_cast<value_type>(m_value ^ t_other.m_value) };
 }
 
 template<typename Enum>
 constexpr bit_mask<Enum> bit_mask<Enum>::operator*(bool t_enable) const noexcept
 {
-	return bit_mask{ m_value * static_cast<value_type>(t_enable) };
+	return bit_mask{ static_cast<value_type>(m_value * static_cast<value_type>(t_enable)) };
 }
 
 template<typename Enum>
