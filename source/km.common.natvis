@@ -13,6 +13,7 @@
 	<Type Name="km::basic_hashed_string&lt;*,*,*&gt;">
 		<DisplayString Condition="m_size == 0">[0x{m_hash,Xb}] &lt;empty&gt;</DisplayString>
 		<DisplayString Condition="m_size > 0">[0x{m_hash,Xb}] {m_data,[m_size]na}</DisplayString>
+		<StringView>m_data,[m_size]na</StringView>
 		<Expand>
 			<Item Name="Hash">m_hash</Item>
 			<Item Name="Length" ExcludeView="simple">m_size</Item>
@@ -25,6 +26,7 @@
 
 	<Type Name="km::basic_hashed_string_view&lt;*,*,*&gt;">
 		<DisplayString>[0x{m_hash,Xb}] {m_data}</DisplayString>
+		<StringView>m_data.m_begin,[m_data.m_size]na</StringView>
 		<Expand>
 			<Item Name="Hash">m_hash</Item>
 			<ExpandedItem>m_data</ExpandedItem>
@@ -78,7 +80,7 @@
 	<Type Name="km::basic_string_view&lt;*,*&gt;">
 		<DisplayString Condition="m_begin == nullptr">&lt;empty&gt;</DisplayString>
 		<DisplayString Condition="m_begin != nullptr">{m_begin,[m_size]na}</DisplayString>
-		<StringView>m_begin,[m_size]</StringView>
+		<StringView>m_begin,[m_size]na</StringView>
 		<Expand>
 			<Item Name="Length" ExcludeView="simple">m_size</Item>
 			<ArrayItems>

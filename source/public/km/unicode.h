@@ -15,11 +15,11 @@
 #include "span.h"
 
 //! @brief Format sequence used to print km::unicode::code_point objects.
-#define KM_FMT_CODE_POINT "U+%04llX"
+#define KM_FMT_CODE_POINT "%s%0*.*llX"
 
 //! @brief Macro that should be used whenever a km::unicode::code_point objects object is passed as argument for format strings.
 //! @param T_OBJECT The code point object of type km::unicode::code_point.
-#define KM_FMTARG_CODE_POINT(T_OBJECT) static_cast<unsigned long long int>((T_OBJECT).get_value())
+#define KM_FMTARG_CODE_POINT(T_OBJECT) (T_OBJECT).is_valid() ? "U+" : "<invalid code point>", (T_OBJECT).is_valid() ? 4 : 0, (T_OBJECT).is_valid() ? 4 : 0, (T_OBJECT).is_valid() ? static_cast<unsigned long long int>((T_OBJECT).get_value()) : 0ULL
 
 namespace km::unicode
 {

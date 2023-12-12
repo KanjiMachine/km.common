@@ -12,13 +12,6 @@
 
 #include "string_view.h"
 
-//! @brief Format sequence used to print km::string_view and km::const_string_view objects.
-#define KM_FMT_STRING_VIEW "%.*s"
-
-//! @brief Macro that should be used whenever a km::string_view or km::const_string_view object is passed as argument for format strings.
-//! @param T_OBJECT The string view object of type km::string_view or km::const_string_view.
-#define KM_FMTARG_STRING_VIEW(T_OBJECT) static_cast<int>((T_OBJECT).get_length()), (T_OBJECT).get_data()
-
 namespace km
 {
 
