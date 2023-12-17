@@ -81,13 +81,27 @@ public:
 	//! This is similar to operator""_uuid, but if the given string is not a valid UUID representation then it returns the nil UUID, no exception is thrown.
 	//! @param t_string The string representation of an UUID to be converted.
 	//! @return A valid optional containing the UUID object corresponding to t_string on success; an invalid optional otherwise.
-	static constexpr std::optional<uuid> from_string(const_string_view t_string) noexcept;
+	static std::optional<uuid> from_string(const_string_view t_string) noexcept;
+
+	//! Construct an uuid object from the string representation of an UUID.
+	//! This is similar to operator""_uuid, but if the given string is not a valid UUID representation then it returns the nil UUID, no exception is thrown.
+	//! @param t_string The string representation of an UUID to be converted.
+	//! @param t_out Output parameter to initialize with the parsed UUID.
+	//! @return true if the string contained a valid UUID; false otherwise.
+	static constexpr bool from_string(const_string_view t_string, uuid& t_out) noexcept;
 
 	//! Construct an uuid object from an array of bytes.
 	//! The bytes in an UUID are stored in network byte order (big-endian); however, for UUID variant 2, the first 3 fields of the canonical representation are stored little-endian.
 	//! @param t_bytes Span of bytes from which to construct the object.
 	//! @return A valid optional containing the UUID object corresponding to t_bytes on success; an invalid optional otherwise.
 	static std::optional<uuid> from_byte_array(span<std::byte const> t_bytes) noexcept;
+
+	//! Construct an uuid object from an array of bytes.
+	//! The bytes in an UUID are stored in network byte order (big-endian); however, for UUID variant 2, the first 3 fields of the canonical representation are stored little-endian.
+	//! @param t_bytes Span of bytes from which to construct the object.
+	//! @param t_out Output parameter to initialize with the parsed UUID.
+	//! @return true if the byte array contained a valid UUID; false otherwise.
+	static bool from_byte_array(span<std::byte const> t_bytes, uuid& t_out) noexcept;
 
 	//! Generates a random UUID (version 4, variant 1).
 	//! @return A randomly-generated UUID.

@@ -148,13 +148,23 @@ constexpr uuid uuid::nil() noexcept
 	return {};
 }
 
-constexpr std::optional<uuid> uuid::from_string(const_string_view t_string) noexcept
+inline std::optional<uuid> uuid::from_string(const_string_view t_string) noexcept
+{
+	std::optional<uuid> result{ std::in_place };
+	if (from_string(t_string, *result))
+	{
+		return result;
+	}
+	return std::nullopt;
+}
+
+constexpr bool uuid::from_string(const_string_view t_string, uuid& t_out) noexcept
 {
 	// Check that the string view has the correct size.
 	constexpr std::size_t length = canonical_string_length();
 	if (t_string.get_length() != length)
 	{
-		return {};
+		return false;
 	}
 
 	// The content of nil_uuid_canonical_format drives the parsing logic.
@@ -173,7 +183,7 @@ constexpr std::optional<uuid> uuid::from_string(const_string_view t_string) noex
 			if (value < 0)
 			{
 				// Invalid hex digit.
-				return {};
+				return false;
 			}
 
 			if (j < byte_count)
@@ -196,7 +206,7 @@ constexpr std::optional<uuid> uuid::from_string(const_string_view t_string) noex
 			// Parse the same char.
 			if (c != ref)
 			{
-				return {};
+				return false;
 			}
 		}
 	}
@@ -204,17 +214,25 @@ constexpr std::optional<uuid> uuid::from_string(const_string_view t_string) noex
 	if (j != (2 * byte_count))
 	{
 		// This should never happen; it means that the reference string has an incorrect format (it must contain exactly 2*byte_count '0's).
-		return {};
+		return false;
 	}
 
-	// The constructor is private, so we can only hope for the compiler to elide the copy.
-	auto result = std::make_optional<uuid>();
-	result->m_high_part = high_part;
-	result->m_low_part = low_part;
-	return result;
+	t_out.m_high_part = high_part;
+	t_out.m_low_part = low_part;
+	return true;
 }
 
 inline std::optional<uuid> uuid::from_byte_array(span<std::byte const> t_bytes) noexcept
+{
+	std::optional<uuid> result{ std::in_place };
+	if (from_byte_array(t_bytes, *result))
+	{
+		return result;
+	}
+	return std::nullopt;
+}
+
+inline bool uuid::from_byte_array(span<std::byte const> t_bytes, uuid& t_out) noexcept
 {
 	static_assert(CHAR_BIT == 8, "km::uuid::from_byte_array() assumes 8-bit bytes, but a byte on the target platform has a different size.");
 
@@ -223,7 +241,7 @@ inline std::optional<uuid> uuid::from_byte_array(span<std::byte const> t_bytes) 
 	constexpr std::size_t size = byte_array_length();
 	if (t_bytes.get_size() < size)
 	{
-		return {};
+		return false;
 	}
 #endif
 
@@ -235,7 +253,7 @@ inline std::optional<uuid> uuid::from_byte_array(span<std::byte const> t_bytes) 
 	in = bytes_to_number<endian::big>(low_part, in, end);
 	if (in == nullptr)
 	{
-		return std::nullopt;
+		return false;
 	}
 
 	// High part is either little- or big-endian, depending on the UUID variant.
@@ -245,13 +263,12 @@ inline std::optional<uuid> uuid::from_byte_array(span<std::byte const> t_bytes) 
 	in = bytes_to_number(high_part, in, end, high_part_endian);
 	if (in == nullptr)
 	{
-		return std::nullopt;
+		return false;
 	}
 
-	auto result = std::make_optional<uuid>();
-	result->m_high_part = high_part;
-	result->m_low_part = low_part;
-	return result;
+	t_out.m_high_part = high_part;
+	t_out.m_low_part = low_part;
+	return true;
 }
 
 inline uuid uuid::random()
@@ -542,14 +559,13 @@ inline namespace literals
 
 constexpr uuid operator""_uuid(char const* t_string, std::size_t t_length)
 {
-	std::optional<uuid> const value = uuid::from_string({ t_string, t_length });
-	if (!value.has_value())
+	uuid value;
+	if (uuid::from_string(to_string_view(t_string), value))
 	{
-		// Unrecognized format.
-		throw "The UUID uses an unrecognized format. Please use the canonical 8-4-4-4-12 representation.";
+		return value;
 	}
-
-	return *value;
+	// Unrecognized format.
+	throw "The UUID uses an unrecognized format. Please use the canonical 8-4-4-4-12 representation.";
 }
 
 }
