@@ -372,13 +372,47 @@ namespace detail_number_utils
 // We're also assuming no trap representations nor padding bits for integer types (guaranteed as of C++20).
 // Floating points are converted only if they use the corresponding IEEE 754 binary format.
 
+template<typename T>
+constexpr std::size_t _floating_point_bytes_length() noexcept
+{
+	if constexpr (std::is_same_v<T, float>)
+	{
+		return 32 / CHAR_BIT;
+	}
+	else if constexpr (std::is_same_v<T, double>)
+	{
+		return 64 / CHAR_BIT;
+	}
+	else if constexpr (std::is_same_v<T, long double>)
+	{
+		return 80 / CHAR_BIT;
+	}
+	else
+	{
+		static_assert(traits::static_error_v<T>, "Type T is not a floating-point type.");
+	}
+}
+
+template<typename T>
+constexpr std::size_t _floating_point_bytes_offset() noexcept
+{
+	if constexpr (endian::native == endian::big)
+	{
+		return sizeof(T) - _floating_point_bytes_length<T>();
+	}
+	else
+	{
+		return 0;
+	}
+}
+
 template<bool SwapBytes, typename T>
 std::byte* _number_to_bytes(T t_value, std::byte* t_out, std::byte* t_end) noexcept
 {
 	static_assert(traits::is_number_type_convertible_to_bytes_v<T>, "Type T doesn't support number <-> bytes conversion.");
 
 #if !KM_NUMBER_TO_BYTES_NO_BUFFER_CHECK
-	if ((t_end - t_out) < sizeof(T))
+	if ((t_end - t_out) < get_number_bytes_length<T>())
 	{
 		// Wrong buffer size.
 		return nullptr;
@@ -394,35 +428,29 @@ std::byte* _number_to_bytes(T t_value, std::byte* t_out, std::byte* t_end) noexc
 			t_value = byteswap(t_value);
 		}
 		std::memcpy(t_out, &t_value, sizeof(T));
+		return t_out + sizeof(T);
 	}
-	else if constexpr (std::is_floating_point_v<T>)
+	else
 	{
 		// Do now allow conversion of NaN values.
 		if (std::isnan(t_value))
 		{
 			return nullptr;
 		}
-
 		// Floating point types cannot be byte-swapped with byteswap(), so we do it in the output byte buffer.
-		std::memcpy(t_out, &t_value, sizeof(T));
-
+		std::memcpy(t_out, reinterpret_cast<std::byte const*>(&t_value) + _floating_point_bytes_offset<T>(), _floating_point_bytes_length<T>());
 		if constexpr (SwapBytes)
 		{
 			// Swap bytes.
-			constexpr std::size_t half_size = sizeof(T) / 2;
+			std::size_t constexpr half_size = _floating_point_bytes_length<T>() / 2;
 			for (std::size_t i = 0; i < half_size; ++i)
 			{
 				using std::swap;
-				swap(t_out[i], t_out[sizeof(T) - i]);
+				swap(t_out[i], t_out[_floating_point_bytes_length<T>() - i]);
 			}
 		}
+		return t_out + _floating_point_bytes_length<T>();
 	}
-	else
-	{
-		static_assert(traits::static_error_v<T>, "Type T is not a valid arithmetic type.");
-	}
-
-	return t_out + sizeof(T);
 }
 
 template<bool SwapBytes, typename T>
@@ -431,7 +459,7 @@ std::byte const* _bytes_to_number(T& t_value, std::byte const* t_in, std::byte c
 	static_assert(traits::is_number_type_convertible_to_bytes_v<T>, "Type T doesn't support number <-> bytes conversion.");
 
 #if !KM_NUMBER_TO_BYTES_NO_BUFFER_CHECK
-	if ((t_end - t_in) < sizeof(T))
+	if ((t_end - t_in) < get_number_bytes_length<T>())
 	{
 		// Wrong buffer size.
 		return nullptr;
@@ -442,34 +470,34 @@ std::byte const* _bytes_to_number(T& t_value, std::byte const* t_in, std::byte c
 	{
 		// Integral types can be byte-swapped safely after memcpy-ing them.
 		std::memcpy(&t_value, t_in, sizeof(T));
-
 		if constexpr (SwapBytes)
 		{
 			// Swap bytes to match native endianness.
 			t_value = byteswap(t_value);
 		}
+		return t_in + sizeof(T);
 	}
-	else if constexpr (std::is_floating_point_v<T>)
+	else
 	{
 		if constexpr (SwapBytes)
 		{
 			// Floating point types cannot be byte-swapped with byteswap(), so we do it in a temporary byte buffer.
-			std::byte buffer[sizeof(T)];
-			std::memcpy(buffer, t_in, sizeof(T));
+			std::byte buffer[_floating_point_bytes_length<T>()];
+			std::memcpy(buffer, t_in, _floating_point_bytes_length<T>());
 
 			// Swap bytes.
-			constexpr std::size_t half_size = sizeof(T) / 2;
+			std::size_t constexpr half_size = _floating_point_bytes_length<T>() / 2;
 			for (std::size_t i = 0; i < half_size; ++i)
 			{
 				using std::swap;
-				swap(buffer[i], buffer[sizeof(T) - i]);
+				swap(buffer[i], buffer[_floating_point_bytes_length<T>() - i]);
 			}
 
-			std::memcpy(&t_value, buffer, sizeof(T));
+			std::memcpy(reinterpret_cast<std::byte*>(&t_value) + _floating_point_bytes_offset<T>(), buffer, _floating_point_bytes_length<T>());
 		}
 		else
 		{
-			std::memcpy(&t_value, t_in, sizeof(T));
+			std::memcpy(reinterpret_cast<std::byte*>(&t_value) + _floating_point_bytes_offset<T>(), t_in, _floating_point_bytes_length<T>());
 		}
 
 		// Do now allow conversion of NaN values.
@@ -477,15 +505,23 @@ std::byte const* _bytes_to_number(T& t_value, std::byte const* t_in, std::byte c
 		{
 			return nullptr;
 		}
+		return t_in + _floating_point_bytes_length<T>();
+	}
+}
+
+}
+
+template<typename T, typename>
+constexpr std::size_t get_number_bytes_length() noexcept
+{
+	if constexpr (std::is_integral_v<T>)
+	{
+		return sizeof(T);
 	}
 	else
 	{
-		static_assert(traits::static_error_v<T>, "Type T is not a valid arithmetic type.");
+		return detail_number_utils::_floating_point_bytes_length<T>();
 	}
-
-	return t_in + sizeof(T);
-}
-
 }
 
 template<endian Endian, typename T, typename>

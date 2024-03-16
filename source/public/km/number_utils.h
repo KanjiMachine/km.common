@@ -20,9 +20,10 @@ namespace km
 namespace traits
 {
 
-//! @brief Trait class that determines if the type is convertible with the number <-> string functions.
-//! Arithmetic types except bool and char types are supported.
-//! @tparam T The type to check.
+//! \brief Trait class that determines if the type is convertible with the number <-> string functions.
+//! \details All the arithmetic types except 'bool' and the char types are supported.
+//! \sa is_number_type_convertible_to_string_v
+//! \tparam T The type to check.
 template<typename T>
 struct is_number_type_convertible_to_string : std::conjunction<
 	std::is_arithmetic<T>,
@@ -30,40 +31,42 @@ struct is_number_type_convertible_to_string : std::conjunction<
 	std::negation<is_char_type<T>>
 > {};
 
-//! @brief Compile-time constant equal to true iff the type is convertible with the number <-> string functions.
-//! Arithmetic types except bool and char types are supported.
-//! @tparam T The type to check.
+//! \brief Compile-time constant equal to true iff the type is convertible with the number <-> string functions.
+//! \sa is_number_type_convertible_to_string
+//! \tparam T The type to check.
 template<typename T>
 constexpr bool is_number_type_convertible_to_string_v = is_number_type_convertible_to_string<T>::value;
 
-//! @brief Trait class that determines if the type is convertible with the number <-> bytes functions.
-//! Arithmetic types except bool and char types are supported; some other types might be conditionally supported.
-//! @tparam T The type to check.
+//! \brief Trait class that determines if the type is convertible with the number <-> bytes functions.
+//! \details All the integral types except 'bool' and the char types are supported.
+//! 'float' is supported only if it's IEEE 754 single precision (binary32).
+//! 'double' is supported only if it's IEEE 754 double precision (binary64).
+//! 'long double' is supported only if it's IEEE 754 double extended precision (Intel 80-bit format).
+//! Fixed-size floating point types are not supported (yet).
+//! Other types are not supported.
+//! \sa is_number_type_convertible_to_bytes_v
+//! \tparam T The type to check.
 template<typename T>
 struct is_number_type_convertible_to_bytes : std::conjunction<
 	std::is_arithmetic<T>,
-	std::negation<std::is_same<T, bool>>,
-	std::negation<is_char_type<T>>,
-	// 'float' is supported only if the machine format is IEEE 754 binary32.
-	std::disjunction<
-		std::negation<std::is_same<T, float>>,
-		std::bool_constant<(std::numeric_limits<float>::is_iec559 && ((sizeof(float) * CHAR_BIT) == 32))>
-	>,
-	// 'double' is supported only if the machine format is IEEE 754 binary64.
-	std::disjunction<
-		std::negation<std::is_same<T, double>>,
-		std::bool_constant<(std::numeric_limits<double>::is_iec559 && ((sizeof(double) * CHAR_BIT) == 64))>
-	>,
-	// 'long double' is supported only if the machine format is IEEE 754 binary128.
-	std::disjunction<
-		std::negation<std::is_same<T, long double>>,
-		std::bool_constant<(std::numeric_limits<long double>::is_iec559 && ((sizeof(long double) * CHAR_BIT) == 128))>
+	std::conditional_t<
+		std::is_integral_v<T>,
+		std::conjunction<
+			std::negation<std::is_same<T, bool>>,
+			std::negation<is_char_type<T>>
+		>,
+		switch_type_t<T,
+			switch_case<float, is_ieee_754_single_precision_type<T>>,
+			switch_case<double, is_ieee_754_double_precision_type<T>>,
+			switch_case<long double, is_ieee_754_double_extended_precision_type<T>>,
+			switch_default<std::false_type>
+		>
 	>
 > {};
 
-//! @brief Compile-time constant equal to true iff the type is convertible with the number <-> bytes functions.
-//! Arithmetic types except bool and char types are supported; some other types might be conditionally supported.
-//! @tparam T The type to check.
+//! \brief Compile-time constant equal to true iff the type is convertible with the number <-> bytes functions.
+//! \sa is_number_type_convertible_to_bytes
+//! \tparam T The type to check.
 template<typename T>
 constexpr bool is_number_type_convertible_to_bytes_v = is_number_type_convertible_to_bytes<T>::value;
 
@@ -93,6 +96,13 @@ constexpr std::size_t get_number_to_string_minimum_string_length();
 //! @return The minimum string length.
 template<typename T, typename = std::enable_if_t<traits::is_number_type_convertible_to_string_v<T>>>
 constexpr std::size_t get_string_to_number_minimum_string_length();
+
+//! \brief Get the amount of bytes required to store the binary representation of a specific numeric type.
+//! \details This function can be used to determine the minimum buffer size for 'number_to_bytes()' and 'bytes_to_number()'.
+//! \tparam T The numeric type to check.
+//! \return The minimum buffer size required to store the binary representation of a number of type T, expressed in bytes.
+template<typename T, typename = std::enable_if_t<traits::is_number_type_convertible_to_bytes_v<T>>>
+constexpr std::size_t get_number_bytes_length() noexcept;
 
 //! @brief Convert a number to string.
 //! This function participates in overload resolution only if T supports number <-> string conversion.

@@ -7,7 +7,9 @@
 #pragma once
 
 // C++
+#include <climits>
 #include <cstddef>
+#include <limits>
 #include <type_traits>
 
 #include "platform.h"
@@ -43,6 +45,97 @@ struct remove_cvref : std::remove_cv<std::remove_reference_t<T>> {};
 template<typename T>
 using remove_cvref_t = typename remove_cvref<T>::type;
 
+//! \brief Compile-time switch case statement.
+//! \details Case statements are evaluated in the order they appear.
+//! If a case statement matches, then the following statements are not evaluated.
+//! \sa switch_type
+//! \tparam CaseType The type to match against the switch statement's type argument.
+//! \tparam CaseValue The type to choose if the switch statement's type argument matches CaseType.
+template<typename CaseType, typename CaseValue>
+struct switch_case
+{
+	using type = CaseType;
+	using value = CaseValue;
+};
+
+//! \brief Compile-time switch default statement.
+//! \details The default statement is optional, and can be used only as the very last statement.
+//! \sa switch_type
+//! \tparam DefaultValue The type to choose if the switch statement reaches the default statement.
+template<typename DefaultValue>
+struct switch_default
+{
+	using value = DefaultValue;
+};
+
+//! \brief Compile-time switch statement for types.
+//! \details This trait is the equivalent of std::conditional for switch statements.
+//! If no case statement could be satisfied and there's no default statement, then it fails at compile-time.
+//! Use it like this:
+//!  using my_type = typename switch_type<some_type_to_check,
+//!    switch_case<int, bool>,
+//!    switch_case<bool, float>,
+//!    switch_case<double, my_class>,
+//!    // More switch cases...
+//!    switch_default<void>
+//!  >::type;
+//! \sa switch_case
+//! \sa switch_default
+//! \sa switch_type_t
+//! \tparam T The type to check.
+//! \tparam ...CaseStatements Switch case statements; a sequence of 'switch_case', optionally terminated by 'switch_default'.
+template<typename T, typename ...CaseStatements>
+struct switch_type
+{
+	static_assert(
+		static_error_v<T>,
+		"Template switch statement must contain a sequence of 'switch_case' statements and be optionally terminated by a 'default_case' statement."
+		);
+};
+
+template<typename T>
+struct switch_type<T>
+{
+	static_assert(static_error_v<T>, "Template switch statement cannot be satisfied.");
+};
+
+template<typename T, typename DefaultValue>
+struct switch_type<T, switch_default<DefaultValue>>
+{
+	using type = DefaultValue;
+};
+
+template<typename T, typename FirstCaseValue, typename ...OtherCaseStatements>
+struct switch_type<T, switch_case<T, FirstCaseValue>, OtherCaseStatements...>
+{
+	using type = FirstCaseValue;
+};
+
+template<typename T, typename FirstCaseType, typename FirstCaseValue, typename ...OtherCaseStatements>
+struct switch_type<T, switch_case<FirstCaseType, FirstCaseValue>, OtherCaseStatements...>
+{
+	using type = typename switch_type<T, OtherCaseStatements...>::type;
+};
+
+//! \brief Compile-time switch statement for types.
+//! \details This trait is the equivalent of std::conditional_t for switch statements.
+//! If no case statement could be satisfied and there's no default statement, then it fails at compile-time.
+//! Use it like this:
+//!  using my_type = switch_type_t<some_type_to_check,
+//!    switch_case<int, bool>,
+//!    switch_case<bool, float>,
+//!    switch_case<double, my_class>,
+//!    // More switch cases...
+//!    switch_default<void>
+//!  >;
+//! \sa switch_case
+//! \sa switch_default
+//! \sa switch_type
+//! \tparam T The type to check.
+//! \tparam ...CaseStatements Switch case statements; a sequence of 'switch_case', optionally terminated by 'switch_default'.
+template<typename T, typename ...CaseStatements>
+using switch_type_t = typename switch_type<T, CaseStatements...>::type;
+
 //! @brief Trait class that determines if a type is an unqualified type (without cvr-qualifiers).
 //! @tparam T The type.
 template<typename T>
@@ -52,6 +145,78 @@ struct is_unqualified : std::is_same<T, remove_cvref_t<T>> {};
 //! @tparam T The type.
 template<typename T>
 constexpr bool is_unqualified_v = is_unqualified<T>::value;
+
+//! \brief Trait class that determines whether a floating-point type uses IEEE 754 single precision format (binary32).
+//! \sa is_ieee_754_single_precision_type_v
+//! \tparam T The floating-point type to check.
+template<typename T>
+struct is_ieee_754_single_precision_type : std::bool_constant<
+	std::numeric_limits<T>::is_iec559 &&
+	((sizeof(T) * CHAR_BIT) >= 32) &&
+	(std::numeric_limits<T>::radix == 2) &&
+	(std::numeric_limits<T>::digits == 24) &&
+	(std::numeric_limits<T>::max_exponent == 128)
+> {};
+
+//! \brief Compile-time constant equal to true iffthe floating-point type uses IEEE 754 single precision format (binary32).
+//! \sa is_ieee_754_single_precision_type
+//! \tparam T The floating-point type to check.
+template<typename T>
+constexpr bool is_ieee_754_single_precision_type_v = is_ieee_754_single_precision_type<T>::value;
+
+//! \brief Trait class that determines whether a floating-point type uses IEEE 754 double precision format (binary64).
+//! \sa is_ieee_754_double_precision_type_v
+//! \tparam T The floating-point type to check.
+template<typename T>
+struct is_ieee_754_double_precision_type : std::bool_constant<
+	std::numeric_limits<T>::is_iec559 &&
+	((sizeof(T) * CHAR_BIT) >= 64) &&
+	(std::numeric_limits<T>::radix == 2) &&
+	(std::numeric_limits<T>::digits == 53) &&
+	(std::numeric_limits<T>::max_exponent == 1024)
+> {};
+
+//! \brief Compile-time constant equal to true iffthe floating-point type uses IEEE 754 double precision format (binary64).
+//! \sa is_ieee_754_double_precision_type
+//! \tparam T The floating-point type to check.
+template<typename T>
+constexpr bool is_ieee_754_double_precision_type_v = is_ieee_754_double_precision_type<T>::value;
+
+//! \brief Trait class that determines whether a floating-point type uses IEEE 754 quadruple precision format (binary128).
+//! \sa is_ieee_754_quadruple_precision_type_v
+//! \tparam T The floating-point type to check.
+template<typename T>
+struct is_ieee_754_quadruple_precision_type : std::bool_constant<
+	std::numeric_limits<T>::is_iec559 &&
+	((sizeof(T) * CHAR_BIT) >= 128) &&
+	(std::numeric_limits<T>::radix == 2) &&
+	(std::numeric_limits<T>::digits == 113) &&
+	(std::numeric_limits<T>::max_exponent == 16384)
+> {};
+
+//! \brief Compile-time constant equal to true iffthe floating-point type uses IEEE 754 quadruple precision format (binary128).
+//! \sa is_ieee_754_quadruple_precision_type
+//! \tparam T The floating-point type to check.
+template<typename T>
+constexpr bool is_ieee_754_quadruple_precision_type_v = is_ieee_754_quadruple_precision_type<T>::value;
+
+//! \brief Trait class that determines whether a floating-point type uses IEEE 754 double extended precision format (Intel 80-bit format).
+//! \sa is_ieee_754_double_extended_precision_type_v
+//! \tparam T The floating-point type to check.
+template<typename T>
+struct is_ieee_754_double_extended_precision_type : std::bool_constant<
+	std::numeric_limits<T>::is_iec559 &&
+	((sizeof(T) * CHAR_BIT) >= 80) &&
+	(std::numeric_limits<T>::radix == 2) &&
+	(std::numeric_limits<T>::digits == 64) &&
+	(std::numeric_limits<T>::max_exponent == 16384)
+> {};
+
+//! \brief Compile-time constant equal to true iffthe floating-point type uses IEEE 754 double extended precision format (Intel 80-bit format).
+//! \sa is_ieee_754_double_extended_precision_type
+//! \tparam T The floating-point type to check.
+template<typename T>
+constexpr bool is_ieee_754_double_extended_precision_type_v = is_ieee_754_double_extended_precision_type<T>::value;
 
 //! @brief Trait class that determines if the type is a char type or not.
 //! @tparam T The type to check.
