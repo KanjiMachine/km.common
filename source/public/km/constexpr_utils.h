@@ -119,6 +119,16 @@ constexpr int hex_digit_to_int(char t_digit) noexcept;
 //! @return The corresponding ASCII character, or NUL if t_digit isn't a valid hex digit.
 constexpr char hex_digit_to_char(int t_digit) noexcept;
 
+inline namespace literals
+{
+
+//! \brief Byte literal operator.
+//! \param t_value The byte's value.
+//! \return The value as 'std::byte'.
+constexpr std::byte operator""_b(unsigned long long t_value) noexcept;
+
+}
+
 }
 
 #include "constexpr_utils.inl"

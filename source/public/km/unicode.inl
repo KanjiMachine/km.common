@@ -129,7 +129,6 @@ constexpr code_point::operator bool() const noexcept
 
 template<encoding Encoding>
 constexpr code_point_iterator<Encoding>::code_point_iterator() noexcept :
-	m_current{},
 	m_next{},
 	m_end{},
 	m_value{}
@@ -137,16 +136,12 @@ constexpr code_point_iterator<Encoding>::code_point_iterator() noexcept :
 }
 
 template<encoding Encoding>
-constexpr code_point_iterator<Encoding>::code_point_iterator(std::byte const*& t_begin, std::byte const* t_end) noexcept :
-	m_current{ &t_begin },
+constexpr code_point_iterator<Encoding>::code_point_iterator(std::byte const* t_begin, std::byte const* t_end) noexcept :
 	m_next{ t_begin },
 	m_end{ t_end },
 	m_value{}
 {
-	if (m_next != m_end)
-	{
-		next();
-	}
+	next();
 }
 
 template<encoding Encoding>
@@ -154,7 +149,6 @@ constexpr code_point_iterator<Encoding>::code_point_iterator(code_point_iterator
 
 template<encoding Encoding>
 constexpr code_point_iterator<Encoding>::code_point_iterator(code_point_iterator&& t_other) noexcept :
-	m_current{ std::exchange(t_other.m_current, nullptr) },
 	m_next{ std::exchange(t_other.m_next, nullptr) },
 	m_end{ std::exchange(t_other.m_end, nullptr) },
 	m_value{ std::move(t_other.m_value) }
@@ -174,35 +168,14 @@ constexpr code_point code_point_iterator<Encoding>::get_code_point() const noexc
 }
 
 template<encoding Encoding>
-constexpr span<std::byte const> code_point_iterator<Encoding>::get_bytes() const noexcept
-{
-	if (m_current)
-	{
-		return { *m_current, m_next - *m_current };
-	}
-
-	return {};
-}
-
-template<encoding Encoding>
 constexpr void code_point_iterator<Encoding>::next() noexcept
 {
-	bool can_continue = true;
-	*m_current = m_next;
-	code_point::value_type code_point_value = invalid_code_point.get_value();
-	m_next = detail_unicode::encoding_traits<Encoding>::read(m_next, m_end, code_point_value, can_continue);
-	if (can_continue)
+	m_next = read_code_point<Encoding>(m_next, m_end, m_value);
+	if (!m_value.is_valid())
 	{
-		m_value = code_point{ code_point_value };
-		return;
-	}
-
-	// Couldn't read a valid code point.
-	m_value = {};
-	if (m_next == nullptr)
-	{
-		// The code point was invalid. Make this an end iterator.
-		*m_current = m_next = m_end;
+		// Couldn't read a valid code point.
+		// Make this an end iterator.
+		m_next = m_end;
 	}
 }
 
@@ -214,7 +187,6 @@ constexpr code_point_iterator<Encoding>& code_point_iterator<Encoding>::operator
 {
 	if (this != &t_other)
 	{
-		m_current = std::exchange(t_other.m_current, nullptr);
 		m_next = std::exchange(t_other.m_next, nullptr);
 		m_end = std::exchange(t_other.m_end, nullptr);
 		m_value = std::move(t_other.m_value);
@@ -226,8 +198,8 @@ constexpr code_point_iterator<Encoding>& code_point_iterator<Encoding>::operator
 template<encoding Encoding>
 constexpr bool code_point_iterator<Encoding>::operator==(code_point_iterator const& t_other) const noexcept
 {
-	std::ptrdiff_t const dist = m_end - *m_current;
-	std::ptrdiff_t const other_dist = t_other.m_end - *t_other.m_current;
+	std::ptrdiff_t const dist = m_end - m_next;
+	std::ptrdiff_t const other_dist = t_other.m_end - t_other.m_next;
 	return (dist == other_dist) && ((dist == 0) || (m_end == t_other.m_end));
 }
 

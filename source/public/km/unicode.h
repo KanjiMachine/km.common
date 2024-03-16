@@ -157,40 +157,36 @@ private:
 //! The invalid code point's numerical value is guaranteed to be greater than code_point::max_value (the maximum valid code point value).
 constexpr code_point invalid_code_point{};
 
-//! @brief Iterator that visits an encoded Unicode string by code point.
-//! It's not possible to modify the string through this iterator.
-//! @tparam Encoding The string's encoding.
+//! \brief Iterator that visits an encoded Unicode string by code point.
+//! \details It's not possible to modify the string through this iterator.
+//! \tparam Encoding The string's encoding.
 template<encoding Encoding>
 class code_point_iterator
 {
 public:
-	//! @brief Construct an end iterator.
+	//! \brief Construct an end iterator.
 	constexpr code_point_iterator() noexcept;
 
-	//! @brief Construct an iterator pointing to the beginning of a string.
-	//! @param t_begin Pointer to the beginning of the string; the pointer will be modified as the iterator is incremented.
-	//! @param t_end Pointer to the end of the string.
-	constexpr code_point_iterator(std::byte const*& t_begin, std::byte const* t_end) noexcept;
+	//! \brief Construct an iterator pointing to the beginning of a string.
+	//! \param t_begin Pointer to the beginning of the string.
+	//! \param t_end Pointer to the end of the string.
+	constexpr code_point_iterator(std::byte const* t_begin, std::byte const* t_end) noexcept;
 
 	constexpr code_point_iterator(code_point_iterator const&) noexcept;
 	constexpr code_point_iterator(code_point_iterator&& t_other) noexcept;
 
-	//! @brief Check whether it's possible to advance this iterator.
-	//! The end iterator and an iterator pointing to an invalid code point cannot be advanced.
-	//! @return true if this iterator can be advanced; false otherwise.
+	//! \brief Check whether it's possible to advance this iterator.
+	//! \details The end iterator and an iterator pointing to an invalid code point cannot be advanced.
+	//! \return true if this iterator can be advanced; false otherwise.
 	constexpr bool can_advance() const noexcept;
 
-	//! @brief Get the current code point.
-	//! If the iterator cannot be advanced then it's an invalid code point.
-	//! @return The current code point.
+	//! \brief Get the current code point.
+	//! \details If the iterator cannot be advanced then it's an invalid code point.
+	//! \return The current code point.
 	constexpr code_point get_code_point() const noexcept;
 
-	//! @brief Get the bytes span corresponding to the current code point.
-	//! @return The span of bytes that corresponds to the current code point if the code point is valid; an empty span otherwise.
-	constexpr span<std::byte const> get_bytes() const noexcept;
-
-	//! @brief Advance this iterator.
-	//! If the iterator cannot be advanced, then the behaviour is undefined.
+	//! \brief Advance this iterator.
+	//! \details If the iterator cannot be advanced, then the behaviour is undefined.
 	constexpr void next() noexcept;
 
 	constexpr code_point_iterator& operator=(code_point_iterator const& t_other) noexcept;
@@ -202,7 +198,6 @@ public:
 	constexpr code_point_iterator operator++(int) noexcept;
 
 private:
-	std::byte const** m_current;
 	std::byte const* m_next;
 	std::byte const* m_end;
 	code_point m_value;

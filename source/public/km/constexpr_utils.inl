@@ -230,4 +230,14 @@ constexpr char hex_digit_to_char(int t_digit) noexcept
 	}
 }
 
+inline namespace literals
+{
+
+constexpr std::byte operator""_b(unsigned long long t_value) noexcept
+{
+	return static_cast<std::byte>(t_value);
+}
+
+}
+
 }
