@@ -283,6 +283,18 @@ constexpr std::size_t code_unit_size() noexcept
 }
 
 template<encoding Encoding>
+constexpr std::size_t max_code_units_per_code_point() noexcept
+{
+	return detail_unicode::encoding_traits<Encoding>::max_code_units_per_code_point;
+}
+
+template<encoding Encoding>
+constexpr std::size_t max_bytes_per_code_point() noexcept
+{
+	return code_unit_size<Encoding>() * max_code_units_per_code_point<Encoding>();
+}
+
+template<encoding Encoding>
 std::byte const* read_code_point(std::byte const* t_begin, std::byte const* t_end, code_point& t_code_point) noexcept
 {
 	static constexpr code_point::value_type invalid_code_point_value = invalid_code_point.get_value();

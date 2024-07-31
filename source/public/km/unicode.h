@@ -237,6 +237,12 @@ private:
 template<encoding Encoding>
 constexpr std::size_t code_unit_size() noexcept;
 
+template<encoding Encoding>
+constexpr std::size_t max_code_units_per_code_point() noexcept;
+
+template<encoding Encoding>
+constexpr std::size_t max_bytes_per_code_point() noexcept;
+
 //! @brief Read a code point from an encoded string.
 //! @param t_begin The beginning of the string.
 //! @param t_end The end of the string.
@@ -244,6 +250,8 @@ constexpr std::size_t code_unit_size() noexcept;
 //! @return A pointer to the next unparsed byte if a code point was read (either valid or invalid); t_begin otherwise.
 template<encoding Encoding>
 std::byte const* read_code_point(std::byte const* t_begin, std::byte const* t_end, code_point& t_code_point) noexcept;
+
+using read_code_point_function_type = std::byte const* (*)(std::byte const*, std::byte const*, code_point&) noexcept;
 
 //! @brief Write a code point into an encoded string.
 //! @param t_begin The beginning of the string.
@@ -254,6 +262,8 @@ std::byte const* read_code_point(std::byte const* t_begin, std::byte const* t_en
 template<encoding Encoding>
 std::byte* write_code_point(std::byte* t_begin, std::byte* t_end, code_point t_code_point, bool& t_error) noexcept;
 
+using write_code_point_function_type = std::byte* (*)(std::byte*, std::byte*, code_point, bool&) noexcept;
+
 //! @brief Count the amount of sequentially valid code points in an encoded Unicode string.
 //! The counting stops when the end of the string is reached or an invalid code point is found.
 //! @tparam Encoding The string's encoding.
@@ -263,6 +273,8 @@ std::byte* write_code_point(std::byte* t_begin, std::byte* t_end, code_point t_c
 template<encoding Encoding>
 std::size_t count_code_points(std::byte const* t_begin, std::byte const* t_end) noexcept;
 
+using count_code_points_function_type = std::size_t (*)(std::byte const*, std::byte const*) noexcept;
+
 //! @brief Count the amount of code units that an encoded Unicode string would contain if converted to a different encoding.
 //! @tparam SourceEncoding The string's encoding.
 //! @tparam DestinationEncoding The destination encoding.
@@ -271,6 +283,8 @@ std::size_t count_code_points(std::byte const* t_begin, std::byte const* t_end) 
 //! @return The amount of code units corresponding to the valid prefix of the input Unicode string (the sub-sequence containing only valid code points, starting from the beginning).
 template<encoding SourceEncoding, encoding DestinationEncoding>
 std::size_t count_code_units(std::byte const* t_source_begin, std::byte const* t_source_end) noexcept;
+
+using count_code_units_function_type = std::size_t (*)(std::byte const*, std::byte const*) noexcept;
 
 //! @brief Convert an encoded Unicode string to a different encoding.
 //! This function attemps to convert as many code points as possible; it's possible that it doesn't consume all the code points in the source string, or that the destination string is not filled after the conversion.
@@ -283,6 +297,8 @@ std::size_t count_code_units(std::byte const* t_source_begin, std::byte const* t
 //! @return true if the conversion completed without errors (no invalid code points read, and all the code points have been inserted successfully); false otherwise.
 template<encoding SourceEncoding, encoding DestinationEncoding>
 bool convert(std::byte const*& t_source_begin, std::byte const* t_source_end, std::byte*& t_destination_begin, std::byte* t_destination_end) noexcept;
+
+using convert_function_type = bool (*)(std::byte const*&, std::byte const*, std::byte*&, std::byte*) noexcept;
 
 inline namespace literals
 {

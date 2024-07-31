@@ -72,6 +72,9 @@ public:
 	static constexpr std::size_t code_unit_size{ div_ceil(16, CHAR_BIT) };
 	static_assert(code_unit_size == 2u, "ucs2_functions assumes that an UCS-2 code unit fits 2 bytes.");
 
+	//! \brief Maximum number of code points required to encode any supported code point.
+	static constexpr std::size_t max_code_units_per_code_point{ 1 };
+
 	//! @brief Compute the amount of code units needed to encode a code point.
 	//! @param t_value The code point value to encode.
 	//! @return The amount of code units needed; 0 if the code point cannot be encoded.

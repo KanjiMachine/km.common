@@ -63,6 +63,9 @@ public:
 	static constexpr std::size_t code_unit_size{ div_ceil(8, CHAR_BIT) };
 	static_assert(code_unit_size == 1u, "utf8_functions assumes that an UTF-8 code unit fits 1 byte.");
 
+	//! \brief Maximum number of code points required to encode any supported code point.
+	static constexpr std::size_t max_code_units_per_code_point{ 4 };
+
 	//! @brief Compute the amount of code units needed to encode a code point.
 	//! @param t_value The code point value to encode.
 	//! @return The amount of code units needed; 0 if the code point cannot be encoded.
