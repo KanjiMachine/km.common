@@ -1,7 +1,7 @@
 //!
-//! @file   km/hashing/sha1.inl
-//! @author KanjiMachine
-//! @brief  Secure Hashing Algorithm, version 1.
+//! \file   km/hashing/sha1.inl
+//! \author KanjiMachine
+//! \brief  Secure Hashing Algorithm, version 1.
 //!
 
 #pragma once
@@ -11,6 +11,7 @@
 #include "../constexpr_utils.h"
 #include "../endian.h"
 #include "../math_utils.h"
+#include "../number_utils.h"
 
 namespace km::hashing
 {
@@ -62,7 +63,7 @@ inline void sha1::process_current_block() noexcept
 	// The first 16 integers are obtained by reinterpreting the block as an array of big-endian integers.
 	for (i = 0; i < 16; ++i)
 	{
-		byte_array_to_number(m_block + (4 * i), w[i], endian::big);
+		bytes_to_number<endian::big>(w[i], m_block + (4 * i), m_block + sizeof(m_block));
 	}
 	for (; i < 80; ++i)
 	{
@@ -132,7 +133,7 @@ inline sha1::digest_type sha1::finalize() noexcept
 	}
 
 	// Put the total length (in bits) at the end of the last block.
-	number_to_byte_array(m_length * CHAR_BIT, m_block + threshold, endian::big);
+	number_to_bytes<endian::big>(m_length * CHAR_BIT, m_block + threshold, m_block + sizeof(m_block));
 
 	// process the last block.
 	process_current_block();
@@ -142,7 +143,11 @@ inline sha1::digest_type sha1::finalize() noexcept
 	std::size_t offset = 0;
 	for (std::size_t i = 0; i < array_size(m_h); ++i)
 	{
-		number_to_byte_array(m_h[i], reinterpret_cast<std::byte*>(result.data) + offset, endian::big);
+		number_to_bytes<endian::big>(
+			m_h[i],
+			reinterpret_cast<std::byte*>(result.data) + offset,
+			reinterpret_cast<std::byte*>(result.data + array_size(result.data))
+		);
 		offset += sizeof(std::uint32_t);
 	}
 	return result;

@@ -1,7 +1,7 @@
 //!
-//! @file   km/format_string.inl
-//! @author KanjiMachine
-//! @brief  String formatting functions.
+//! \file   km/format_string.inl
+//! \author KanjiMachine
+//! \brief  String formatting functions.
 //!
 
 #pragma once
@@ -18,7 +18,7 @@ inline std::string format_string(char const* t_format_string, ...)
 {
 	std::va_list args;
 	va_start(args, t_format_string);
-	std::string const result = vformat_string(t_format_string, args);
+	std::string result = vformat_string(t_format_string, args);
 	va_end(args);
 	return result;
 }

@@ -1,7 +1,7 @@
 //!
-//! @file   km/command_line/positional_argument.inl
-//! @author KanjiMachine
-//! @brief  Command line positional argument.
+//! \file   km/command_line/positional_argument.inl
+//! \author KanjiMachine
+//! \brief  Command line positional argument.
 //!
 
 #pragma once

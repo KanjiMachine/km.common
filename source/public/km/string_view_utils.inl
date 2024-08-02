@@ -1,7 +1,7 @@
 //!
-//! @file   km/string_view_utils.inl
-//! @author KanjiMachine
-//! @brief  Utility functions for inter-operation with STL strings and string literals.
+//! \file   km/string_view_utils.inl
+//! \author KanjiMachine
+//! \brief  Utility functions for inter-operation with STL strings and string literals.
 //!
 
 #pragma once
@@ -71,13 +71,17 @@ std::basic_ostream<T, Traits>& operator<<(std::basic_ostream<T, Traits>& t_strea
 }
 
 template<typename T>
-constexpr basic_string_view<T, std::char_traits<std::remove_const_t<T>>> to_string_view(T* t_string) noexcept
+constexpr basic_string_view<T> to_string_view(T* t_string) noexcept
 {
-	return { t_string, t_string ? strlen(t_string) : 0 };
+	if (t_string)
+	{
+		return { t_string, strlen(t_string) };
+	}
+	return {};
 }
 
 template<typename T>
-constexpr basic_string_view<T const, std::char_traits<std::remove_const_t<T>>> to_const_string_view(T const* t_string) noexcept
+constexpr basic_string_view<T const> to_const_string_view(T const* t_string) noexcept
 {
 	return to_string_view(t_string);
 }

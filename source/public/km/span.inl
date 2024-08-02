@@ -1,7 +1,7 @@
 //!
-//! @file   km/span.h
-//! @author KanjiMachine
-//! @brief  Replacement for C++20 std::span.
+//! \file   km/span.h
+//! \author KanjiMachine
+//! \brief  Replacement for C++20 std::span.
 //!
 
 #pragma once
@@ -136,7 +136,7 @@ constexpr span_iterator<T> span_iterator<T>::operator--(int) noexcept
 }
 
 template<typename T>
-template<typename U, typename>
+template<typename U, std::enable_if_t<!std::is_same_v<T, U>&& std::is_same_v<T const, U>>*>
 constexpr span_iterator<T>::operator span_iterator<U>() const noexcept
 {
 	return { m_current, m_end };
@@ -279,7 +279,7 @@ constexpr typename span<T>::reference span<T>::operator[](std::size_t t_index) c
 }
 
 template<typename T>
-template<typename U, typename>
+template<typename U, std::enable_if_t<!std::is_same_v<T, U>&& std::is_same_v<T const, U>>*>
 constexpr span<T>::operator span<U>() const noexcept
 {
 	return { m_begin, m_size };

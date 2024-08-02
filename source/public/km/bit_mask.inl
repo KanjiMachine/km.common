@@ -1,7 +1,7 @@
 //!
-//! @file   km/bit_mask.inl
-//! @author KanjiMachine
-//! @brief  Bit mask template class.
+//! \file   km/bit_mask.inl
+//! \author KanjiMachine
+//! \brief  Bit mask template class.
 //!
 
 #pragma once
@@ -12,18 +12,19 @@
 #include <utility>
 
 #include "constexpr_utils.h"
+#include "macro_utils.h"
 
 #define KM_DEFINE_BIT_MASK_TYPE_(T_BIT_MASK_TYPE, T_ENUM_TYPE, T_FRIEND_DECL) \
-	using T_BIT_MASK_TYPE = ::km::bit_mask<T_ENUM_TYPE>; \
-	T_FRIEND_DECL constexpr T_BIT_MASK_TYPE operator&(T_ENUM_TYPE t_left, T_ENUM_TYPE t_right) noexcept { return T_BIT_MASK_TYPE{ t_left } & T_BIT_MASK_TYPE{ t_right }; } \
-	T_FRIEND_DECL constexpr T_BIT_MASK_TYPE operator&(T_ENUM_TYPE t_left, T_BIT_MASK_TYPE t_right) noexcept { return T_BIT_MASK_TYPE{ t_left } & t_right; } \
-	T_FRIEND_DECL constexpr T_BIT_MASK_TYPE operator|(T_ENUM_TYPE t_left, T_ENUM_TYPE t_right) noexcept { return T_BIT_MASK_TYPE{ t_left } | T_BIT_MASK_TYPE{ t_right }; } \
-	T_FRIEND_DECL constexpr T_BIT_MASK_TYPE operator|(T_ENUM_TYPE t_left, T_BIT_MASK_TYPE t_right) noexcept { return T_BIT_MASK_TYPE{ t_left } | t_right; } \
-	T_FRIEND_DECL constexpr T_BIT_MASK_TYPE operator^(T_ENUM_TYPE t_left, T_ENUM_TYPE t_right) noexcept { return T_BIT_MASK_TYPE{ t_left } ^ T_BIT_MASK_TYPE{ t_right }; } \
-	T_FRIEND_DECL constexpr T_BIT_MASK_TYPE operator^(T_ENUM_TYPE t_left, T_BIT_MASK_TYPE t_right) noexcept { return T_BIT_MASK_TYPE{ t_left } ^ t_right; } \
-	T_FRIEND_DECL constexpr T_BIT_MASK_TYPE operator*(T_ENUM_TYPE t_value, bool t_enable) noexcept { return t_enable ? T_BIT_MASK_TYPE{ t_value } : T_BIT_MASK_TYPE{}; } \
-	T_FRIEND_DECL constexpr T_BIT_MASK_TYPE operator*(bool t_enable, T_ENUM_TYPE t_value) noexcept { return T_BIT_MASK_TYPE{ t_value } * t_enable; } \
-	T_FRIEND_DECL constexpr T_BIT_MASK_TYPE operator~(T_ENUM_TYPE t_value) noexcept { return ~T_BIT_MASK_TYPE{ t_value }; }
+	using T_BIT_MASK_TYPE = ::km::bit_mask<KM_UNPACK T_ENUM_TYPE>; \
+	T_FRIEND_DECL constexpr T_BIT_MASK_TYPE operator&(KM_UNPACK T_ENUM_TYPE t_left, KM_UNPACK T_ENUM_TYPE t_right) noexcept { return T_BIT_MASK_TYPE{ t_left } & T_BIT_MASK_TYPE{ t_right }; } \
+	T_FRIEND_DECL constexpr T_BIT_MASK_TYPE operator&(KM_UNPACK T_ENUM_TYPE t_left, T_BIT_MASK_TYPE t_right) noexcept { return T_BIT_MASK_TYPE{ t_left } & t_right; } \
+	T_FRIEND_DECL constexpr T_BIT_MASK_TYPE operator|(KM_UNPACK T_ENUM_TYPE t_left, KM_UNPACK T_ENUM_TYPE t_right) noexcept { return T_BIT_MASK_TYPE{ t_left } | T_BIT_MASK_TYPE{ t_right }; } \
+	T_FRIEND_DECL constexpr T_BIT_MASK_TYPE operator|(KM_UNPACK T_ENUM_TYPE t_left, T_BIT_MASK_TYPE t_right) noexcept { return T_BIT_MASK_TYPE{ t_left } | t_right; } \
+	T_FRIEND_DECL constexpr T_BIT_MASK_TYPE operator^(KM_UNPACK T_ENUM_TYPE t_left, KM_UNPACK T_ENUM_TYPE t_right) noexcept { return T_BIT_MASK_TYPE{ t_left } ^ T_BIT_MASK_TYPE{ t_right }; } \
+	T_FRIEND_DECL constexpr T_BIT_MASK_TYPE operator^(KM_UNPACK T_ENUM_TYPE t_left, T_BIT_MASK_TYPE t_right) noexcept { return T_BIT_MASK_TYPE{ t_left } ^ t_right; } \
+	T_FRIEND_DECL constexpr T_BIT_MASK_TYPE operator*(KM_UNPACK T_ENUM_TYPE t_value, bool t_enable) noexcept { return t_enable ? T_BIT_MASK_TYPE{ t_value } : T_BIT_MASK_TYPE{}; } \
+	T_FRIEND_DECL constexpr T_BIT_MASK_TYPE operator*(bool t_enable, KM_UNPACK T_ENUM_TYPE t_value) noexcept { return T_BIT_MASK_TYPE{ t_value } * t_enable; } \
+	T_FRIEND_DECL constexpr T_BIT_MASK_TYPE operator~(KM_UNPACK T_ENUM_TYPE t_value) noexcept { return ~T_BIT_MASK_TYPE{ t_value }; }
 
 namespace km
 {
@@ -104,7 +105,7 @@ void bit_mask<Enum>::swap(bit_mask& t_value) noexcept
 }
 
 template<typename Enum>
-template<typename Hash, typename>
+template<typename Hash, std::enable_if_t<hashing::traits::is_hash_v<Hash>>*>
 void bit_mask<Enum>::hash(Hash& t_hash) const noexcept
 {
 	hashing::process(t_hash, hashing::object, m_value);

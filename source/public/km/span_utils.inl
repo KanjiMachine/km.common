@@ -1,7 +1,7 @@
 //!
-//! @file   km/span_utils.inl
-//! @author KanjiMachine
-//! @brief  Utility functions for inter-operation with STL containers.
+//! \file   km/span_utils.inl
+//! \author KanjiMachine
+//! \brief  Utility functions for inter-operation with STL containers.
 //!
 
 #pragma once

@@ -1,7 +1,7 @@
 //!
-//! @file   km/unicode/ucs2.inl
-//! @author KanjiMachine
-//! @brief  Implementation details for Unicode utilities - UCS-2.
+//! \file   km/unicode/ucs2.inl
+//! \author KanjiMachine
+//! \brief  Implementation details for Unicode utilities - UCS-2.
 //!
 
 #pragma once
@@ -18,21 +18,21 @@
 namespace km::unicode::detail_unicode
 {
 
-//! @brief Namespace class providing functions for UCS-2 encoded strings.
+//! \brief Namespace class providing functions for UCS-2 encoded strings.
 template<bool IsLittleEndian>
 class ucs2_functions
 {
-	//! @brief Integral type for manipulation of UCS-2 code units.
+	//! \brief Integral type for manipulation of UCS-2 code units.
 	using code_unit_type = std::uint_fast16_t;
 
-	//! @brief The maximum code point value that can be encoded in UCS-2.
-	//! UCS-2 supports only code points belonging to the Basic Multilingual Plane (BMP).
+	//! \brief The maximum code point value that can be encoded in UCS-2.
+	//! \note UCS-2 supports only code points belonging to the Basic Multilingual Plane (BMP).
 	static constexpr code_point::value_type max_value = code_point::value_type{ 0xFFFF };
 
-	//! @brief Read a code unit from a byte buffer.
-	//! Precondition: The input buffer is big enough to contain a code unit.
-	//! @param t_data The byte buffer.
-	//! @return The code unit.
+	//! \brief Read a code unit from a byte buffer.
+	//! \note Precondition: The input buffer is big enough to contain a code unit.
+	//! \param t_data The byte buffer.
+	//! \return The code unit.
 	static code_unit_type read_code_unit(std::byte const* t_data) noexcept
 	{
 		if constexpr (IsLittleEndian)
@@ -49,10 +49,10 @@ class ucs2_functions
 		}
 	}
 
-	//! @brief Write a code unit into a byte buffer.
-	//! Precondition: The input buffer is big enough to contain a code unit.
-	//! @param t_data The byte buffer.
-	//! @param t_code_unit The code unit.
+	//! \brief Write a code unit into a byte buffer.
+	//! \note Precondition: The input buffer is big enough to contain a code unit.
+	//! \param t_data The byte buffer.
+	//! \param t_code_unit The code unit.
 	static void write_code_unit(std::byte* t_data, code_unit_type t_code_unit) noexcept
 	{
 		if constexpr (IsLittleEndian)
@@ -68,16 +68,16 @@ class ucs2_functions
 	}
 
 public:
-	//! @brief Size of a code unit, in bytes.
+	//! \brief Size of a code unit, in bytes.
 	static constexpr std::size_t code_unit_size{ div_ceil(16, CHAR_BIT) };
 	static_assert(code_unit_size == 2u, "ucs2_functions assumes that an UCS-2 code unit fits 2 bytes.");
 
 	//! \brief Maximum number of code points required to encode any supported code point.
 	static constexpr std::size_t max_code_units_per_code_point{ 1 };
 
-	//! @brief Compute the amount of code units needed to encode a code point.
-	//! @param t_value The code point value to encode.
-	//! @return The amount of code units needed; 0 if the code point cannot be encoded.
+	//! \brief Compute the amount of code units needed to encode a code point.
+	//! \param t_value The code point value to encode.
+	//! \return The amount of code units needed; 0 if the code point cannot be encoded.
 	static std::size_t code_units(code_point::value_type t_value) noexcept
 	{
 		if (t_value <= max_value)
@@ -90,11 +90,11 @@ public:
 		}
 	}
 
-	//! @brief Read a code point from a byte buffer.
-	//! @param t_begin The beginning of the byte buffer.
-	//! @param t_end The end of the byte buffer.
-	//! @param t_code_point Output parameter to be filled with the code point read (it can be invalid).
-	//! @return A pointer to the next unparsed byte if a code point was read (either valid or invalid); t_begin otherwise.
+	//! \brief Read a code point from a byte buffer.
+	//! \param t_begin The beginning of the byte buffer.
+	//! \param t_end The end of the byte buffer.
+	//! \param t_code_point Output parameter to be filled with the code point read (it can be invalid).
+	//! \return A pointer to the next unparsed byte if a code point was read (either valid or invalid); t_begin otherwise.
 	static std::byte const* read(std::byte const* t_begin, std::byte const* t_end, code_point::value_type& t_code_point) noexcept
 	{
 		if ((t_begin + code_unit_size) <= t_end)
@@ -105,12 +105,12 @@ public:
 		return t_begin;
 	}
 
-	//! @brief Write a code point to a byte buffer.
-	//! @param t_begin The beginning of the byte buffer.
-	//! @param t_end The end of the byte buffer.
-	//! @param t_code_point The code point value to write.
-	//! @param t_error Output parameter set to true if the code point cannot be encoded.
-	//! @return A pointer past the last byte written if the code point was written successfully; t_begin otherwise (either buffer too small or code point cannot be encoded).
+	//! \brief Write a code point to a byte buffer.
+	//! \param t_begin The beginning of the byte buffer.
+	//! \param t_end The end of the byte buffer.
+	//! \param t_code_point The code point value to write.
+	//! \param t_error Output parameter set to true if the code point cannot be encoded.
+	//! \return A pointer past the last byte written if the code point was written successfully; t_begin otherwise (either buffer too small or code point cannot be encoded).
 	static std::byte* write(std::byte* t_begin, std::byte* t_end, code_point::value_type t_code_point, bool& t_error) noexcept
 	{
 		if (t_code_point <= max_value)

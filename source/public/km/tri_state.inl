@@ -1,7 +1,7 @@
 //!
-//! @file   km/tri_state.inl
-//! @author KanjiMachine
-//! @brief  3-value logic type.
+//! \file   km/tri_state.inl
+//! \author KanjiMachine
+//! \brief  3-value logic type.
 //!
 
 #pragma once
@@ -72,39 +72,37 @@ constexpr bool is_not_undetermined(tri_state t_value) noexcept
 
 #if !KM_COMMON_DISABLE_COMPILE_TIME_TESTS
 
-// Compile-time tests for the tri_state API.
-
-// is_false
+// is_false()
 static_assert(is_false(tri_state::false_value), "km::is_false() is not correct.");
 static_assert(!is_false(tri_state::true_value), "km::is_false() is not correct.");
 static_assert(!is_false(tri_state::undetermined_value), "km::is_false() is not correct.");
 
-// is_not_false
+// is_not_false()
 static_assert(!is_not_false(tri_state::false_value), "km::is_not_false() is not correct.");
 static_assert(is_not_false(tri_state::true_value), "km::is_not_false() is not correct.");
 static_assert(is_not_false(tri_state::undetermined_value), "km::is_not_false() is not correct.");
 
-// is_true
+// is_true()
 static_assert(!is_true(tri_state::false_value), "km::is_true() is not correct.");
 static_assert(is_true(tri_state::true_value), "km::is_true() is not correct.");
 static_assert(!is_true(tri_state::undetermined_value), "km::is_true() is not correct.");
 
-// is_not_true
+// is_not_true()
 static_assert(is_not_true(tri_state::false_value), "km::is_not_true() is not correct.");
 static_assert(!is_not_true(tri_state::true_value), "km::is_not_true() is not correct.");
 static_assert(is_not_true(tri_state::undetermined_value), "km::is_not_true() is not correct.");
 
-// is_undetermined
+// is_undetermined()
 static_assert(!is_undetermined(tri_state::false_value), "km::is_undetermined() is not correct.");
 static_assert(!is_undetermined(tri_state::true_value), "km::is_undetermined() is not correct.");
 static_assert(is_undetermined(tri_state::undetermined_value), "km::is_undetermined() is not correct.");
 
-// is_not_undetermined
+// is_not_undetermined()
 static_assert(is_not_undetermined(tri_state::false_value), "km::is_not_undetermined() is not correct.");
 static_assert(is_not_undetermined(tri_state::true_value), "km::is_not_undetermined() is not correct.");
 static_assert(!is_not_undetermined(tri_state::undetermined_value), "km::is_not_undetermined() is not correct.");
 
-// to_tri_state
+// to_tri_state()
 static_assert(is_false(to_tri_state(false)), "km::to_tri_state() is not correct.");
 static_assert(is_true(to_tri_state(true)), "km::to_tri_state() is not correct.");
 

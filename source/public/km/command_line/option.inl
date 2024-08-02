@@ -1,7 +1,7 @@
 //!
-//! @file   km/command_line/option.inl
-//! @author KanjiMachine
-//! @brief  Command line option.
+//! \file   km/command_line/option.inl
+//! \author KanjiMachine
+//! \brief  Command line option.
 //!
 
 #pragma once

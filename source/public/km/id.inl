@@ -1,7 +1,7 @@
 //!
-//! @file   km/id.inl
-//! @author KanjiMachine
-//! @brief  identifier template class.
+//! \file   km/id.inl
+//! \author KanjiMachine
+//! \brief  identifier template class.
 //!
 
 #pragma once
@@ -60,7 +60,7 @@ void id<TagType, TagValue, ValueType, InvalidValue>::swap(id& t_other) noexcept
 }
 
 template<typename TagType, TagType TagValue, typename ValueType, ValueType InvalidValue>
-template<typename Hash, typename>
+template<typename Hash, std::enable_if_t<hashing::traits::is_hash_v<Hash>>*>
 void id<TagType, TagValue, ValueType, InvalidValue>::hash(Hash& t_hash) const noexcept
 {
 	hashing::process(t_hash, hashing::object, m_value);

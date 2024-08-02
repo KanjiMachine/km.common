@@ -1,7 +1,7 @@
 //!
-//! @file   km/class_utils.h
-//! @author KanjiMachine
-//! @brief  Class definition utilities.
+//! \file   km/class_utils.h
+//! \author KanjiMachine
+//! \brief  Class definition utilities.
 //!
 
 #pragma once
@@ -9,8 +9,8 @@
 namespace km
 {
 
-//! @brief Utility base class that inhibits copy semantics.
-//! A class that needs to be non-copyable can inherit (private) from this class.
+//! \brief Utility base class that inhibits copy semantics.
+//! \details A class that needs to be non-copyable can inherit (private) from this class.
 class no_copy
 {
 protected:
@@ -23,8 +23,8 @@ protected:
 	no_copy& operator=(no_copy&&) noexcept = default;
 };
 
-//! @brief Utility base class that inhibits move semantics.
-//! A class that needs to be non-movable can inherit (private) from this class.
+//! \brief Utility base class that inhibits move semantics.
+//! \details A class that needs to be non-movable can inherit (private) from this class.
 class no_move
 {
 protected:
@@ -37,8 +37,8 @@ protected:
 	no_move& operator=(no_move&&) noexcept = delete;
 };
 
-//! @brief Utility base class that inhibits copy and move semantics.
-//! A class that needs to be non-copyable and non-movable can inherit (private) from this class.
+//! \brief Utility base class that inhibits copy and move semantics.
+//! \details A class that needs to be non-copyable and non-movable can inherit (private) from this class.
 class no_copy_no_move
 {
 protected:
@@ -51,8 +51,8 @@ protected:
 	no_copy_no_move& operator=(no_copy_no_move&&) noexcept = delete;
 };
 
-//! @brief Utility base class that defines the inheriting class as a namespace class.
-//! Namespace classes are non-instantiable classes that are functionally similar to namespaces, although they're not exactly equivalent.
+//! \brief Utility base class that defines the inheriting class as a namespace class.
+//! \details Namespace classes are non-instantiable classes that are functionally similar to namespaces, although they're not exactly equivalent.
 //! Namespace classes can only have static member functions, static member variables, nested types and typedef/using declarations.
 class namespace_class
 {

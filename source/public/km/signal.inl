@@ -1,7 +1,7 @@
 //!
-//! @file   km/signal.inl
-//! @author KanjiMachine
-//! @brief  Synchronous, one-to-many and self-contained notification mechanism.
+//! \file   km/signal.inl
+//! \author KanjiMachine
+//! \brief  Synchronous, one-to-many and self-contained notification mechanism.
 //!
 
 #pragma once
@@ -21,8 +21,8 @@ namespace km
 namespace detail_signal
 {
 
-//! @brief Interface for signal handler functionoids.
-//! @tparam ...Args The signal's arguments types.
+//! \brief Interface for signal handler functionoids.
+//! \tparam ...Args The signal's arguments types.
 template<typename ...Args>
 class handler
 {
@@ -32,10 +32,10 @@ public:
 	virtual void execute(Args... t_args) = 0;
 };
 
-//! @brief Signal handler functionoid based on a generic callable.
-//! The callable is stored inside the object.
-//! @tparam Callable Type of the callable being wrapped.
-//! @tparam ...Args The signal's arguments types.
+//! \brief Signal handler functionoid based on a generic callable.
+//! \details The callable is stored inside the object.
+//! \tparam Callable Type of the callable being wrapped.
+//! \tparam ...Args The signal's arguments types.
 template<typename Callable, typename ...Args>
 class callable_handler : public handler<Args...>
 {
@@ -56,10 +56,10 @@ private:
 	Callable m_callable;
 };
 
-//! @brief Signal handler functionoid based on a generic callable.
-//! A reference to the callable is stored inside the object.
-//! @tparam Callable Type of the callable being wrapped.
-//! @tparam ...Args The signal's arguments types.
+//! \brief Signal handler functionoid based on a generic callable.
+//! \details A reference to the callable is stored inside the object.
+//! \tparam Callable Type of the callable being wrapped.
+//! \tparam ...Args The signal's arguments types.
 template<typename Callable, typename ...Args>
 class callable_ref_handler : public handler<Args...>
 {
@@ -80,10 +80,10 @@ private:
 	Callable& m_callable;
 };
 
-//! @brief Signal handler functionoid based on a member function and an object.
-//! A reference to the object is stored inside the object, together with the member function to invoke.
-//! @tparam Object Type of the object being wrapped.
-//! @tparam ...Args The signal's arguments types.
+//! \brief Signal handler functionoid based on a member function and an object.
+//! \details A reference to the object is stored inside the object, together with the member function to invoke.
+//! \tparam Object Type of the object being wrapped.
+//! \tparam ...Args The signal's arguments types.
 template<typename Object, typename ...Args>
 class object_member_handler : public handler<Args...>
 {
@@ -111,19 +111,19 @@ private:
 
 }
 
-//! @brief Struct describing a connection to this signal.
+//! \brief Struct describing a connection to this signal.
 template<typename ...Args>
 struct signal<Args...>::connection_info
 {
 	using handler_type = detail_signal::handler<Args...>;
 
-	//! @brief The connection's ID.
+	//! \brief The connection's ID.
 	signal_connection id;
 
-	//! @brief The object associated to the connection.
+	//! \brief The object associated to the connection.
 	void const* object;
 
-	//! @brief The handler functionoid.
+	//! \brief The handler functionoid.
 	std::unique_ptr<handler_type> handler;
 };
 
@@ -142,7 +142,7 @@ template<typename ...Args>
 signal<Args...>::~signal() = default;
 
 template<typename ...Args>
-template<typename Callable, typename>
+template<typename Callable, std::enable_if_t<std::is_invocable_v<Callable, Args...>>*>
 signal_connection signal<Args...>::connect(Callable&& t_callable)
 {
 	if constexpr (std::is_lvalue_reference_v<Callable&&>)
@@ -156,7 +156,7 @@ signal_connection signal<Args...>::connect(Callable&& t_callable)
 }
 
 template<typename ...Args>
-template<typename Object, typename Callable, typename>
+template<typename Object, typename Callable, std::enable_if_t<std::is_invocable_v<Callable, Args...>>*>
 signal_connection signal<Args...>::connect(Object& t_object, Callable&& t_callable)
 {
 	if constexpr (std::is_lvalue_reference_v<Callable&&>)
@@ -295,7 +295,7 @@ void signal<Args...>::disable() noexcept
 }
 
 template<typename ...Args>
-template<typename ...ActualArgs, typename>
+template<typename ...ActualArgs, std::enable_if_t<std::is_invocable_v<void(Args...), ActualArgs...>>*>
 void signal<Args...>::operator()(ActualArgs&& ...t_args)
 {
 	// Prevent the signal from being triggered recursively.

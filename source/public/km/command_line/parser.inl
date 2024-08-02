@@ -1,7 +1,7 @@
 //!
-//! @file   km/command_line/parser.inl
-//! @author KanjiMachine
-//! @brief  helper for parsing command line arguments.
+//! \file   km/command_line/parser.inl
+//! \author KanjiMachine
+//! \brief  helper for parsing command line arguments.
 //!
 
 #pragma once
@@ -26,24 +26,24 @@ namespace km::command_line
 namespace detail_parser
 {
 
-//! @brief Data structure passed to argument_handler::handle().
-//! @tparam State The parser's state type.
+//! \brief Data structure passed to argument_handler::handle().
+//! \tparam State The parser's state type.
 template<typename State>
 struct argument_handler_context
 {
-	//! @brief The output parameters.
+	//! \brief The output parameters.
 	State& out;
 
-	//! @brief The stream where to output error messages.
+	//! \brief The stream where to output error messages.
 	std::ostream& error_stream;
 
-	//! @brief Whether the help screen has been requested or not.
-	//! The help handler sets this flag to true when invoked.
+	//! \brief Whether the help screen has been requested or not.
+	//! \details The help handler sets this flag to true when invoked.
 	bool help_requested = false;
 };
 
-//! @brief Interface for argument handlers.
-//! @tparam State The parser's state type.
+//! \brief Interface for argument handlers.
+//! \tparam State The parser's state type.
 template<typename State>
 class argument_handler
 {

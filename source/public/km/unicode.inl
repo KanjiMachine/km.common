@@ -1,7 +1,7 @@
 //!
-//! @file   km/unicode.inl
-//! @author KanjiMachine
-//! @brief  Unicode utilities.
+//! \file   km/unicode.inl
+//! \author KanjiMachine
+//! \brief  Unicode utilities.
 //!
 
 #pragma once
@@ -14,8 +14,8 @@ namespace km::unicode
 namespace detail_unicode
 {
 
-//! @brief Trait class that provides functions for handling data in a specific encoding.
-//! For each encoding, there's a specialization that provides the following public constants and methods:
+//! \brief Trait class that provides functions for handling data in a specific encoding.
+//! \details For each encoding, there's a specialization that provides the following public constants and methods:
 //!
 //!   static constexpr std::size_t code_unit_size;
 //!     The size of a single code unit, in bytes.

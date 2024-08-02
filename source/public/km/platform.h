@@ -1,7 +1,7 @@
 //!
-//! @file   km/platform.h
-//! @author KanjiMachine
-//! @brief  Platform detection header.
+//! \file   km/platform.h
+//! \author KanjiMachine
+//! \brief  Platform detection header.
 //!
 
 #pragma once

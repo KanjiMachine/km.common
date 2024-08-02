@@ -1,7 +1,7 @@
 //!
-//! @file   km/number_utils.inl
-//! @author KanjiMachine
-//! @brief  Utilities for converting numbers to strings or bytes and viceversa.
+//! \file   km/number_utils.inl
+//! \author KanjiMachine
+//! \brief  Utilities for converting numbers to strings or bytes and viceversa.
 //!
 
 #pragma once
@@ -20,7 +20,7 @@
 namespace km
 {
 
-template<typename T, number_to_string_format Format, typename>
+template<typename T, number_to_string_format Format, std::enable_if_t<traits::is_number_type_convertible_to_string_v<T>>*>
 constexpr std::size_t get_number_to_string_minimum_string_length()
 {
 	if constexpr (std::is_floating_point_v<T>)
@@ -85,7 +85,7 @@ constexpr std::size_t get_number_to_string_minimum_string_length()
 	}
 }
 
-template<typename T, typename>
+template<typename T, std::enable_if_t<traits::is_number_type_convertible_to_string_v<T>>*>
 constexpr std::size_t get_string_to_number_minimum_string_length()
 {
 	if constexpr (std::is_floating_point_v<T>)
@@ -105,7 +105,7 @@ constexpr std::size_t get_string_to_number_minimum_string_length()
 	}
 }
 
-template<number_to_string_format Format, typename T, typename>
+template<number_to_string_format Format, typename T, std::enable_if_t<traits::is_number_type_convertible_to_string_v<T>>*>
 char* number_to_string(T t_value, char* t_out, char* t_end)
 {
 	if constexpr (std::is_floating_point_v<T>)
@@ -251,7 +251,7 @@ char* number_to_string(T t_value, char* t_out, char* t_end)
 	}
 }
 
-template<typename T, typename>
+template<typename T, std::enable_if_t<traits::is_number_type_convertible_to_string_v<T>>*>
 char const* string_to_number(T& t_value, char const* t_in, char const* t_end)
 {
 	if constexpr (std::is_floating_point_v<T>)
@@ -511,7 +511,7 @@ std::byte const* _bytes_to_number(T& t_value, std::byte const* t_in, std::byte c
 
 }
 
-template<typename T, typename>
+template<typename T, std::enable_if_t<traits::is_number_type_convertible_to_bytes_v<T>>*>
 constexpr std::size_t get_number_bytes_length() noexcept
 {
 	if constexpr (std::is_integral_v<T>)
@@ -524,14 +524,14 @@ constexpr std::size_t get_number_bytes_length() noexcept
 	}
 }
 
-template<endian Endian, typename T, typename>
+template<endian Endian, typename T, std::enable_if_t<traits::is_number_type_convertible_to_bytes_v<T>>*>
 std::byte* number_to_bytes(T t_value, std::byte* t_out, std::byte* t_end) noexcept
 {
 	static_assert((endian::native == endian::little) || (endian::native == endian::big) || traits::static_error_v<T>, "Native endian-ness must be either 'little' or 'big'. Other values are not supported.");
 	return detail_number_utils::_number_to_bytes<Endian != endian::native>(t_value, t_out, t_end);
 }
 
-template<typename T, typename>
+template<typename T, std::enable_if_t<traits::is_number_type_convertible_to_bytes_v<T>>*>
 std::byte* number_to_bytes(T t_value, std::byte* t_out, std::byte* t_end, endian t_endian) noexcept
 {
 	static_assert((endian::native == endian::little) || (endian::native == endian::big) || traits::static_error_v<T>, "Native endian-ness must be either 'little' or 'big'. Other values are not supported.");
@@ -545,14 +545,14 @@ std::byte* number_to_bytes(T t_value, std::byte* t_out, std::byte* t_end, endian
 	}
 }
 
-template<endian Endian, typename T, typename>
+template<endian Endian, typename T, std::enable_if_t<traits::is_number_type_convertible_to_bytes_v<T>>*>
 std::byte const* bytes_to_number(T& t_value, std::byte const* t_in, std::byte const* t_end) noexcept
 {
 	static_assert((endian::native == endian::little) || (endian::native == endian::big) || traits::static_error_v<T>, "Native endian-ness must be either 'little' or 'big'. Other values are not supported.");
 	return detail_number_utils::_bytes_to_number<Endian != endian::native>(t_value, t_in, t_end);
 }
 
-template<typename T, typename>
+template<typename T, std::enable_if_t<traits::is_number_type_convertible_to_bytes_v<T>>*>
 std::byte const* bytes_to_number(T& t_value, std::byte const* t_in, std::byte const* t_end, endian t_endian) noexcept
 {
 	static_assert((endian::native == endian::little) || (endian::native == endian::big) || traits::static_error_v<T>, "Native endian-ness must be either 'little' or 'big'. Other values are not supported.");

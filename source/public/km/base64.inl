@@ -1,7 +1,7 @@
 //!
-//! @file   km/base64.inl
-//! @author KanjiMachine
-//! @brief  Base64 conversion functions.
+//! \file   km/base64.inl
+//! \author KanjiMachine
+//! \brief  Base64 conversion functions.
 //!
 
 #pragma once

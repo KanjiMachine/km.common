@@ -1,7 +1,7 @@
 //!
-//! @file   km/traits.h
-//! @author KanjiMachine
-//! @brief  An extension of STL header <type_traits>.
+//! \file   km/traits.h
+//! \author KanjiMachine
+//! \brief  An extension of STL header <type_traits>.
 //!
 
 #pragma once
@@ -17,31 +17,31 @@
 namespace km::traits
 {
 
-//! @brief Compile-time constant that can be used as condition for a static_assert() inside a template to explicitly state that the check should always fail if the containing code path is instantiated.
-//! Any template type parameter from the enclosing template can be used.
+//! \brief Compile-time constant that can be used as condition for a static_assert() inside a template to explicitly state that the check should always fail if the containing code path is instantiated.
+//! \details Any template type parameter from the enclosing template can be used.
 template<typename>
 constexpr bool static_error_v = false;
 
-//! @brief Replacement of std::type_identity (C++20).
-//! @tparam T The type.
+//! \brief Replacement of std::type_identity (C++20).
+//! \tparam T The type.
 template<typename T>
 struct type_identity
 {
 	using type = T;
 };
 
-//! @brief Replacement of std::type_identity_t (C++20).
-//! @tparam T The type.
+//! \brief Replacement of std::type_identity_t (C++20).
+//! \tparam T The type.
 template<typename T>
 using type_identity_t = typename type_identity<T>::type;
 
-//! @brief Replacement of std::remove_cvref (C++20).
-//! @tparam T The type.
+//! \brief Replacement of std::remove_cvref (C++20).
+//! \tparam T The type.
 template<typename T>
 struct remove_cvref : std::remove_cv<std::remove_reference_t<T>> {};
 
-//! @brief Replacement of std::remove_cvref_t (C++20).
-//! @tparam T The type.
+//! \brief Replacement of std::remove_cvref_t (C++20).
+//! \tparam T The type.
 template<typename T>
 using remove_cvref_t = typename remove_cvref<T>::type;
 
@@ -72,13 +72,15 @@ struct switch_default
 //! \details This trait is the equivalent of std::conditional for switch statements.
 //! If no case statement could be satisfied and there's no default statement, then it fails at compile-time.
 //! Use it like this:
-//!  using my_type = typename switch_type<some_type_to_check,
-//!    switch_case<int, bool>,
-//!    switch_case<bool, float>,
-//!    switch_case<double, my_class>,
-//!    // More switch cases...
-//!    switch_default<void>
-//!  >::type;
+//! \code{.cpp}
+//!   using my_type = typename switch_type<some_type_to_check,
+//!     switch_case<int, bool>,
+//!     switch_case<bool, float>,
+//!     switch_case<double, my_class>,
+//!     // More switch cases...
+//!     switch_default<void>
+//!   >::type;
+//! \endcode
 //! \sa switch_case
 //! \sa switch_default
 //! \sa switch_type_t
@@ -121,13 +123,15 @@ struct switch_type<T, switch_case<FirstCaseType, FirstCaseValue>, OtherCaseState
 //! \details This trait is the equivalent of std::conditional_t for switch statements.
 //! If no case statement could be satisfied and there's no default statement, then it fails at compile-time.
 //! Use it like this:
-//!  using my_type = switch_type_t<some_type_to_check,
-//!    switch_case<int, bool>,
-//!    switch_case<bool, float>,
-//!    switch_case<double, my_class>,
-//!    // More switch cases...
-//!    switch_default<void>
-//!  >;
+//! \code{.cpp}
+//!   using my_type = switch_type_t<some_type_to_check,
+//!     switch_case<int, bool>,
+//!     switch_case<bool, float>,
+//!     switch_case<double, my_class>,
+//!     // More switch cases...
+//!     switch_default<void>
+//!   >;
+//! \endcode
 //! \sa switch_case
 //! \sa switch_default
 //! \sa switch_type
@@ -136,13 +140,13 @@ struct switch_type<T, switch_case<FirstCaseType, FirstCaseValue>, OtherCaseState
 template<typename T, typename ...CaseStatements>
 using switch_type_t = typename switch_type<T, CaseStatements...>::type;
 
-//! @brief Trait class that determines if a type is an unqualified type (without cvr-qualifiers).
-//! @tparam T The type.
+//! \brief Trait class that determines if a type is an unqualified type (without cvr-qualifiers).
+//! \tparam T The type.
 template<typename T>
 struct is_unqualified : std::is_same<T, remove_cvref_t<T>> {};
 
-//! @brief Compile-time constant equal to true iff the type is an unqualified type (without cvr-qualifiers).
-//! @tparam T The type.
+//! \brief Compile-time constant equal to true iff the type is an unqualified type (without cvr-qualifiers).
+//! \tparam T The type.
 template<typename T>
 constexpr bool is_unqualified_v = is_unqualified<T>::value;
 
@@ -218,8 +222,8 @@ struct is_ieee_754_double_extended_precision_type : std::bool_constant<
 template<typename T>
 constexpr bool is_ieee_754_double_extended_precision_type_v = is_ieee_754_double_extended_precision_type<T>::value;
 
-//! @brief Trait class that determines if the type is a char type or not.
-//! @tparam T The type to check.
+//! \brief Trait class that determines if the type is a char type or not.
+//! \tparam T The type to check.
 template<typename T>
 struct is_char_type : std::false_type {};
 
@@ -240,40 +244,49 @@ struct is_char_type<char16_t> : std::true_type {};
 template<>
 struct is_char_type<char32_t> : std::true_type {};
 
-//! @brief Compile-time constant equal to true iff the type is a char type.
-//! @tparam T The type to check.
+template<typename T>
+struct is_char_type<T const> : is_char_type<T> {};
+
+template<typename T>
+struct is_char_type<T volatile> : is_char_type<T> {};
+
+template<typename T>
+struct is_char_type<T const volatile> : is_char_type<T> {};
+
+//! \brief Compile-time constant equal to true iff the type is a char type.
+//! \tparam T The type to check.
 template<typename T>
 constexpr bool is_char_type_v = is_char_type<T>::value;
 
-//! @brief Replacement of std::is_bounded_array (C++20).
-//! @tparam T The type to check.
+//! \brief Replacement of std::is_bounded_array (C++20).
+//! \tparam T The type to check.
 template<typename T>
 struct is_bounded_array : std::false_type {};
 
 template<typename T, std::size_t N>
 struct is_bounded_array<T[N]> : std::true_type {};
 
-//! @brief Replacement of std::is_bounded_array_v (C++20).
-//! @tparam T The type to check.
+//! \brief Replacement of std::is_bounded_array_v (C++20).
+//! \tparam T The type to check.
 template<typename T>
 constexpr bool is_bounded_array_v = is_bounded_array<T>::value;
 
-//! @brief Replacement of std::is_unbounded_array (C++20).
-//! @tparam T The type to check.
+//! \brief Replacement of std::is_unbounded_array (C++20).
+//! \tparam T The type to check.
 template<typename T>
 struct is_unbounded_array : std::false_type {};
 
 template<typename T>
 struct is_unbounded_array<T[]> : std::true_type {};
 
-//! @brief Replacement of std::is_unbounded_array_v (C++20).
-//! @tparam T The type to check.
+//! \brief Replacement of std::is_unbounded_array_v (C++20).
+//! \tparam T The type to check.
 template<typename T>
 constexpr bool is_unbounded_array_v = is_unbounded_array<T>::value;
 
-//! @brief Trait class that determines if it's possible to convert from one arithmetic type to another without performing a narrowing conversion.
-//! @tparam To The destination type.
-//! @tparam From The source type.
+//! \brief Trait class that determines if it's possible to convert from one arithmetic type to another without performing a narrowing conversion.
+//! \tparam To The destination type.
+//! \tparam From The source type.
 template<typename To, typename From, typename = void>
 struct is_non_narrowing_conversion : std::false_type {};
 
@@ -290,39 +303,39 @@ struct is_non_narrowing_conversion<
 	>
 > : std::true_type {};
 
-//! @brief Compile-time constant equal to true iff it's possible to convert from one arithmetic type to another without performing a narrowing conversion.
-//! @tparam To The destination type.
-//! @tparam From The source type.
+//! \brief Compile-time constant equal to true iff it's possible to convert from one arithmetic type to another without performing a narrowing conversion.
+//! \tparam To The destination type.
+//! \tparam From The source type.
 template<typename To, typename From>
 constexpr bool is_non_narrowing_conversion_v = is_non_narrowing_conversion<To, From>::value;
 
-//! @brief Trait class that computes the logical XOR between the trait classes in the list.
-//! All the trait classes passed as argument are evaluated.
-//! @tparam ...Traits List of trait classes to combine.
+//! \brief Trait class that computes the logical XOR between the trait classes in the list.
+//! \details All the trait classes passed as argument are evaluated.
+//! \tparam ...Traits List of trait classes to combine.
 template<typename ...Traits>
 struct exclusive_disjunction : std::bool_constant<(false ^ ... ^ Traits::value)> {};
 
-//! @brief Compile-time constant equal to the logical XOR between the trait classes in the list.
-//! All the trait classes passed as argument are evaluated.
-//! @tparam ...Traits List of trait classes to combine.
+//! \brief Compile-time constant equal to the logical XOR between the trait classes in the list.
+//! \details All the trait classes passed as argument are evaluated.
+//! \tparam ...Traits List of trait classes to combine.
 template<typename ...Traits>
 constexpr bool exclusive_disjunction_v = exclusive_disjunction<Traits...>::value;
 
-//! @brief Trait class that checks if only one trait class in a list of classes is active.
-//! All the trait classes passed as argument are evaluated.
-//! @tparam ...Traits List of trait classes.
+//! \brief Trait class that checks if only one trait class in a list of classes is active.
+//! \details All the trait classes passed as argument are evaluated.
+//! \tparam ...Traits List of trait classes.
 template<typename ...Traits>
 struct only_one : std::bool_constant<((0 + ... + int(Traits::value)) == 1)> {};
 
-//! @brief Compile-time constant equal to true iff only one trait class in a list of classes is active.
-//! All the trait classes passed as argument are evaluated.
-//! @tparam ...Traits List of trait classes.
+//! \brief Compile-time constant equal to true iff only one trait class in a list of classes is active.
+//! \details All the trait classes passed as argument are evaluated.
+//! \tparam ...Traits List of trait classes.
 template<typename ...Traits>
 constexpr bool only_one_v = only_one<Traits...>::value;
 
-//! @brief Trait class that checks if a type belongs to a types list.
-//! @tparam T The type to check.
-//! @tparam ...Types The types list.
+//! \brief Trait class that checks if a type belongs to a types list.
+//! \tparam T The type to check.
+//! \tparam ...Types The types list.
 template<typename T, typename ...Types>
 struct is_any_of : std::false_type {};
 
@@ -332,16 +345,16 @@ struct is_any_of<T, T, Types...> : std::true_type {};
 template<typename T, typename FirstType, typename ...OtherTypes>
 struct is_any_of<T, FirstType, OtherTypes...> : is_any_of<T, OtherTypes...> {};
 
-//! @brief Compile-time constant equal to true if a type belongs to a list of types.
-//! @tparam T The type to check.
-//! @tparam ...Types The types list.
+//! \brief Compile-time constant equal to true if a type belongs to a list of types.
+//! \tparam T The type to check.
+//! \tparam ...Types The types list.
 template<typename T, typename ...Types>
 constexpr bool is_any_of_v = is_any_of<T, Types...>::value;
 
-//! @brief Trait class that provides the index of the first occurrence of a type in a list of types.
-//! If the type is not in the list, then a compile-time error occurs.
-//! @tparam T The type whose index is requested.
-//! @tparam ...Types The list of types.
+//! \brief Trait class that provides the index of the first occurrence of a type in a list of types.
+//! \details If the type is not in the list, then a compile-time error occurs.
+//! \tparam T The type whose index is requested.
+//! \tparam ...Types The list of types.
 template<typename T, typename ...Types>
 struct index_of
 {
@@ -354,16 +367,16 @@ struct index_of<T, T, Types...> : std::integral_constant<std::size_t, 0> {};
 template<typename T, typename FirstType, typename ...OtherTypes>
 struct index_of<T, FirstType, OtherTypes...> : std::integral_constant<std::size_t, 1 + index_of<T, OtherTypes...>::value> {};
 
-//! @brief Compile-time constant that equals to the index of the first occurrence of a type in a list of types.
-//! If the type is not in the list, then a compile-time error occurs.
-//! @tparam T The type whose index is requested.
-//! @tparam ...Types The list of types.
+//! \brief Compile-time constant that equals to the index of the first occurrence of a type in a list of types.
+//! \details If the type is not in the list, then a compile-time error occurs.
+//! \tparam T The type whose index is requested.
+//! \tparam ...Types The list of types.
 template<typename T, typename ...Types>
 static constexpr std::size_t index_of_v = index_of<T, Types...>::value;
 
-//! @brief Trait class that provides the type at a specific index in a list of types.
-//! @tparam Index The index of the type in the list.
-//! @tparam ...Types The list of types.
+//! \brief Trait class that provides the type at a specific index in a list of types.
+//! \tparam Index The index of the type in the list.
+//! \tparam ...Types The list of types.
 template<std::size_t Index, typename ...Types>
 struct type_at
 {
@@ -376,93 +389,93 @@ struct type_at<0, FirstType, OtherTypes...> : type_identity<FirstType> {};
 template<std::size_t Index, typename FirstType, typename ...OtherTypes>
 struct type_at<Index, FirstType, OtherTypes...> : type_at<Index - 1, OtherTypes...> {};
 
-//! @brief Typedef for the type at a specific index in a list of types.
-//! @tparam Index The index of the type in the list.
-//! @tparam ...Types The list of types.
+//! \brief Typedef for the type at a specific index in a list of types.
+//! \tparam Index The index of the type in the list.
+//! \tparam ...Types The list of types.
 template<std::size_t Index, typename ...Types>
 using type_at_t = typename type_at<Index, Types...>::type;
 
-//! @brief Trait class that tells whether a type is convertible to another type only by adding cv (const/volatile) qualifiers.
-//! @tparam T The type to convert from.
-//! @tparam U The type to convert to.
+//! \brief Trait class that tells whether a type is convertible to another type only by adding cv (const/volatile) qualifiers.
+//! \tparam T The type to convert from.
+//! \tparam U The type to convert to.
 template<typename T, typename U>
 struct is_cv_convertible : std::conjunction<
 	std::is_same<std::remove_cv_t<T>, std::remove_cv_t<U>>,
 	std::is_convertible<T*, U*>
 > {};
 
-//! @brief Compile-time constant equal to true if a type is convertible to another type only by adding cv (const/volatile) qualifiers.
-//! @tparam T The type to convert from.
-//! @tparam U The type to convert to.
+//! \brief Compile-time constant equal to true if a type is convertible to another type only by adding cv (const/volatile) qualifiers.
+//! \tparam T The type to convert from.
+//! \tparam U The type to convert to.
 template<typename T, typename U>
 static constexpr bool is_cv_convertible_v = is_cv_convertible<T, U>::value;
 
-//! @brief Compile-time list of types.
-//! @tparam ...Types The types in the list.
+//! \brief Compile-time list of types.
+//! \tparam ...Types The types in the list.
 template<typename ...Types>
 struct type_list
 {
-	//! @brief The length of this type list.
+	//! \brief The length of this type list.
 	static constexpr std::size_t size = sizeof...(Types);
 
-	//! @brief km::traits::is_any_of for this type list.
-	//! @tparam T The type to check.
+	//! \brief km::traits::is_any_of for this type list.
+	//! \tparam T The type to check.
 	template<typename T>
 	using contains = is_any_of<T, Types...>;
 
-	//! @brief km::traits::is_any_of_v for this type list.
-	//! @tparam T The type to check.
+	//! \brief km::traits::is_any_of_v for this type list.
+	//! \tparam T The type to check.
 	template<typename T>
 	static constexpr bool contains_v = contains<T>::value;
 
-	//! @brief km::traits::index_of for this type list.
-	//! @tparam T The type to get the index of.
+	//! \brief km::traits::index_of for this type list.
+	//! \tparam T The type to get the index of.
 	template<typename T>
 	using index_of = traits::index_of<T, Types...>;
 
-	//! @brief km::traits::index_of_v for this type list.
-	//! @tparam T The type to get the index of.
+	//! \brief km::traits::index_of_v for this type list.
+	//! \tparam T The type to get the index of.
 	template<typename T>
 	static constexpr bool index_of_v = index_of<T>::value;
 
-	//! @brief km::traits::type_at for this type list.
-	//! @tparam Index The index of the type.
+	//! \brief km::traits::type_at for this type list.
+	//! \tparam Index The index of the type.
 	template<std::size_t Index>
 	using type_at = traits::type_at<Index, Types...>;
 
-	//! @brief km::traits::type_at_t for this type list.
-	//! @tparam Index The index of the type.
+	//! \brief km::traits::type_at_t for this type list.
+	//! \tparam Index The index of the type.
 	template<std::size_t Index>
 	using type_at_t = typename type_at<Index>::type;
 
-	//! @brief Trait class that builds a new type list by appending the given list of types to this list.
-	//! @tparam ...OtherTypes The types to append.
+	//! \brief Trait class that builds a new type list by appending the given list of types to this list.
+	//! \tparam ...OtherTypes The types to append.
 	template<typename ...OtherTypes>
 	using append = type_identity<type_list<Types..., OtherTypes...>>;
 
-	//! @brief Typedef for the type list obtained by appending the given list of types to this list.
-	//! @tparam ...OtherTypes The types to append.
+	//! \brief Typedef for the type list obtained by appending the given list of types to this list.
+	//! \tparam ...OtherTypes The types to append.
 	template<typename ...OtherTypes>
 	using append_t = typename append<OtherTypes...>::type;
 };
 
-//! @brief Trait class that combines 2 type lists into one.
-//! @tparam T The first type list.
-//! @tparam U The second type list.
+//! \brief Trait class that combines 2 type lists into one.
+//! \tparam T The first type list.
+//! \tparam U The second type list.
 template<typename T, typename U>
 struct concat_type_lists {};
 
 template<typename ...FirstListTypes, typename ...SecondListTypes>
 struct concat_type_lists<type_list<FirstListTypes...>, type_list<SecondListTypes...>> : type_list<FirstListTypes...>::append<SecondListTypes...> {};
 
-//! @brief Typedef for the concatenation of 2 type lists.
-//! @tparam T The first type list.
-//! @tparam U The second type list.
+//! \brief Typedef for the concatenation of 2 type lists.
+//! \tparam T The first type list.
+//! \tparam U The second type list.
 template<typename T, typename U>
 using concat_type_lists_t = typename concat_type_lists<T, U>::type;
 
-//! @brief Trait class that extracts the return type, argument types and exception specification from a pointer-to-function type.
-//! @tparam T The pointer-to-function type.
+//! \brief Trait class that extracts the return type, argument types and exception specification from a pointer-to-function type.
+//! \tparam T The pointer-to-function type.
 template<typename T>
 struct function_traits {};
 
@@ -484,8 +497,8 @@ struct function_traits<ReturnValue(*)(Args...) noexcept>
 	static constexpr bool is_noexcept = true;
 };
 
-//! @brief Trait class that extracts the object type and variable type from a pointer-to-member-object type.
-//! @tparam T The pointer-to-member-object type.
+//! \brief Trait class that extracts the object type and variable type from a pointer-to-member-object type.
+//! \tparam T The pointer-to-member-object type.
 template<typename T>
 struct member_object_traits {};
 
@@ -496,8 +509,8 @@ struct member_object_traits<Type (Object::*)>
 	using type = Type;
 };
 
-//! @brief Trait class that extracts the object type, return type, argument types, object cvr-qualifiers and exception specification from a pointer-to-member-function type.
-//! @tparam T The pointer-to-member-function type.
+//! \brief Trait class that extracts the object type, return type, argument types, object cvr-qualifiers and exception specification from a pointer-to-member-function type.
+//! \tparam T The pointer-to-member-function type.
 template<typename T>
 struct member_function_traits {};
 
@@ -765,8 +778,8 @@ struct member_function_traits<ReturnValue(Object::*)(Args...) const volatile&& n
 	static constexpr bool is_noexcept = true;
 };
 
-//! @brief Trait class that checks whether the type is a pointer to non-member object or not.
-//! @tparam T The type to check.
+//! \brief Trait class that checks whether the type is a pointer to non-member object or not.
+//! \tparam T The type to check.
 template<typename T>
 struct is_object_pointer : std::conjunction<
 	std::is_pointer<T>,
@@ -777,13 +790,13 @@ struct is_object_pointer : std::conjunction<
 	>
 > {};
 
-//! @brief Compile-time constant equal to true iff the type is a pointer to non-member object or not.
-//! @tparam T The type to check.
+//! \brief Compile-time constant equal to true iff the type is a pointer to non-member object or not.
+//! \tparam T The type to check.
 template<typename T>
 constexpr bool is_object_pointer_v = is_object_pointer<T>::value;
 
-//! @brief Trait class that checks whether the type is a pointer to non-member function or not.
-//! @tparam T The type to check.
+//! \brief Trait class that checks whether the type is a pointer to non-member function or not.
+//! \tparam T The type to check.
 template<typename T>
 struct is_function_pointer : std::conjunction<
 	std::is_pointer<T>,
@@ -792,14 +805,14 @@ struct is_function_pointer : std::conjunction<
 	>
 > {};
 
-//! @brief Compile-time constant equal to true iff the type is a pointer to non-member function or not.
-//! @tparam T The type to check.
+//! \brief Compile-time constant equal to true iff the type is a pointer to non-member function or not.
+//! \tparam T The type to check.
 template<typename T>
 constexpr bool is_function_pointer_v = is_function_pointer<T>::value;
 
-//! @brief Trait class that determines whether the class type provides a static member operator new with a specific signature.
-//! @tparam T The type to check.
-//! @tparam ArgsList Type list of the arguments used to invoke operator new.
+//! \brief Trait class that determines whether the class type provides a static member operator new with a specific signature.
+//! \tparam T The type to check.
+//! \tparam ArgsList Type list of the arguments used to invoke operator new.
 template<typename T, typename ArgsList, typename = void>
 struct has_member_operator_new : std::false_type {};
 
@@ -812,15 +825,15 @@ struct has_member_operator_new<
 	>
 > : std::true_type {};
 
-//! @brief Compile-time constant equal to true if the class type provides a static member operator new with a specific signature.
-//! @tparam T The type to check.
-//! @tparam ...Args The type of the arguments used to invoke operator new.
+//! \brief Compile-time constant equal to true if the class type provides a static member operator new with a specific signature.
+//! \tparam T The type to check.
+//! \tparam ...Args The type of the arguments used to invoke operator new.
 template<typename T, typename ...Args>
 constexpr bool has_member_operator_new_v = has_member_operator_new<T, type_list<Args...>>::value;
 
-//! @brief Trait class that determines whether the class type provides a static member operator delete with a specific signature.
-//! @tparam T The type to check.
-//! @tparam ArgsList Type list of the arguments used to invoke operator delete.
+//! \brief Trait class that determines whether the class type provides a static member operator delete with a specific signature.
+//! \tparam T The type to check.
+//! \tparam ArgsList Type list of the arguments used to invoke operator delete.
 template<typename T, typename ArgsList, typename = void>
 struct has_member_operator_delete : std::false_type {};
 
@@ -833,191 +846,191 @@ struct has_member_operator_delete<
 	>
 > : std::true_type {};
 
-//! @brief Compile-time constant equal to true if the class type provides a static member operator delete with a specific signature.
-//! @tparam T The type to check.
-//! @tparam ...Args The type of the arguments used to invoke operator delete.
+//! \brief Compile-time constant equal to true if the class type provides a static member operator delete with a specific signature.
+//! \tparam T The type to check.
+//! \tparam ...Args The type of the arguments used to invoke operator delete.
 template<typename T, typename ...Args>
 constexpr bool has_member_operator_delete_v = has_member_operator_delete<T, type_list<Args...>>::value;
 
-//! @brief Get the address of an overloaded function by specifying its arguments types.
-//! To select noexcept functions, use 'get_overloaded_noexcept_function()'.
-//! @tparam ...Args The argument types for the overloaded function.
-//! @param t_function Pointer to the overloaded function.
+//! \brief Get the address of an overloaded function by specifying its arguments types.
+//! \note To select noexcept functions, use 'get_overloaded_noexcept_function()'.
+//! \tparam ...Args The argument types for the overloaded function.
+//! \param t_function Pointer to the overloaded function.
 template<typename ...Args, typename ReturnValue>
 constexpr auto get_overloaded_function(ReturnValue(*t_function)(Args...)) noexcept { return t_function; }
 
-//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
-//! To select noexcept functions, use 'get_overloaded_noexcept_function()'.
-//! @tparam ...Args The argument types for the overloaded non-static member function.
-//! @param t_function Pointer to the overloaded non-static member function.
+//! \brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! \note To select noexcept functions, use 'get_overloaded_noexcept_function()'.
+//! \tparam ...Args The argument types for the overloaded non-static member function.
+//! \param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
 constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...)) noexcept { return t_function; }
 
-//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
-//! To select noexcept functions, use 'get_overloaded_noexcept_function()'.
-//! @tparam ...Args The argument types for the overloaded non-static member function.
-//! @param t_function Pointer to the overloaded non-static member function.
+//! \brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! \note To select noexcept functions, use 'get_overloaded_noexcept_function()'.
+//! \tparam ...Args The argument types for the overloaded non-static member function.
+//! \param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
 constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) const) noexcept { return t_function; }
 
-//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
-//! To select noexcept functions, use 'get_overloaded_noexcept_function()'.
-//! @tparam ...Args The argument types for the overloaded non-static member function.
-//! @param t_function Pointer to the overloaded non-static member function.
+//! \brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! \note To select noexcept functions, use 'get_overloaded_noexcept_function()'.
+//! \tparam ...Args The argument types for the overloaded non-static member function.
+//! \param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
 constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) volatile) noexcept { return t_function; }
 
-//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
-//! To select noexcept functions, use 'get_overloaded_noexcept_function()'.
-//! @tparam ...Args The argument types for the overloaded non-static member function.
-//! @param t_function Pointer to the overloaded non-static member function.
+//! \brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! \note To select noexcept functions, use 'get_overloaded_noexcept_function()'.
+//! \tparam ...Args The argument types for the overloaded non-static member function.
+//! \param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
 constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) const volatile) noexcept { return t_function; }
 
-//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
-//! To select noexcept functions, use 'get_overloaded_noexcept_function()'.
-//! @tparam ...Args The argument types for the overloaded non-static member function.
-//! @param t_function Pointer to the overloaded non-static member function.
+//! \brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! \note To select noexcept functions, use 'get_overloaded_noexcept_function()'.
+//! \tparam ...Args The argument types for the overloaded non-static member function.
+//! \param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
 constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) &) noexcept { return t_function; }
 
-//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
-//! To select noexcept functions, use 'get_overloaded_noexcept_function()'.
-//! @tparam ...Args The argument types for the overloaded non-static member function.
-//! @param t_function Pointer to the overloaded non-static member function.
+//! \brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! \note To select noexcept functions, use 'get_overloaded_noexcept_function()'.
+//! \tparam ...Args The argument types for the overloaded non-static member function.
+//! \param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
 constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) const&) noexcept { return t_function; }
 
-//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
-//! To select noexcept functions, use 'get_overloaded_noexcept_function()'.
-//! @tparam ...Args The argument types for the overloaded non-static member function.
-//! @param t_function Pointer to the overloaded non-static member function.
+//! \brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! \note To select noexcept functions, use 'get_overloaded_noexcept_function()'.
+//! \tparam ...Args The argument types for the overloaded non-static member function.
+//! \param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
 constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) volatile&) noexcept { return t_function; }
 
-//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
-//! To select noexcept functions, use 'get_overloaded_noexcept_function()'.
-//! @tparam ...Args The argument types for the overloaded non-static member function.
-//! @param t_function Pointer to the overloaded non-static member function.
+//! \brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! \note To select noexcept functions, use 'get_overloaded_noexcept_function()'.
+//! \tparam ...Args The argument types for the overloaded non-static member function.
+//! \param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
 constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) const volatile&) noexcept { return t_function; }
 
-//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
-//! To select noexcept functions, use 'get_overloaded_noexcept_function()'.
-//! @tparam ...Args The argument types for the overloaded non-static member function.
-//! @param t_function Pointer to the overloaded non-static member function.
+//! \brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! \note To select noexcept functions, use 'get_overloaded_noexcept_function()'.
+//! \tparam ...Args The argument types for the overloaded non-static member function.
+//! \param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
 constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) &&) noexcept { return t_function; }
 
-//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
-//! To select noexcept functions, use 'get_overloaded_noexcept_function()'.
-//! @tparam ...Args The argument types for the overloaded non-static member function.
-//! @param t_function Pointer to the overloaded non-static member function.
+//! \brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! \note To select noexcept functions, use 'get_overloaded_noexcept_function()'.
+//! \tparam ...Args The argument types for the overloaded non-static member function.
+//! \param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
 constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) const&&) noexcept { return t_function; }
 
-//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
-//! To select noexcept functions, use 'get_overloaded_noexcept_function()'.
-//! @tparam ...Args The argument types for the overloaded non-static member function.
-//! @param t_function Pointer to the overloaded non-static member function.
+//! \brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! \note To select noexcept functions, use 'get_overloaded_noexcept_function()'.
+//! \tparam ...Args The argument types for the overloaded non-static member function.
+//! \param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
 constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) volatile&&) noexcept { return t_function; }
 
-//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
-//! To select noexcept functions, use 'get_overloaded_noexcept_function()'.
-//! @tparam ...Args The argument types for the overloaded non-static member function.
-//! @param t_function Pointer to the overloaded non-static member function.
+//! \brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! \note To select noexcept functions, use 'get_overloaded_noexcept_function()'.
+//! \tparam ...Args The argument types for the overloaded non-static member function.
+//! \param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
 constexpr auto get_overloaded_function(ReturnValue(Object::* t_function)(Args...) const volatile&&) noexcept { return t_function; }
 
-//! @brief Get the address of an overloaded noexcept function by specifying its arguments types.
-//! To select potentially throwing functions, use 'get_overloaded_function()'.
-//! @tparam ...Args The argument types for the overloaded function.
-//! @param t_function Pointer to the overloaded function.
+//! \brief Get the address of an overloaded noexcept function by specifying its arguments types.
+//! \note To select potentially throwing functions, use 'get_overloaded_function()'.
+//! \tparam ...Args The argument types for the overloaded function.
+//! \param t_function Pointer to the overloaded function.
 template<typename ...Args, typename ReturnValue>
 constexpr auto get_overloaded_noexcept_function(ReturnValue(*t_function)(Args...) noexcept) noexcept { return t_function; }
 
-//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
-//! To select potentially throwing functions, use 'get_overloaded_function()'.
-//! @tparam ...Args The argument types for the overloaded non-static member function.
-//! @param t_function Pointer to the overloaded non-static member function.
+//! \brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! \note To select potentially throwing functions, use 'get_overloaded_function()'.
+//! \tparam ...Args The argument types for the overloaded non-static member function.
+//! \param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
 constexpr auto get_overloaded_noexcept_function(ReturnValue(Object::* t_function)(Args...) noexcept) noexcept { return t_function; }
 
-//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
-//! To select potentially throwing functions, use 'get_overloaded_function()'.
-//! @tparam ...Args The argument types for the overloaded non-static member function.
-//! @param t_function Pointer to the overloaded non-static member function.
+//! \brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! \note To select potentially throwing functions, use 'get_overloaded_function()'.
+//! \tparam ...Args The argument types for the overloaded non-static member function.
+//! \param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
 constexpr auto get_overloaded_noexcept_function(ReturnValue(Object::* t_function)(Args...) const noexcept) noexcept { return t_function; }
 
-//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
-//! To select potentially throwing functions, use 'get_overloaded_function()'.
-//! @tparam ...Args The argument types for the overloaded non-static member function.
-//! @param t_function Pointer to the overloaded non-static member function.
+//! \brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! \note To select potentially throwing functions, use 'get_overloaded_function()'.
+//! \tparam ...Args The argument types for the overloaded non-static member function.
+//! \param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
 constexpr auto get_overloaded_noexcept_function(ReturnValue(Object::* t_function)(Args...) volatile noexcept) noexcept { return t_function; }
 
-//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
-//! To select potentially throwing functions, use 'get_overloaded_function()'.
-//! @tparam ...Args The argument types for the overloaded non-static member function.
-//! @param t_function Pointer to the overloaded non-static member function.
+//! \brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! \note To select potentially throwing functions, use 'get_overloaded_function()'.
+//! \tparam ...Args The argument types for the overloaded non-static member function.
+//! \param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
 constexpr auto get_overloaded_noexcept_function(ReturnValue(Object::* t_function)(Args...) const volatile noexcept) noexcept { return t_function; }
 
-//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
-//! To select potentially throwing functions, use 'get_overloaded_function()'.
-//! @tparam ...Args The argument types for the overloaded non-static member function.
-//! @param t_function Pointer to the overloaded non-static member function.
+//! \brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! \note To select potentially throwing functions, use 'get_overloaded_function()'.
+//! \tparam ...Args The argument types for the overloaded non-static member function.
+//! \param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
 constexpr auto get_overloaded_noexcept_function(ReturnValue(Object::* t_function)(Args...) & noexcept) noexcept { return t_function; }
 
-//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
-//! To select potentially throwing functions, use 'get_overloaded_function()'.
-//! @tparam ...Args The argument types for the overloaded non-static member function.
-//! @param t_function Pointer to the overloaded non-static member function.
+//! \brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! \note To select potentially throwing functions, use 'get_overloaded_function()'.
+//! \tparam ...Args The argument types for the overloaded non-static member function.
+//! \param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
 constexpr auto get_overloaded_noexcept_function(ReturnValue(Object::* t_function)(Args...) const& noexcept) noexcept { return t_function; }
 
-//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
-//! To select potentially throwing functions, use 'get_overloaded_function()'.
-//! @tparam ...Args The argument types for the overloaded non-static member function.
-//! @param t_function Pointer to the overloaded non-static member function.
+//! \brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! \note To select potentially throwing functions, use 'get_overloaded_function()'.
+//! \tparam ...Args The argument types for the overloaded non-static member function.
+//! \param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
 constexpr auto get_overloaded_noexcept_function(ReturnValue(Object::* t_function)(Args...) volatile& noexcept) noexcept { return t_function; }
 
-//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
-//! To select potentially throwing functions, use 'get_overloaded_function()'.
-//! @tparam ...Args The argument types for the overloaded non-static member function.
-//! @param t_function Pointer to the overloaded non-static member function.
+//! \brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! \note To select potentially throwing functions, use 'get_overloaded_function()'.
+//! \tparam ...Args The argument types for the overloaded non-static member function.
+//! \param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
 constexpr auto get_overloaded_noexcept_function(ReturnValue(Object::* t_function)(Args...) const volatile& noexcept) noexcept { return t_function; }
 
-//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
-//! To select potentially throwing functions, use 'get_overloaded_function()'.
-//! @tparam ...Args The argument types for the overloaded non-static member function.
-//! @param t_function Pointer to the overloaded non-static member function.
+//! \brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! \note To select potentially throwing functions, use 'get_overloaded_function()'.
+//! \tparam ...Args The argument types for the overloaded non-static member function.
+//! \param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
 constexpr auto get_overloaded_noexcept_function(ReturnValue(Object::* t_function)(Args...) && noexcept) noexcept { return t_function; }
 
-//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
-//! To select potentially throwing functions, use 'get_overloaded_function()'.
-//! @tparam ...Args The argument types for the overloaded non-static member function.
-//! @param t_function Pointer to the overloaded non-static member function.
+//! \brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! \note To select potentially throwing functions, use 'get_overloaded_function()'.
+//! \tparam ...Args The argument types for the overloaded non-static member function.
+//! \param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
 constexpr auto get_overloaded_noexcept_function(ReturnValue(Object::* t_function)(Args...) const&& noexcept) noexcept { return t_function; }
 
-//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
-//! To select potentially throwing functions, use 'get_overloaded_function()'.
-//! @tparam ...Args The argument types for the overloaded non-static member function.
-//! @param t_function Pointer to the overloaded non-static member function.
+//! \brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! \note To select potentially throwing functions, use 'get_overloaded_function()'.
+//! \tparam ...Args The argument types for the overloaded non-static member function.
+//! \param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
 constexpr auto get_overloaded_noexcept_function(ReturnValue(Object::* t_function)(Args...) volatile&& noexcept) noexcept { return t_function; }
 
-//! @brief Get the address of an overloaded non-static member function by specifying its arguments types.
-//! To select potentially throwing functions, use 'get_overloaded_function()'.
-//! @tparam ...Args The argument types for the overloaded non-static member function.
-//! @param t_function Pointer to the overloaded non-static member function.
+//! \brief Get the address of an overloaded non-static member function by specifying its arguments types.
+//! \note To select potentially throwing functions, use 'get_overloaded_function()'.
+//! \tparam ...Args The argument types for the overloaded non-static member function.
+//! \param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
 constexpr auto get_overloaded_noexcept_function(ReturnValue(Object::* t_function)(Args...) const volatile&& noexcept) noexcept { return t_function; }
 

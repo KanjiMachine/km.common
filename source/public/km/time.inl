@@ -1,7 +1,7 @@
 //!
-//! @file   km/time.inl
-//! @author KanjiMachine
-//! @brief  Class that represents a point in time.
+//! \file   km/time.inl
+//! \author KanjiMachine
+//! \brief  Class that represents a point in time.
 //!
 
 #pragma once
@@ -26,21 +26,22 @@ namespace detail_time
 // the reason is that the additional day would happen at the end of the year, after the last month (February), which makes the math easier.
 // Due to this shift, we need to make some adjustment to the data at the beginning and the end of the computation.
 
-//! @param StorageType The underlying type used by km::time.
-//! @param UnitsPerDay The units-per-day value used by km::time.
+//! \brief Implementation details for km::time.
+//! \param StorageType The underlying type used by km::time.
+//! \param UnitsPerDay The units-per-day value used by km::time.
 template<typename StorageType, StorageType UnitsPerDay>
 struct impl
 {
 	using time_type = time<StorageType, UnitsPerDay>;
 	using storage_type = typename time_type::storage_type;
 
-	//! @brief Value that identifies an invalid date object.
+	//! \brief Value that identifies an invalid date object.
 	static constexpr storage_type invalid = std::numeric_limits<storage_type>::min();
 
-	//! @brief Compute the sum of the last t_count elements of t_array.
-	//! @param t_array The array.
-	//! @param t_count How many elements to sum.
-	//! @return The sum of the last t_count elements of t_array.
+	//! \brief Compute the sum of the last t_count elements of t_array.
+	//! \param t_array The array.
+	//! \param t_count How many elements to sum.
+	//! \return The sum of the last t_count elements of t_array.
 	template<std::size_t Size>
 	static constexpr storage_type sum_array_last(storage_type const(&t_array)[Size], std::size_t t_count) noexcept
 	{
@@ -52,8 +53,8 @@ struct impl
 		return total;
 	}
 
-	//! @brief The amount of days per month.
-	//! Months go from March (0) to February (11), so that the leap day happens on the last month.
+	//! \brief The amount of days per month.
+	//! \details Months go from March (0) to February (11), so that the leap day happens on the last month.
 	static constexpr storage_type days_per_month[] = {
 		31, //!< March.
 		30, //!< April.
@@ -69,57 +70,57 @@ struct impl
 		28  //!< February.
 	};
 
-	//! @brief The amount of months per year.
+	//! \brief The amount of months per year.
 	static constexpr storage_type months_per_year = storage_type{ array_size(days_per_month) };
 
-	//! @brief The difference between our first month of the year (March) and the normal first month of the year (January).
+	//! \brief The difference between our first month of the year (March) and the normal first month of the year (January).
 	static constexpr storage_type month_shift = 2;
 
-	//! @brief The reverse of month_shift.
+	//! \brief The reverse of month_shift.
 	static constexpr storage_type reverse_month_shift = months_per_year - month_shift;
 
-	//! @brief The amount of days in a normal year (not a leap one).
+	//! \brief The amount of days in a normal year (not a leap one).
 	static constexpr storage_type days_per_year = array_sum(days_per_month);
 
-	//! @brief The amount of days we need to add/subtract due to the month shift and epoch difference.
-	//! Our epoch is 0001/01/01, while the algorithm uses 0000/03/01 (1 b.C. or -1 year) as the reference date.
+	//! \brief The amount of days we need to add/subtract due to the month shift and epoch difference.
+	//! \details Our epoch is 0001/01/01, while the algorithm uses 0000/03/01 (1 b.C. or -1 year) as the reference date.
 	static constexpr storage_type days_month_shift_correction_factor = sum_array_last(days_per_month, month_shift) - days_per_year;
 
-	//! @brief Frequency of leap years.
+	//! \brief Frequency of leap years.
 	static constexpr storage_type leap_year_cycle = 4;
 
-	//! @brief The amount of years in a century.
+	//! \brief The amount of years in a century.
 	static constexpr storage_type years_per_century = 100;
 
-	//! @brief The amount of centuries in an era.
+	//! \brief The amount of centuries in an era.
 	static constexpr storage_type centuries_per_era = 4;
 
-	//! @brief The amount of days in a cycle that includes 1 leap year.
-	//! We must add 1 day for the leap year (the last one in the cycle).
+	//! \brief The amount of days in a cycle that includes 1 leap year.
+	//! \details We must add 1 day for the leap year (the last one in the cycle).
 	static constexpr storage_type days_per_leap_year_cycle = (days_per_year * leap_year_cycle) + 1;
 
-	//! @brief The amount of days in a century that is not the last of an era.
-	//! The last year of a century is not a leap year, so we must subtract 1.
+	//! \brief The amount of days in a century that is not the last of an era.
+	//! \details The last year of a century is not a leap year, so we must subtract 1.
 	static constexpr storage_type days_per_century = (days_per_leap_year_cycle * (years_per_century / leap_year_cycle)) - 1;
 
-	//! @brief The amount of years per era.
+	//! \brief The amount of years per era.
 	static constexpr storage_type years_per_era = centuries_per_era * years_per_century;
 
-	//! @brief The amount of days in an era.
-	//! The last year of the era is a leap year, so we must add 1 day since it's also the last year of a century (which is normally not a leap year).
+	//! \brief The amount of days in an era.
+	//! \details The last year of the era is a leap year, so we must add 1 day since it's also the last year of a century (which is normally not a leap year).
 	static constexpr storage_type days_per_era = centuries_per_era * days_per_century + 1;
 
-	//! @brief The amount of seconds in a minute.
+	//! \brief The amount of seconds in a minute.
 	static constexpr storage_type seconds_per_minute = time_type::seconds_per_minute;
 
-	//! @brief The amount of seconds in an hour.
+	//! \brief The amount of seconds in an hour.
 	static constexpr storage_type seconds_per_hour = seconds_per_minute * time_type::minutes_per_hour;
 
-	//! @brief The amount of seconds in a day.
+	//! \brief The amount of seconds in a day.
 	static constexpr storage_type seconds_per_day = seconds_per_hour * time_type::hours_per_day;
 
-	//! @param t_month The month.
-	//! @return The day of year (doy) for the first day of t_month.
+	//! \param t_month The month.
+	//! \return The day of year (doy) for the first day of t_month.
 	static constexpr storage_type month_to_doy(storage_type t_month) noexcept
 	{
 		// The idea is to express the conversion as a linear function in the form:
@@ -131,8 +132,8 @@ struct impl
 		return ((t_month * 153) + 2) / 5;
 	}
 
-	//! @param t_doy The day of year.
-	//! @return The month of t_doy.
+	//! \param t_doy The day of year.
+	//! \return The month of t_doy.
 	static constexpr storage_type doy_to_month(storage_type t_doy) noexcept
 	{
 		// Due to rounding, just reversing the formula in month_to_doy() doesn't give the correct value.
@@ -142,8 +143,8 @@ struct impl
 
 #if !KM_COMMON_DISABLE_COMPILE_TIME_TESTS
 
-	//! @brief Perform a test of the month_to_doy() and doy_to_month() functions, in order to make sure that it gives the correct results for every valid input.
-	//! This function throws upon failure, which makes compilation fail if it's constant evaluated (e.g. in a static_assert).
+	//! \brief Perform a test of the month_to_doy() and doy_to_month() functions, in order to make sure that it gives the correct results for every valid input.
+	//! \details This function throws upon failure, which makes compilation fail if it's constant evaluated (e.g. in a static_assert).
 	static constexpr bool test_month_doy_conversion()
 	{
 		storage_type first_day_of_month = 0;
@@ -173,7 +174,7 @@ struct impl
 
 #endif
 
-	//! @brief Data structure that represents a time point split into its parts.
+	//! \brief Data structure that represents a time point split into its parts.
 	struct parts
 	{
 		storage_type year;
@@ -185,27 +186,27 @@ struct impl
 		storage_type remainder_units;
 	};
 
-	//! @brief Compute the era that contains the given year.
-	//! Era 0 is [0,years_per_era), era 1 is [years_per_era,2*years_per_era), era 2 is [2*years_per_era,3*years_per_era), era -1 is [-years_per_era,0) and so on.
-	//! @param t_year The year (0-based).
-	//! @return The era that contains t_year.
+	//! \brief Compute the era that contains the given year.
+	//! \details Era 0 is [0,years_per_era), era 1 is [years_per_era,2*years_per_era), era 2 is [2*years_per_era,3*years_per_era), era -1 is [-years_per_era,0) and so on.
+	//! \param t_year The year (0-based).
+	//! \return The era that contains t_year.
 	static constexpr storage_type year_to_era(storage_type t_year)
 	{
 		return euclidean_div(t_year, years_per_era);
 	}
 
-	//! @brief Compute the year-of-era (yoe) in range [0,years_per_era).
-	//! @param t_year The year (0-based).
-	//! @return The year-of-era for t_year.
+	//! \brief Compute the year-of-era (yoe) in range [0,years_per_era).
+	//! \param t_year The year (0-based).
+	//! \return The year-of-era for t_year.
 	static constexpr storage_type year_to_yoe(storage_type t_year)
 	{
 		return euclidean_mod(t_year, years_per_era);
 	}
 
-	//! @brief Compute the day-of-era (doe) in range [0,days_per_era).
-	//! @param t_doy The day-of-year.
-	//! @param t_yoe The year-of-era.
-	//! @return The day-of-era.
+	//! \brief Compute the day-of-era (doe) in range [0,days_per_era).
+	//! \param t_doy The day-of-year.
+	//! \param t_yoe The year-of-era.
+	//! \return The day-of-era.
 	static constexpr storage_type doy_and_yoe_to_doe(storage_type t_doy, storage_type t_yoe)
 	{
 		// We proceed in the following way:
@@ -216,18 +217,18 @@ struct impl
 		return (t_yoe * days_per_year) + (t_yoe / leap_year_cycle) - (t_yoe / years_per_century) + t_doy;
 	}
 
-	//! @brief Compute the amount of days since epoch.
-	//! @param t_doe The day-of-era.
-	//! @param t_era The era.
-	//! @return The amount of days since epoch.
+	//! \brief Compute the amount of days since epoch.
+	//! \param t_doe The day-of-era.
+	//! \param t_era The era.
+	//! \return The amount of days since epoch.
 	static constexpr storage_type doe_and_era_to_days_since_epoch(storage_type t_doe, storage_type t_era)
 	{
 		return (t_era * days_per_era) + t_doe;
 	}
 
-	//! @brief Convert a time point's parts into time units.
-	//! @param t_parts The time point's parts.
-	//! @return The amount of time units since the "epoch".
+	//! \brief Convert a time point's parts into time units.
+	//! \param t_parts The time point's parts.
+	//! \return The amount of time units since the "epoch".
 	static constexpr storage_type parts_to_units(parts const& t_parts) noexcept
 	{
 		// Map day to a 0-based value in range [0,days_per_month[i]). The range's end depends on the month.
@@ -265,25 +266,25 @@ struct impl
 		}
 	}
 
-	//! @brief Compute the era from the given amount of days since epoch.
-	//! @param t_days The amount of days since epoch.
-	//! @return The era.
+	//! \brief Compute the era from the given amount of days since epoch.
+	//! \param t_days The amount of days since epoch.
+	//! \return The era.
 	static constexpr storage_type days_since_epoch_to_era(storage_type t_days)
 	{
 		return euclidean_div(t_days, days_per_era);
 	}
 
-	//! @brief Compute the day-of-era (doe) from the given amount of days since epoch.
-	//! @param t_days The amount of days since epoch.
-	//! @return The day-of-era.
+	//! \brief Compute the day-of-era (doe) from the given amount of days since epoch.
+	//! \param t_days The amount of days since epoch.
+	//! \return The day-of-era.
 	static constexpr storage_type days_since_epoch_to_doe(storage_type t_days)
 	{
 		return euclidean_mod(t_days, days_per_era);
 	}
 
-	//! @brief Compute the year-of-era (yoe) from the day-of-era (doe).
-	//! @param t_doe The day-of-era.
-	//! @return The year-of-era.
+	//! \brief Compute the year-of-era (yoe) from the day-of-era (doe).
+	//! \param t_doe The day-of-era.
+	//! \return The year-of-era.
 	static constexpr storage_type doe_to_yoe(storage_type t_doe)
 	{
 		// We proceed in the following way:
@@ -293,9 +294,9 @@ struct impl
 		return (t_doe - (t_doe / (days_per_leap_year_cycle - 1)) + (t_doe / days_per_century) - (t_doe / (days_per_era - 1))) / days_per_year;
 	}
 
-	//! @brief Convert time units into parts.
-	//! @param t_units The amount of time units.
-	//! @return The parts that correspond to t_units.
+	//! \brief Convert time units into parts.
+	//! \param t_units The amount of time units.
+	//! \return The parts that correspond to t_units.
 	static constexpr parts units_to_parts(storage_type t_units) noexcept
 	{
 		parts parts{};
@@ -425,7 +426,7 @@ constexpr time<StorageType, UnitsPerDay> time<StorageType, UnitsPerDay>::from_un
 template<typename StorageType, StorageType UnitsPerDay>
 time<StorageType, UnitsPerDay> time<StorageType, UnitsPerDay>::now() noexcept
 {
-	// @todo.
+	// \todo.
 	return {};
 }
 
@@ -513,7 +514,7 @@ void time<StorageType, UnitsPerDay>::swap(time& t_other) noexcept
 }
 
 template<typename StorageType, StorageType UnitsPerDay>
-template<typename Hash, typename>
+template<typename Hash, std::enable_if_t<hashing::traits::is_hash_v<Hash>>*>
 void time<StorageType, UnitsPerDay>::hash(Hash& t_hash) const noexcept
 {
 	hashing::process(t_hash, hashing::object, m_units);

@@ -1,7 +1,7 @@
 //!
-//! @file   km/hashing/functions.inl
-//! @author KanjiMachine
-//! @brief  General data hashing functions.
+//! \file   km/hashing/functions.inl
+//! \author KanjiMachine
+//! \brief  General data hashing functions.
 //!
 
 #pragma once
@@ -11,7 +11,7 @@
 namespace km::hashing
 {
 
-template<typename Hash, typename ...Args, typename>
+template<typename Hash, typename ...Args, std::enable_if_t<traits::is_hash_v<Hash>>*>
 typename Hash::digest_type compute(span<std::byte const> t_bytes, Args&& ...t_hash_args) noexcept
 {
 	Hash hash_object{ std::forward<Args>(t_hash_args)... };
@@ -19,7 +19,7 @@ typename Hash::digest_type compute(span<std::byte const> t_bytes, Args&& ...t_ha
 	return hash_object.finalize();
 }
 
-template<typename Hash, typename T, typename ...Args, typename>
+template<typename Hash, typename T, typename ...Args, std::enable_if_t<traits::is_hashable_v<T, Hash>>*>
 typename Hash::digest_type compute(object_tag, T const& t_object, Args&& ...t_hash_args) noexcept
 {
 	Hash hash_object{ std::forward<Args>(t_hash_args)... };
@@ -27,13 +27,13 @@ typename Hash::digest_type compute(object_tag, T const& t_object, Args&& ...t_ha
 	return hash_object.finalize();
 }
 
-template<typename Hash, typename>
+template<typename Hash, std::enable_if_t<traits::is_hash_v<Hash>>*>
 void process(Hash& t_hash, span<std::byte const> t_bytes) noexcept
 {
 	t_hash.process(t_bytes);
 }
 
-template<typename Hash, typename T, typename>
+template<typename Hash, typename T, std::enable_if_t<traits::is_hashable_v<T, Hash>>*>
 void process(Hash& t_hash, object_tag, T const& t_object) noexcept
 {
 	if constexpr (traits::has_member_hash_v<T, Hash>)

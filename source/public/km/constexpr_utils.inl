@@ -1,7 +1,7 @@
 //!
-//! @file   km/constexpr_utils.inl
-//! @author KanjiMachine
-//! @brief  Collection of constexpr utility functions.
+//! \file   km/constexpr_utils.inl
+//! \author KanjiMachine
+//! \brief  Collection of constexpr utility functions.
 //!
 
 #pragma once
@@ -15,7 +15,7 @@
 namespace km
 {
 
-template<typename T, typename>
+template<typename T, std::enable_if_t<traits::is_char_type_v<T>>*>
 constexpr int strcmp(T const* t_left, T const* t_right) noexcept
 {
 	while (*t_left || *t_right)
@@ -33,7 +33,7 @@ constexpr int strcmp(T const* t_left, T const* t_right) noexcept
 	return 0;
 }
 
-template<typename T, typename>
+template<typename T, std::enable_if_t<traits::is_char_type_v<T>>*>
 constexpr int strncmp(T const* t_left, T const* t_right, std::size_t t_max_length) noexcept
 {
 	while (t_max_length && (*t_left || *t_right))
@@ -87,7 +87,7 @@ constexpr int strncasecmp(char const* t_left, char const* t_right, std::size_t t
 	return 0;
 }
 
-template<typename T, typename>
+template<typename T, std::enable_if_t<traits::is_char_type_v<T>>*>
 constexpr std::size_t strlen(T const* t_string) noexcept
 {
 	T const* end = t_string;
@@ -98,7 +98,7 @@ constexpr std::size_t strlen(T const* t_string) noexcept
 	return end - t_string;
 }
 
-template<typename T, typename>
+template<typename T, std::enable_if_t<traits::is_char_type_v<T>>*>
 constexpr std::size_t strnlen(T const* t_string, std::size_t t_max_length) noexcept
 {
 	T const* end = t_string;
@@ -153,7 +153,7 @@ constexpr std::size_t array_size(T (&t_array)[Size]) noexcept
 	return Size;
 }
 
-template<typename T, typename>
+template<typename T, std::enable_if_t<std::is_integral_v<T>&& std::is_unsigned_v<T>>*>
 constexpr std::make_signed_t<T> as_signed(T t_value) noexcept
 {
 	using signed_t = std::make_signed_t<T>;
@@ -169,7 +169,7 @@ constexpr std::make_signed_t<T> as_signed(T t_value) noexcept
 	}
 }
 
-template<typename T, typename>
+template<typename T, std::enable_if_t<std::is_integral_v<T>&& std::is_signed_v<T>>*>
 constexpr std::make_unsigned_t<T> as_unsigned(T t_value) noexcept
 {
 	using unsigned_t = std::make_unsigned_t<T>;
@@ -185,7 +185,7 @@ constexpr std::make_unsigned_t<T> as_unsigned(T t_value) noexcept
 	}
 }
 
-template<std::size_t Bits, typename T, typename>
+template<std::size_t Bits, typename T, std::enable_if_t<std::is_integral_v<T>&& std::is_signed_v<T>>*>
 constexpr T from_signed_with_bits(T t_value) noexcept
 {
 	static_assert(Bits > 0, "The amount of bits must be > 0.");

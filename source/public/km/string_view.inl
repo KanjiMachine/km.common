@@ -1,7 +1,7 @@
 //!
-//! @file   km/string_view.inl
-//! @author KanjiMachine
-//! @brief  Custom string view class.
+//! \file   km/string_view.inl
+//! \author KanjiMachine
+//! \brief  Custom string view class.
 //!
 
 #pragma once
@@ -129,14 +129,14 @@ void basic_string_view<T, Traits>::swap(basic_string_view& t_other) noexcept
 }
 
 template<typename T, typename Traits>
-template<typename Hash, typename>
+template<typename Hash, std::enable_if_t<hashing::traits::is_hash_v<Hash>>*>
 void basic_string_view<T, Traits>::hash(Hash& t_hash) const noexcept
 {
 	hashing::process(t_hash, { reinterpret_cast<std::byte const*>(get_data()), get_length() * sizeof(T) });
 }
 
 template<typename T, typename Traits>
-template<typename U, typename UTraits, typename>
+template<typename U, typename UTraits, std::enable_if_t<!std::is_same_v<T, U>&& std::is_same_v<T const, U>&& std::is_same_v<Traits, UTraits>>*>
 constexpr basic_string_view<T, Traits>::operator basic_string_view<U, UTraits>() const noexcept
 {
 	return { get_data(), get_length() };

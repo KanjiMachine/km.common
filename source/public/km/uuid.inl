@@ -1,7 +1,7 @@
 //!
-//! @file   km/uuid.inl
-//! @author KanjiMachine
-//! @brief  Universally unique identifier (UUID).
+//! \file   km/uuid.inl
+//! \author KanjiMachine
+//! \brief  Universally unique identifier (UUID).
 //!
 
 #pragma once
@@ -25,42 +25,42 @@ namespace km
 namespace detail_uuid
 {
 
-//! @brief The canonical string representation of the nil UUID.
-//! The format of this string is very important, as it determines the length of the string representation
+//! \brief The canonical string representation of the nil UUID.
+//! \warning The format of this string is very important, as it determines the length of the string representation
 //! supported by the uuid class API, as well as the parsing logic in uuid::from_string() and uuid::to_string().
 constexpr char nil_uuid_canonical_format[] = "00000000-0000-0000-0000-000000000000";
 
-//! @brief Bit mask that extracts the bits that specify the UUID version, from its high part.
+//! \brief Bit mask that extracts the bits that specify the UUID version, from its high part.
 constexpr std::uint64_t high_part_version_mask = 0x000000000000F000ull;
 
-//! @brief Bit shift for the UUID version value.
+//! \brief Bit shift for the UUID version value.
 constexpr int high_part_version_shift = 12;
 
-//! @brief Bit mask that extracts the bits that specify the UUID variant, from its low part.
+//! \brief Bit mask that extracts the bits that specify the UUID variant, from its low part.
 constexpr std::uint64_t low_part_variant_mask = 0xE000000000000000ull;
 
-//! @brief Bit shift for the UUID variant value.
+//! \brief Bit shift for the UUID variant value.
 constexpr int low_part_variant_shift = 61;
 
-//! @brief Bit mask used to check for UUID variant 0.
+//! \brief Bit mask used to check for UUID variant 0.
 constexpr std::uint64_t variant0_mask = 0b100;
 
-//! @brief Value used to check for UUID variant 0, after applying the mask.
+//! \brief Value used to check for UUID variant 0, after applying the mask.
 constexpr std::uint64_t variant0_value = 0b000;
 
-//! @brief Bit mask used to check for UUID variant 1.
+//! \brief Bit mask used to check for UUID variant 1.
 constexpr std::uint64_t variant1_mask = 0b110;
 
-//! @brief Value used to check for UUID variant 1, after applying the mask.
+//! \brief Value used to check for UUID variant 1, after applying the mask.
 constexpr std::uint64_t variant1_value = 0b100;
 
-//! @brief Bit mask used to check for UUID variant 2.
+//! \brief Bit mask used to check for UUID variant 2.
 constexpr std::uint64_t variant2_mask = 0b111;
 
-//! @brief Value used to check for UUID variant 2, after applying the mask.
+//! \brief Value used to check for UUID variant 2, after applying the mask.
 constexpr std::uint64_t variant2_value = 0b110;
 
-//! @brief Filter out the bits used for the variant field.
+//! \brief Filter out the bits used for the variant field.
 constexpr std::uint64_t get_low_part_without_variant_bits(std::uint64_t t_low_part) noexcept
 {
 	// Different variant values use different amount of bits.
@@ -85,15 +85,15 @@ constexpr std::uint64_t get_low_part_without_variant_bits(std::uint64_t t_low_pa
 	return t_low_part & ~(variant_mask << low_part_variant_shift);
 }
 
-//! @brief Seed sequence used to seed the random number generator used by uuid::random().
-//! The idea comes from this article: https://probablydance.com/2016/12/29/random_seed_seq-a-small-utility-to-properly-seed-random-number-generators-in-c/.
+//! \brief Seed sequence used to seed the random number generator used by uuid::random().
+//! \details The idea comes from this article: https://probablydance.com/2016/12/29/random_seed_seq-a-small-utility-to-properly-seed-random-number-generators-in-c/.
 class random_seed_sequence
 {
 public:
 	using result_type = std::random_device::result_type;
 
 public:
-	//! @return The seed sequence instance.
+	//! \return The seed sequence instance.
 	static random_seed_sequence& get_instance()
 	{
 		static thread_local random_seed_sequence s_sequence;
@@ -505,7 +505,7 @@ inline void uuid::swap(uuid& t_other) noexcept
 	swap(m_low_part, t_other.m_low_part);
 }
 
-template<typename Hash, typename>
+template<typename Hash, std::enable_if_t<hashing::traits::is_hash_v<Hash>>*>
 void uuid::hash(Hash& t_hash) const noexcept
 {
 	hashing::process(t_hash, hashing::object, m_high_part);

@@ -1,7 +1,7 @@
 //!
-//! @file   km/endian.h
-//! @author KanjiMachine
-//! @brief  Types and functions related to byte order (endianness).
+//! \file   km/endian.h
+//! \author KanjiMachine
+//! \brief  Types and functions related to byte order (endianness).
 //!
 
 #pragma once
@@ -13,16 +13,16 @@
 namespace km
 {
 
-//! @brief Machine endian-ness.
-//! It determines the order of bytes (least significant to most significant) for multi-byte values.
-//! It's a replacement for std::endian, which is available starting from C++20.
+//! \brief Machine endian-ness.
+//! \details It determines the order of bytes (least significant to most significant) for multi-byte values.
+//! \note It's a replacement for std::endian, which is available starting from C++20.
 enum class endian
 {
-	//! @brief Little-endian.
+	//! \brief Little-endian.
 	little,
-	//! @brief Big-endian.
+	//! \brief Big-endian.
 	big,
-	//! @brief Native endianness. It's either big, little or an entirely different value.
+	//! \brief Native endianness. It's either big, little or an entirely different value.
 	native
 #if KM_ENDIAN == 1
 	= little
@@ -31,12 +31,12 @@ enum class endian
 #endif
 };
 
-//! Swaps the bytes in an object.
-//! This function participates in overload resolution only if T is an integral type.
-//! It's a replacement for std::byteswap(), which is available starting from C++23.
-//! @param t_value The value.
-//! @return t_value with bytes swapped.
-template<typename T, typename = std::enable_if_t<std::is_integral_v<T>>>
+//! \brief Swaps the bytes in an object.
+//! \details This function participates in overload resolution only if T is an integral type.
+//! \note It's a replacement for std::byteswap(), which is available starting from C++23.
+//! \param t_value The value.
+//! \return t_value with bytes swapped.
+template<typename T, std::enable_if_t<std::is_integral_v<T>>* = nullptr>
 constexpr T byteswap(T t_value) noexcept;
 
 }

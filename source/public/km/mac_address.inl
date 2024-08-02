@@ -1,7 +1,7 @@
 //!
-//! @file   km/mac_address.inl
-//! @author KanjiMachine
-//! @brief  Media Access Control (MAC) address.
+//! \file   km/mac_address.inl
+//! \author KanjiMachine
+//! \brief  Media Access Control (MAC) address.
 //!
 
 #pragma once
@@ -22,15 +22,15 @@ namespace km
 namespace detail_mac_address
 {
 
-//! The string representation of the zero MAC address, according to IEEE 802.
-//! The format of this string is very important, as it determines the length of the string representation
+//! \brief The string representation of the zero MAC address, according to IEEE 802.
+//! \warning The format of this string is very important, as it determines the length of the string representation
 //! supported by the mac_address class API, as well as the parsing logic in mac_address::from_string() and mac_address::to_string().
 static constexpr char zero_mac_address_string[] = "00-00-00-00-00-00";
 
-//! Mask that defines which bit in the first octet defines whether the address is a multicast address or not.
+//! \brief Mask that defines which bit in the first octet defines whether the address is a multicast address or not.
 static constexpr std::uint8_t octet0_bulticast_bit_mask = 0x01;
 
-//! Mask that defines which bit in the first octet defines whether the address is a locally administered address (LLA) or not.
+//! \brief Mask that defines which bit in the first octet defines whether the address is a locally administered address (LLA) or not.
 static constexpr std::uint8_t octet0_lla_bit_mask = 0x02;
 
 }
@@ -218,7 +218,7 @@ inline void mac_address::swap(mac_address& t_other) noexcept
 	swap(m_octets, t_other.m_octets);
 }
 
-template<typename Hash, typename>
+template<typename Hash, std::enable_if_t<hashing::traits::is_hash_v<Hash>>*>
 void mac_address::hash(Hash& t_hash) const noexcept
 {
 	hashing::process(t_hash, hashing::object, m_octets);
@@ -305,6 +305,10 @@ constexpr mac_address operator""_mac(char const* t_szString, std::size_t t_lengt
 
 }
 
+#if !KM_COMMON_DISABLE_COMPILE_TIME_TESTS
+
 static_assert("22-3A-4B-7C-FF-FC"_mac == mac_address{ 0x22, 0x3A, 0x4B, 0x7C, 0xFF, 0xFC }, "Wrong implementation of km::literals::operator\"\"_mac.");
+
+#endif
 
 }

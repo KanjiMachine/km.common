@@ -1,7 +1,7 @@
 //!
-//! @file   km/macro_utils.inl
-//! @author KanjiMachine
-//! @brief  Collection of useful macros.
+//! \file   km/macro_utils.inl
+//! \author KanjiMachine
+//! \brief  Collection of useful macros.
 //!
 
 #pragma once

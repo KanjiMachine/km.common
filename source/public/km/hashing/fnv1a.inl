@@ -1,7 +1,7 @@
 //!
-//! @file   km/hashing/fnv1a.inl
-//! @author KanjiMachine
-//! @brief  Fowler-Noll-Vo hashing algorithm FNV-1a.
+//! \file   km/hashing/fnv1a.inl
+//! \author KanjiMachine
+//! \brief  Fowler-Noll-Vo hashing algorithm FNV-1a.
 //!
 
 #pragma once
@@ -14,14 +14,14 @@
 namespace km::hashing
 {
 
-template<typename T, typename E>
-constexpr fnv1a<T, E>::fnv1a() noexcept :
+template<typename T>
+constexpr fnv1a<T>::fnv1a() noexcept :
 	m_result{ basis() }
 {
 }
 
-template<typename T, typename E>
-constexpr typename fnv1a<T, E>::value_type fnv1a<T, E>::prime() noexcept
+template<typename T>
+constexpr typename fnv1a<T>::value_type fnv1a<T>::prime() noexcept
 {
 	constexpr std::size_t size_digits = std::numeric_limits<T>::digits;
 	if constexpr (size_digits == 64)
@@ -38,8 +38,8 @@ constexpr typename fnv1a<T, E>::value_type fnv1a<T, E>::prime() noexcept
 	}
 }
 
-template<typename T, typename E>
-constexpr typename fnv1a<T, E>::value_type fnv1a<T, E>::basis() noexcept
+template<typename T>
+constexpr typename fnv1a<T>::value_type fnv1a<T>::basis() noexcept
 {
 	constexpr std::size_t size_digits = std::numeric_limits<T>::digits;
 	if constexpr (size_digits == 64)
@@ -56,8 +56,8 @@ constexpr typename fnv1a<T, E>::value_type fnv1a<T, E>::basis() noexcept
 	}
 }
 
-template<typename T, typename E>
-constexpr void fnv1a<T, E>::process(span<std::byte const> t_bytes) noexcept
+template<typename T>
+constexpr void fnv1a<T>::process(span<std::byte const> t_bytes) noexcept
 {
 	constexpr value_type fnv_prime = prime();
 	for (std::byte b : t_bytes)
@@ -67,8 +67,8 @@ constexpr void fnv1a<T, E>::process(span<std::byte const> t_bytes) noexcept
 	}
 }
 
-template<typename T, typename E>
-constexpr typename fnv1a<T, E>::digest_type fnv1a<T, E>::finalize() const noexcept
+template<typename T>
+constexpr typename fnv1a<T>::digest_type fnv1a<T>::finalize() const noexcept
 {
 	return m_result;
 }

@@ -1,7 +1,7 @@
 //!
-//! @file   km/scope.inl
-//! @author KanjiMachine
-//! @brief  Execute functions upon exiting a scope.
+//! \file   km/scope.inl
+//! \author KanjiMachine
+//! \brief  Execute functions upon exiting a scope.
 //!
 
 #pragma once

@@ -1,7 +1,7 @@
 //!
-//! @file   km/event.inl
-//! @author KanjiMachine
-//! @brief  Synchronization event.
+//! \file   km/event.inl
+//! \author KanjiMachine
+//! \brief  Synchronization event.
 //!
 
 #pragma once
