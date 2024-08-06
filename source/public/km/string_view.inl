@@ -130,9 +130,9 @@ void basic_string_view<T, Traits>::swap(basic_string_view& t_other) noexcept
 
 template<typename T, typename Traits>
 template<typename Hash, std::enable_if_t<hashing::traits::is_hash_v<Hash>>*>
-void basic_string_view<T, Traits>::hash(Hash& t_hash) const noexcept
+constexpr void basic_string_view<T, Traits>::hash(Hash& t_hash) const noexcept
 {
-	hashing::process(t_hash, { reinterpret_cast<std::byte const*>(get_data()), get_length() * sizeof(T) });
+	hashing::process(t_hash, hashing::objects, span(get_data(), get_length()));
 }
 
 template<typename T, typename Traits>

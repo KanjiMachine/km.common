@@ -45,6 +45,11 @@ public:
 	//! \param t_bytes The span of bytes to process.
 	constexpr void process(span<std::byte const> t_bytes) noexcept;
 
+	//! \brief Feed a span of integral values to this hasher.
+	//! \param t_values The span of values to process.
+	template<typename IntegralType, std::enable_if_t<std::is_integral_v<IntegralType>>* = nullptr>
+	constexpr void process(span<IntegralType const> t_values) noexcept;
+
 	//! \brief Get the hash value computed so far.
 	//! \return The computed hash value.
 	constexpr digest_type finalize() const noexcept;

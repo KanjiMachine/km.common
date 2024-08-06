@@ -47,6 +47,8 @@ set(
 	"format_string.inl"
 	"hashed_string.h"
 	"hashed_string.inl"
+	"hashed_string_utils.h"
+	"hashed_string_utils.inl"
 	"id.h"
 	"id.inl"
 	"mac_address.h"

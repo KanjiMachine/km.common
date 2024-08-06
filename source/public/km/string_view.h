@@ -65,36 +65,36 @@ using const_u32string_view = basic_string_view<char32_t const>;
 inline namespace literals
 {
 
-//! \brief String view literal operator for string literals.
+//! \brief Literal operator for string view literals.
 constexpr const_string_view operator""_sv(char const* t_string, std::size_t t_length) noexcept;
 
-//! \brief String view literal operator for string literals that builds a trimmed string.
+//! \brief Literal operator for string view literals that builds a trimmed string.
 constexpr const_string_view operator""_tsv(char const* t_string, std::size_t t_length) noexcept;
 
-//! \brief String view literal operator for wide char string literals.
+//! \brief Literal operator for wide char string view literals.
 constexpr const_wstring_view operator""_sv(wchar_t const* t_string, std::size_t t_length) noexcept;
 
-//! \brief String view literal operator for wide char string literals that builds a trimmed string.
+//! \brief Literal operator for wide char string view literals that builds a trimmed string.
 constexpr const_wstring_view operator""_tsv(wchar_t const* t_string, std::size_t t_length) noexcept;
 
 #if KM_HAS_CHAR8
-//! \brief String view literal operator for UTF-8 string literals.
+//! \brief Literal operator for UTF-8 string view literals.
 constexpr const_u8string_view operator""_sv(char8_t const* t_string, std::size_t t_length) noexcept;
 
-//! \brief String view literal operator for UTF-8 string literals that builds a trimmed string.
+//! \brief Literal operator for UTF-8 string view literals that builds a trimmed string.
 constexpr const_u8string_view operator""_tsv(char8_t const* t_string, std::size_t t_length) noexcept;
 #endif
 
-//! \brief String view literal operator for UTF-16 string literals.
+//! \brief Literal operator for UTF-16 string view literals.
 constexpr const_u16string_view operator""_sv(char16_t const* t_string, std::size_t t_length) noexcept;
 
-//! \brief String view literal operator for UTF-16 string literals that builds a trimmed string.
+//! \brief Literal operator for UTF-16 string view literals that builds a trimmed string.
 constexpr const_u16string_view operator""_tsv(char16_t const* t_string, std::size_t t_length) noexcept;
 
-//! \brief String view literal operator for UTF-32 string literals.
+//! \brief Literal operator for UTF-32 string view literals.
 constexpr const_u32string_view operator""_sv(char32_t const* t_string, std::size_t t_length) noexcept;
 
-//! \brief String view literal operator for UTF-32 string literals that builds a trimmed string.
+//! \brief Literal operator for UTF-32 string view literals that builds a trimmed string.
 constexpr const_u32string_view operator""_tsv(char32_t const* t_string, std::size_t t_length) noexcept;
 
 }
@@ -178,7 +178,7 @@ public:
 	//! \brief Find the first occurrence of a char in the string view.
 	//! \param t_char The char to search for.
 	//! \param t_start_offset From where to start the search.
-	//! \return The index of the first occurrence of t_char on success; kNoPosition otherwise.
+	//! \return The index of the first occurrence of t_char on success; npos otherwise.
 	constexpr size_type find_first_of(value_type t_char, size_type t_start_offset = 0) const noexcept;
 
 	//! \brief Build a trimmed version of this string (with leading and trailing whitespaces removed).
@@ -190,9 +190,10 @@ public:
 	void swap(basic_string_view& t_other) noexcept;
 
 	//! \brief Compute the hash for this identifier object.
+	//! \note This function is constexpr iff processing value_type with Hash is constexpr.
 	//! \param t_hash The hash object to use.
 	template<typename Hash, std::enable_if_t<hashing::traits::is_hash_v<Hash>>* = nullptr>
-	void hash(Hash& t_hash) const noexcept;
+	constexpr void hash(Hash& t_hash) const noexcept;
 
 	// \brief Conversion operator from span of non-const elements to span of const elements.
 	template<typename U, typename UTraits, std::enable_if_t<!std::is_same_v<T, U>&& std::is_same_v<T const, U>&& std::is_same_v<Traits, UTraits>>* = nullptr>

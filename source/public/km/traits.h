@@ -333,6 +333,18 @@ struct only_one : std::bool_constant<((0 + ... + int(Traits::value)) == 1)> {};
 template<typename ...Traits>
 constexpr bool only_one_v = only_one<Traits...>::value;
 
+//! \brief Trait class that checks if at most one trait class in a list of classes is active.
+//! \details All the trait classes passed as argument are evaluated.
+//! \tparam ...Traits List of trait classes.
+template<typename ...Traits>
+struct at_most_one : std::bool_constant<((0 + ... + int(Traits::value)) <= 1)> {};
+
+//! \brief Compile-time constant equal to true iff at most one trait class in a list of classes is active.
+//! \details All the trait classes passed as argument are evaluated.
+//! \tparam ...Traits List of trait classes.
+template<typename ...Traits>
+constexpr bool at_most_one_v = at_most_one<Traits...>::value;
+
 //! \brief Trait class that checks if a type belongs to a types list.
 //! \tparam T The type to check.
 //! \tparam ...Types The types list.

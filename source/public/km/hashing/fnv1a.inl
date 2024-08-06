@@ -11,6 +11,8 @@
 // C++
 #include <limits>
 
+#include "../math_utils.h"
+
 namespace km::hashing
 {
 
@@ -64,6 +66,31 @@ constexpr void fnv1a<T>::process(span<std::byte const> t_bytes) noexcept
 	{
 		m_result ^= value_type(b);
 		m_result *= fnv_prime;
+	}
+}
+
+template<typename T>
+template<typename IntegralType, std::enable_if_t<std::is_integral_v<IntegralType>>*>
+constexpr void fnv1a<T>::process(span<IntegralType const> t_values) noexcept
+{
+	constexpr value_type fnv_prime = prime();
+	for (T v : t_values)
+	{
+		if constexpr (sizeof(T) == 1)
+		{
+			m_result ^= value_type(v);
+			m_result *= fnv_prime;
+		}
+		else
+		{
+			// Process each byte.
+			for (std::size_t i = 0; i < sizeof(T); ++i)
+			{
+				m_result ^= value_type(v & static_cast<unsigned char>(-1));
+				m_result *= fnv_prime;
+				v = rotl(v, CHAR_BIT);
+			}
+		}
 	}
 }
 

@@ -12,6 +12,7 @@
 #include <type_traits>
 
 #include "bit_mask.h"
+#include "hashing/traits.h"
 #include "span.h"
 
 //! \brief Format sequence used to print km::unicode::code_point objects.
@@ -134,6 +135,12 @@ public:
 	//! \return The amount of bytes required if the code point can be encoded in the target encoding; 0 otherwise.
 	template<encoding Encoding>
 	constexpr std::size_t get_length_in_bytes() const noexcept;
+
+	//! \brief Compute the hash for this UUID object.
+	//! \note This function is constexpr iff processing value_type with Hash is constexpr.
+	//! \param t_hash The hash object to use.
+	template<typename Hash, std::enable_if_t<hashing::traits::is_hash_v<Hash>>* = nullptr>
+	constexpr void hash(Hash& t_hash) const noexcept;
 
 	constexpr code_point& operator=(code_point) noexcept;
 	constexpr bool operator==(code_point) const noexcept;

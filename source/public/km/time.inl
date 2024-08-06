@@ -515,7 +515,7 @@ void time<StorageType, UnitsPerDay>::swap(time& t_other) noexcept
 
 template<typename StorageType, StorageType UnitsPerDay>
 template<typename Hash, std::enable_if_t<hashing::traits::is_hash_v<Hash>>*>
-void time<StorageType, UnitsPerDay>::hash(Hash& t_hash) const noexcept
+constexpr void time<StorageType, UnitsPerDay>::hash(Hash& t_hash) const noexcept
 {
 	hashing::process(t_hash, hashing::object, m_units);
 }

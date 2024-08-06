@@ -106,9 +106,10 @@ public:
 	void swap(mac_address& t_other) noexcept;
 
 	//! \brief Compute the hash for this MAC address object.
+	//! \note This function is constexpr iff processing std::uint8_t with Hash is constexpr.
 	//! \param t_hash The hash object to use.
 	template<typename Hash, std::enable_if_t<hashing::traits::is_hash_v<Hash>>* = nullptr>
-	void hash(Hash& t_hash) const noexcept;
+	constexpr void hash(Hash& t_hash) const noexcept;
 
 	constexpr mac_address& operator=(mac_address) noexcept;
 	constexpr bool operator==(mac_address) const noexcept;

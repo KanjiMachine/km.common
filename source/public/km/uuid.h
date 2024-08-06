@@ -166,9 +166,10 @@ public:
 	void swap(uuid& t_other) noexcept;
 
 	//! \brief Compute the hash for this UUID object.
+	//! \note This function is constexpr iff processing std::uint64_t with Hash is constexpr.
 	//! \param t_hash The hash object to use.
 	template<typename Hash, std::enable_if_t<hashing::traits::is_hash_v<Hash>>* = nullptr>
-	void hash(Hash& t_hash) const noexcept;
+	constexpr void hash(Hash& t_hash) const noexcept;
 
 	constexpr uuid& operator=(uuid) noexcept;
 	constexpr bool operator==(uuid) const noexcept;
