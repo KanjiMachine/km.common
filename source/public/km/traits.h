@@ -162,7 +162,7 @@ struct is_ieee_754_single_precision_type : std::bool_constant<
 	(std::numeric_limits<T>::max_exponent == 128)
 > {};
 
-//! \brief Compile-time constant equal to true iffthe floating-point type uses IEEE 754 single precision format (binary32).
+//! \brief Compile-time constant equal to true iff the floating-point type uses IEEE 754 single precision format (binary32).
 //! \sa is_ieee_754_single_precision_type
 //! \tparam T The floating-point type to check.
 template<typename T>
@@ -180,7 +180,7 @@ struct is_ieee_754_double_precision_type : std::bool_constant<
 	(std::numeric_limits<T>::max_exponent == 1024)
 > {};
 
-//! \brief Compile-time constant equal to true iffthe floating-point type uses IEEE 754 double precision format (binary64).
+//! \brief Compile-time constant equal to true iff the floating-point type uses IEEE 754 double precision format (binary64).
 //! \sa is_ieee_754_double_precision_type
 //! \tparam T The floating-point type to check.
 template<typename T>
@@ -198,7 +198,7 @@ struct is_ieee_754_quadruple_precision_type : std::bool_constant<
 	(std::numeric_limits<T>::max_exponent == 16384)
 > {};
 
-//! \brief Compile-time constant equal to true iffthe floating-point type uses IEEE 754 quadruple precision format (binary128).
+//! \brief Compile-time constant equal to true iff the floating-point type uses IEEE 754 quadruple precision format (binary128).
 //! \sa is_ieee_754_quadruple_precision_type
 //! \tparam T The floating-point type to check.
 template<typename T>
@@ -216,7 +216,7 @@ struct is_ieee_754_double_extended_precision_type : std::bool_constant<
 	(std::numeric_limits<T>::max_exponent == 16384)
 > {};
 
-//! \brief Compile-time constant equal to true iffthe floating-point type uses IEEE 754 double extended precision format (Intel 80-bit format).
+//! \brief Compile-time constant equal to true iff the floating-point type uses IEEE 754 double extended precision format (Intel 80-bit format).
 //! \sa is_ieee_754_double_extended_precision_type
 //! \tparam T The floating-point type to check.
 template<typename T>

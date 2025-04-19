@@ -21,6 +21,8 @@
 //! \endcode
 #define KM_UNPACK(...) __VA_ARGS__
 
+#define KM_UNPACK_STRINGIFY(...) #__VA_ARGS__
+
 //! \brief Force the compiler/linker to not discard a variable/function even if it's not used.
 //! \details This attribute can be used to ensure that static variables whose initializers have side effects are never discarded.
 //! \note A note about the attributes:
