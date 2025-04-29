@@ -99,15 +99,27 @@ public:
 	//! \return this.
 	constexpr bit_mask& remove(bit_mask t_value) noexcept;
 
+	//! \brief Add or remove flags from this bit mask.
+	//! \param t_value The flags to add or remove.
+	//! \param t_enabled Whether the flags should be added (true) or removed (false).
+	//! \return this.
+	constexpr bit_mask& toggle(bit_mask t_value, bool t_enabled) noexcept;
+
 	//! \brief Create a copy of this bit mask with additional flags sets.
 	//! \param t_value The flags to set.
 	//! \return A copy of this with t_value set.
-	constexpr bit_mask with(bit_mask t_value) noexcept;
+	constexpr bit_mask with(bit_mask t_value) const noexcept;
+
+	//! \brief Create a copy of this bit mask with some flags added or removed.
+	//! \param t_value The flags to add or remove.
+	//! \param t_enabled Whether the flags should be added (true) or removed (false).
+	//! \return A copy of this with t_value set or unset, depending on t_enabled.
+	constexpr bit_mask with(bit_mask t_value, bool t_enabled) const noexcept;
 
 	//! \brief Create a copy of this bit mask with some flags removed.
 	//! \param t_value The flags to unset.
 	//! \return A copy of this without t_value set.
-	constexpr bit_mask without(bit_mask t_value) noexcept;
+	constexpr bit_mask without(bit_mask t_value) const noexcept;
 
 	//! \brief Swap this bit mask object with another one.
 	//! \param t_other The bit mask object to swap with.

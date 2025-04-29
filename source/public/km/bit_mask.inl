@@ -86,13 +86,27 @@ constexpr bit_mask<Enum>& bit_mask<Enum>::remove(bit_mask t_value) noexcept
 }
 
 template<typename Enum>
-constexpr bit_mask<Enum> bit_mask<Enum>::with(bit_mask t_value) noexcept
+constexpr bit_mask<Enum>& bit_mask<Enum>::toggle(bit_mask t_value, bool t_enabled) noexcept
+{
+	m_value &= static_cast<value_type>(~t_value.m_value);
+	m_value |= static_cast<value_type>(t_value.m_value) * static_cast<value_type>(t_enabled);
+	return *this;
+}
+
+template<typename Enum>
+constexpr bit_mask<Enum> bit_mask<Enum>::with(bit_mask t_value) const noexcept
 {
 	return *this | t_value;
 }
 
 template<typename Enum>
-constexpr bit_mask<Enum> bit_mask<Enum>::without(bit_mask t_value) noexcept
+constexpr bit_mask<Enum> bit_mask<Enum>::with(bit_mask t_value, bool t_enabled) const noexcept
+{
+	return (*this & ~t_value) | (t_value * t_enabled);
+}
+
+template<typename Enum>
+constexpr bit_mask<Enum> bit_mask<Enum>::without(bit_mask t_value) const noexcept
 {
 	return *this & ~t_value;
 }

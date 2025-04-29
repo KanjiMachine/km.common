@@ -103,6 +103,8 @@ set(
 	"platform/compiler.h"
 	"platform/features.h"
 	"platform/target.h"
+	# POSIX extensions (in a portable way).
+	"posix/gnu_source.h"
 	# Unicode implementations.
 	"unicode/ascii.inl"
 	"unicode/ucs2.inl"
