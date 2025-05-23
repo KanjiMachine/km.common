@@ -14,7 +14,11 @@
 
 #include "platform.h"
 
-namespace km::traits
+namespace km
+{
+
+//! \brief Namespace that collects extensions to the standard header <type_traits>.
+inline namespace traits
 {
 
 //! \brief Compile-time constant that can be used as condition for a static_assert() inside a template to explicitly state that the check should always fail if the containing code path is instantiated.
@@ -363,6 +367,65 @@ struct is_any_of<T, FirstType, OtherTypes...> : is_any_of<T, OtherTypes...> {};
 template<typename T, typename ...Types>
 constexpr bool is_any_of_v = is_any_of<T, Types...>::value;
 
+//! \brief Trait class that tells whether a type is convertible to another type by only adding cv
+//! (const/volatile) qualifiers.
+//! \tparam T The type to convert from.
+//! \tparam U The type to convert to.
+template<typename T, typename U>
+struct is_cv_convertible : std::conjunction<
+	std::is_same<std::remove_cv_t<T>, std::remove_cv_t<U>>,
+	std::is_convertible<T*, U*>
+> {};
+
+//! \brief Compile-time constant equal to true iff a type is convertible to another type by only
+//! adding cv (const/volatile) qualifiers.
+//! \tparam T The type to convert from.
+//! \tparam U The type to convert to.
+template<typename T, typename U>
+static constexpr bool is_cv_convertible_v = is_cv_convertible<T, U>::value;
+
+//! \brief Trait class that tells whether a type can be initialized from a specific list of argument
+//! types using the brace syntax.
+//! \tparam T The type to check.
+//! \tparam ...Args The initialization arguments types.
+template<typename T, typename ...Args>
+struct is_brace_initializable
+{
+private:
+	template<typename U, typename = void>
+	struct _impl : std::false_type {};
+
+	template<typename U>
+	struct _impl<U, std::void_t<decltype(U{ std::declval<Args>()... })>> : std::true_type {};
+
+public:
+	static constexpr bool value = _impl<T>::value;
+};
+
+//! \brief Compile-time constant equal to true iff a type can be initialized from a specific list of
+//! argument types using the brace syntax.
+//! \tparam T The type to check.
+//! \tparam ...Args The initialization arguments types.
+template<typename T, typename ...Args>
+static constexpr bool is_brace_initializable_v = is_brace_initializable<T, Args...>::value;
+
+//! \brief Trait class that tells whether a type is an aggregate type that can be initialized from
+//! a specific list of argument types via aggregate initialization.
+//! \tparam T The type to check.
+//! \tparam ...Args The initialization arguments types.
+template<typename T, typename ...Args>
+struct is_aggregate_initializable : std::conjunction<
+	std::is_aggregate<T>,
+	is_brace_initializable<T, Args...>
+> {};
+
+//! \brief Compile-time constant equal to true iff a type is an aggregate type that can be
+//! initialized from a specific list of argument types via aggregate initialization.
+//! \tparam T The type to check.
+//! \tparam ...Args The initialization arguments types.
+template<typename T, typename ...Args>
+static constexpr bool is_aggregate_initializable_v = is_aggregate_initializable<T, Args...>::value;
+
 //! \brief Trait class that provides the index of the first occurrence of a type in a list of types.
 //! \details If the type is not in the list, then a compile-time error occurs.
 //! \tparam T The type whose index is requested.
@@ -406,21 +469,6 @@ struct type_at<Index, FirstType, OtherTypes...> : type_at<Index - 1, OtherTypes.
 //! \tparam ...Types The list of types.
 template<std::size_t Index, typename ...Types>
 using type_at_t = typename type_at<Index, Types...>::type;
-
-//! \brief Trait class that tells whether a type is convertible to another type only by adding cv (const/volatile) qualifiers.
-//! \tparam T The type to convert from.
-//! \tparam U The type to convert to.
-template<typename T, typename U>
-struct is_cv_convertible : std::conjunction<
-	std::is_same<std::remove_cv_t<T>, std::remove_cv_t<U>>,
-	std::is_convertible<T*, U*>
-> {};
-
-//! \brief Compile-time constant equal to true if a type is convertible to another type only by adding cv (const/volatile) qualifiers.
-//! \tparam T The type to convert from.
-//! \tparam U The type to convert to.
-template<typename T, typename U>
-static constexpr bool is_cv_convertible_v = is_cv_convertible<T, U>::value;
 
 //! \brief Compile-time list of types.
 //! \tparam ...Types The types in the list.
@@ -1045,5 +1093,7 @@ constexpr auto get_overloaded_noexcept_function(ReturnValue(Object::* t_function
 //! \param t_function Pointer to the overloaded non-static member function.
 template<typename ...Args, typename Object, typename ReturnValue>
 constexpr auto get_overloaded_noexcept_function(ReturnValue(Object::* t_function)(Args...) const volatile&& noexcept) noexcept { return t_function; }
+
+}
 
 }

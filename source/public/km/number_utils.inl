@@ -20,7 +20,7 @@
 namespace km
 {
 
-template<typename T, number_to_string_format Format, std::enable_if_t<traits::is_number_type_convertible_to_string_v<T>>*>
+template<typename T, number_to_string_format Format, std::enable_if_t<is_number_type_convertible_to_string_v<T>>*>
 constexpr std::size_t get_number_to_string_minimum_string_length()
 {
 	if constexpr (std::is_floating_point_v<T>)
@@ -80,12 +80,12 @@ constexpr std::size_t get_number_to_string_minimum_string_length()
 		}
 		else
 		{
-			static_assert(traits::static_error_v<T>, "Unsupported Format value.");
+			static_assert(static_error_v<T>, "Unsupported Format value.");
 		}
 	}
 }
 
-template<typename T, std::enable_if_t<traits::is_number_type_convertible_to_string_v<T>>*>
+template<typename T, std::enable_if_t<is_number_type_convertible_to_string_v<T>>*>
 constexpr std::size_t get_string_to_number_minimum_string_length()
 {
 	if constexpr (std::is_floating_point_v<T>)
@@ -105,7 +105,7 @@ constexpr std::size_t get_string_to_number_minimum_string_length()
 	}
 }
 
-template<number_to_string_format Format, typename T, std::enable_if_t<traits::is_number_type_convertible_to_string_v<T>>*>
+template<number_to_string_format Format, typename T, std::enable_if_t<is_number_type_convertible_to_string_v<T>>*>
 char* number_to_string(T t_value, char* t_out, char* t_end)
 {
 	if constexpr (std::is_floating_point_v<T>)
@@ -251,7 +251,7 @@ char* number_to_string(T t_value, char* t_out, char* t_end)
 	}
 }
 
-template<typename T, std::enable_if_t<traits::is_number_type_convertible_to_string_v<T>>*>
+template<typename T, std::enable_if_t<is_number_type_convertible_to_string_v<T>>*>
 char const* string_to_number(T& t_value, char const* t_in, char const* t_end)
 {
 	if constexpr (std::is_floating_point_v<T>)
@@ -389,7 +389,7 @@ constexpr std::size_t _floating_point_bytes_length() noexcept
 	}
 	else
 	{
-		static_assert(traits::static_error_v<T>, "Type T is not a floating-point type.");
+		static_assert(static_error_v<T>, "Type T is not a floating-point type.");
 	}
 }
 
@@ -409,7 +409,7 @@ constexpr std::size_t _floating_point_bytes_offset() noexcept
 template<bool SwapBytes, typename T>
 std::byte* _number_to_bytes(T t_value, std::byte* t_out, std::byte* t_end) noexcept
 {
-	static_assert(traits::is_number_type_convertible_to_bytes_v<T>, "Type T doesn't support number <-> bytes conversion.");
+	static_assert(is_number_type_convertible_to_bytes_v<T>, "Type T doesn't support number <-> bytes conversion.");
 
 #if !KM_NUMBER_TO_BYTES_NO_BUFFER_CHECK
 	if ((t_end - t_out) < get_number_bytes_length<T>())
@@ -456,7 +456,7 @@ std::byte* _number_to_bytes(T t_value, std::byte* t_out, std::byte* t_end) noexc
 template<bool SwapBytes, typename T>
 std::byte const* _bytes_to_number(T& t_value, std::byte const* t_in, std::byte const* t_end) noexcept
 {
-	static_assert(traits::is_number_type_convertible_to_bytes_v<T>, "Type T doesn't support number <-> bytes conversion.");
+	static_assert(is_number_type_convertible_to_bytes_v<T>, "Type T doesn't support number <-> bytes conversion.");
 
 #if !KM_NUMBER_TO_BYTES_NO_BUFFER_CHECK
 	if ((t_end - t_in) < get_number_bytes_length<T>())
@@ -511,7 +511,7 @@ std::byte const* _bytes_to_number(T& t_value, std::byte const* t_in, std::byte c
 
 }
 
-template<typename T, std::enable_if_t<traits::is_number_type_convertible_to_bytes_v<T>>*>
+template<typename T, std::enable_if_t<is_number_type_convertible_to_bytes_v<T>>*>
 constexpr std::size_t get_number_bytes_length() noexcept
 {
 	if constexpr (std::is_integral_v<T>)
@@ -524,17 +524,17 @@ constexpr std::size_t get_number_bytes_length() noexcept
 	}
 }
 
-template<endian Endian, typename T, std::enable_if_t<traits::is_number_type_convertible_to_bytes_v<T>>*>
+template<endian Endian, typename T, std::enable_if_t<is_number_type_convertible_to_bytes_v<T>>*>
 std::byte* number_to_bytes(T t_value, std::byte* t_out, std::byte* t_end) noexcept
 {
-	static_assert((endian::native == endian::little) || (endian::native == endian::big) || traits::static_error_v<T>, "Native endian-ness must be either 'little' or 'big'. Other values are not supported.");
+	static_assert((endian::native == endian::little) || (endian::native == endian::big) || static_error_v<T>, "Native endian-ness must be either 'little' or 'big'. Other values are not supported.");
 	return detail_number_utils::_number_to_bytes<Endian != endian::native>(t_value, t_out, t_end);
 }
 
-template<typename T, std::enable_if_t<traits::is_number_type_convertible_to_bytes_v<T>>*>
+template<typename T, std::enable_if_t<is_number_type_convertible_to_bytes_v<T>>*>
 std::byte* number_to_bytes(T t_value, std::byte* t_out, std::byte* t_end, endian t_endian) noexcept
 {
-	static_assert((endian::native == endian::little) || (endian::native == endian::big) || traits::static_error_v<T>, "Native endian-ness must be either 'little' or 'big'. Other values are not supported.");
+	static_assert((endian::native == endian::little) || (endian::native == endian::big) || static_error_v<T>, "Native endian-ness must be either 'little' or 'big'. Other values are not supported.");
 	if (t_endian == endian::native)
 	{
 		return detail_number_utils::_number_to_bytes<false>(t_value, t_out, t_end);
@@ -545,17 +545,17 @@ std::byte* number_to_bytes(T t_value, std::byte* t_out, std::byte* t_end, endian
 	}
 }
 
-template<endian Endian, typename T, std::enable_if_t<traits::is_number_type_convertible_to_bytes_v<T>>*>
+template<endian Endian, typename T, std::enable_if_t<is_number_type_convertible_to_bytes_v<T>>*>
 std::byte const* bytes_to_number(T& t_value, std::byte const* t_in, std::byte const* t_end) noexcept
 {
-	static_assert((endian::native == endian::little) || (endian::native == endian::big) || traits::static_error_v<T>, "Native endian-ness must be either 'little' or 'big'. Other values are not supported.");
+	static_assert((endian::native == endian::little) || (endian::native == endian::big) || static_error_v<T>, "Native endian-ness must be either 'little' or 'big'. Other values are not supported.");
 	return detail_number_utils::_bytes_to_number<Endian != endian::native>(t_value, t_in, t_end);
 }
 
-template<typename T, std::enable_if_t<traits::is_number_type_convertible_to_bytes_v<T>>*>
+template<typename T, std::enable_if_t<is_number_type_convertible_to_bytes_v<T>>*>
 std::byte const* bytes_to_number(T& t_value, std::byte const* t_in, std::byte const* t_end, endian t_endian) noexcept
 {
-	static_assert((endian::native == endian::little) || (endian::native == endian::big) || traits::static_error_v<T>, "Native endian-ness must be either 'little' or 'big'. Other values are not supported.");
+	static_assert((endian::native == endian::little) || (endian::native == endian::big) || static_error_v<T>, "Native endian-ness must be either 'little' or 'big'. Other values are not supported.");
 	if (t_endian == endian::native)
 	{
 		return detail_number_utils::_bytes_to_number<false>(t_value, t_in, t_end);

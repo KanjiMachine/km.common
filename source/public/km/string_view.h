@@ -102,7 +102,7 @@ constexpr const_u32string_view operator""_tsv(char32_t const* t_string, std::siz
 template<typename T, typename Traits>
 class basic_string_view : private span<T>
 {
-	static_assert(traits::is_char_type_v<T>, "km::basic_string_view: T must be a char type.");
+	static_assert(is_char_type_v<T>, "km::basic_string_view: T must be a char type.");
 	using _base = span<T>;
 
 public:
@@ -192,7 +192,7 @@ public:
 	//! \brief Compute the hash for this identifier object.
 	//! \note This function is constexpr iff processing value_type with Hash is constexpr.
 	//! \param t_hash The hash object to use.
-	template<typename Hash, std::enable_if_t<hashing::traits::is_hash_v<Hash>>* = nullptr>
+	template<typename Hash, std::enable_if_t<hashing::is_hash_v<Hash>>* = nullptr>
 	constexpr void hash(Hash& t_hash) const noexcept;
 
 	// \brief Conversion operator from span of non-const elements to span of const elements.

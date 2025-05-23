@@ -505,7 +505,7 @@ inline void uuid::swap(uuid& t_other) noexcept
 	swap(m_low_part, t_other.m_low_part);
 }
 
-template<typename Hash, std::enable_if_t<hashing::traits::is_hash_v<Hash>>*>
+template<typename Hash, std::enable_if_t<hashing::is_hash_v<Hash>>*>
 constexpr void uuid::hash(Hash& t_hash) const noexcept
 {
 	hashing::process(t_hash, hashing::object, m_high_part);

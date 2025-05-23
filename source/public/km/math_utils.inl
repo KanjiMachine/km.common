@@ -16,7 +16,7 @@
 namespace km
 {
 
-template<typename T, std::enable_if_t<traits::is_non_bool_integral_v<T>>*>
+template<typename T, std::enable_if_t<is_non_bool_integral_v<T>>*>
 constexpr T sum_no_overflow(T t_a, T t_b)
 {
 #if KM_COMPILER_GNU
@@ -73,7 +73,7 @@ constexpr T sum_no_overflow(T t_a, T t_b)
 #endif
 }
 
-template<typename T, std::enable_if_t<traits::is_non_bool_integral_v<T>>*>
+template<typename T, std::enable_if_t<is_non_bool_integral_v<T>>*>
 constexpr T diff_no_overflow(T t_a, T t_b)
 {
 #if KM_COMPILER_GNU
@@ -129,13 +129,13 @@ constexpr T diff_no_overflow(T t_a, T t_b)
 #endif
 }
 
-template<typename T, std::enable_if_t<traits::is_non_bool_integral_v<T>>*>
+template<typename T, std::enable_if_t<is_non_bool_integral_v<T>>*>
 constexpr T div_floor(T t_a, T t_b)
 {
 	return (t_a / t_b) - ((t_a % t_b) < 0);
 }
 
-template<typename T, std::enable_if_t<traits::is_non_bool_integral_v<T>>*>
+template<typename T, std::enable_if_t<is_non_bool_integral_v<T>>*>
 constexpr T div_ceil(T t_a, T t_b)
 {
 	return (t_a / t_b) + ((t_a % t_b) > 0);
@@ -153,7 +153,7 @@ constexpr T euclidean_mod(T t_a, T t_b) noexcept
 	return (t_a % t_b) + (t_b * ((t_a % t_b) < 0));
 }
 
-template<typename T, std::enable_if_t<traits::is_non_bool_unsigned_v<T>>*>
+template<typename T, std::enable_if_t<is_non_bool_unsigned_v<T>>*>
 constexpr T rotl(T t_value, unsigned int t_count) noexcept
 {
 	constexpr unsigned int mask = (std::numeric_limits<T>::digits - 1);

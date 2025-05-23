@@ -12,7 +12,7 @@
 namespace km
 {
 
-namespace traits
+inline namespace traits
 {
 
 //! \brief Type traits class that determines whether a certain class is a scoped_value setter or not.
@@ -59,8 +59,8 @@ template<typename T, typename Setter = default_scoped_value_setter<T>>
 class scoped_value : private Setter
 {
 	static_assert(std::disjunction_v<
-		traits::is_scoped_value_setter<Setter, T, T const&>,
-		traits::is_scoped_value_setter<Setter, T, T&&>
+		is_scoped_value_setter<Setter, T, T const&>,
+		is_scoped_value_setter<Setter, T, T&&>
 	>, "Setter must be a valid setter for T.");
 
 public:
@@ -68,7 +68,7 @@ public:
 	//! \param t_object The object to modify.
 	//! \param t_value The value to assign to the object for the duration of the current scope.
 	//! \param t_setter_args Arguments to forward to the constructor of Setter.
-	template<typename U, typename ...Args, std::enable_if_t<traits::is_scoped_value_setter_v<Setter, T, U>>* = nullptr>
+	template<typename U, typename ...Args, std::enable_if_t<is_scoped_value_setter_v<Setter, T, U>>* = nullptr>
 	explicit scoped_value(T& t_object, U&& t_value, Args&& ...t_setter_args);
 
 	~scoped_value();
@@ -81,7 +81,7 @@ private:
 //! \brief Create a scoped setter using the default value setter.
 //! \param t_object The object to modify.
 //! \param t_value The value to assign to the object for the duration of the current scope.
-template<typename T, typename U, std::enable_if_t<traits::is_scoped_value_setter_v<default_scoped_value_setter<T>, T, U>>* = nullptr>
+template<typename T, typename U, std::enable_if_t<is_scoped_value_setter_v<default_scoped_value_setter<T>, T, U>>* = nullptr>
 [[nodiscard]] scoped_value<T, default_scoped_value_setter<T>> make_scoped_value(T& t_object, U&& t_value);
 
 }

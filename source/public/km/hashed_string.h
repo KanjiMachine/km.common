@@ -146,8 +146,8 @@ constexpr hashed_u32string_view operator""_thsv(char32_t const* t_string, std::s
 template<typename CharType, typename HashAlgorithm>
 class basic_hashed_string
 {
-	static_assert(traits::is_char_type_v<CharType>, "km::basic_hashed_string: CharType must be a valid char type.");
-	static_assert(hashing::traits::is_hash_v<HashAlgorithm>, "km::basic_hashed_string: HashAlgorithm must be a valid hashing algorithm.");
+	static_assert(is_char_type_v<CharType>, "km::basic_hashed_string: CharType must be a valid char type.");
+	static_assert(hashing::is_hash_v<HashAlgorithm>, "km::basic_hashed_string: HashAlgorithm must be a valid hashing algorithm.");
 
 	using string_view_type = basic_string_view<CharType const>;
 	using hashed_string_view_type = basic_hashed_string_view<CharType, HashAlgorithm>;
@@ -299,8 +299,8 @@ constexpr bool operator!=(basic_string_view<CharType const> t_left, basic_hashed
 template<typename CharType, typename HashAlgorithm>
 class basic_hashed_string_view
 {
-	static_assert(traits::is_char_type_v<CharType>, "km::basic_hashed_string_view: CharType must be a valid char type.");
-	static_assert(hashing::traits::is_hash_v<HashAlgorithm>, "km::basic_hashed_string_view: HashAlgorithm must be a valid hashing algorithm.");
+	static_assert(is_char_type_v<CharType>, "km::basic_hashed_string_view: CharType must be a valid char type.");
+	static_assert(hashing::is_hash_v<HashAlgorithm>, "km::basic_hashed_string_view: HashAlgorithm must be a valid hashing algorithm.");
 
 	using string_view_type = basic_string_view<CharType const>;
 	using hashed_string_type = basic_hashed_string<CharType, HashAlgorithm>;

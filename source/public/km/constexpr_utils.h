@@ -21,7 +21,7 @@ namespace km
 //! \param t_left The first string; it must be null-terminated (with a character of value 0).
 //! \param t_right The second string; it must be null-terminated (with a character of value 0).
 //! \return 0 if the two strings are equal, or the difference (as unsigned char) between the first char that differs in the first and second string.
-template<typename T, std::enable_if_t<traits::is_char_type_v<T>>* = nullptr>
+template<typename T, std::enable_if_t<is_char_type_v<T>>* = nullptr>
 constexpr int strcmp(T const* t_left, T const* t_right) noexcept;
 
 //! \brief Constexpr template variant of std::strncmp().
@@ -29,7 +29,7 @@ constexpr int strcmp(T const* t_left, T const* t_right) noexcept;
 //! \param t_right The second string; it must be either null-terminated (with a character of value 0) or contain at least t_max_length characters; nullptr is allowed if t_max_length == 0.
 //! \param t_max_length The maximum amount of characters to compare.
 //! \return 0 if the two strings are equal or t_max_length is 0, or the difference (as unsigned char) between the first char that differs in the first and second string.
-template<typename T, std::enable_if_t<traits::is_char_type_v<T>>* = nullptr>
+template<typename T, std::enable_if_t<is_char_type_v<T>>* = nullptr>
 constexpr int strncmp(T const* t_left, T const* t_right, std::size_t t_max_length) noexcept;
 
 //! \brief Constexpr variant of ::strcasecmp() (case-insensitive strcmp, POSIX standard).
@@ -48,14 +48,14 @@ constexpr int strncasecmp(char const* t_left, char const* t_right, std::size_t t
 //! \brief Constexpr template variant of std::strlen().
 //! \param t_string The string; it must be null-terminated (with a character of value 0).
 //! \return The length of t_string.
-template<typename T, std::enable_if_t<traits::is_char_type_v<T>>* = nullptr>
+template<typename T, std::enable_if_t<is_char_type_v<T>>* = nullptr>
 constexpr std::size_t strlen(T const* t_string) noexcept;
 
 //! \brief Constexpr template variant of std::strnlen().
 //! \param t_string The string; it must be either null-terminated (with a character of value 0) or contain at least t_max_length characters; nullptr is allowed if t_max_length == 0.
 //! \param t_max_length The string's maximum length.
 //! \return The length of t_string, or t_max_length if the string is not null-terminated or t_max_length == 0.
-template<typename T, std::enable_if_t<traits::is_char_type_v<T>>* = nullptr>
+template<typename T, std::enable_if_t<is_char_type_v<T>>* = nullptr>
 constexpr std::size_t strnlen(T const* t_string, std::size_t t_max_length) noexcept;
 
 //! \brief Locale-independent constexpr variant of std::isspace.

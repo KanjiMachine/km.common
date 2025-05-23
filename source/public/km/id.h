@@ -61,7 +61,7 @@ public:
 	//! \brief Compute the hash for this identifier object.
 	//! \note This function is constexpr iff processing value_type with Hash is constexpr.
 	//! \param t_hash The hash object to use.
-	template<typename Hash, std::enable_if_t<hashing::traits::is_hash_v<Hash>>* = nullptr>
+	template<typename Hash, std::enable_if_t<hashing::is_hash_v<Hash>>* = nullptr>
 	constexpr void hash(Hash& t_hash) const noexcept;
 
 	constexpr id& operator=(id t_other) noexcept;

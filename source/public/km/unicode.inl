@@ -83,7 +83,7 @@ constexpr std::size_t code_point::get_length_in_bytes() const noexcept
 	return detail_unicode::encoding_traits<Encoding>::code_units(m_value) * detail_unicode::encoding_traits<Encoding>::code_unit_size;
 }
 
-template<typename Hash, std::enable_if_t<hashing::traits::is_hash_v<Hash>>*>
+template<typename Hash, std::enable_if_t<hashing::is_hash_v<Hash>>*>
 constexpr void code_point::hash(Hash& t_hash) const noexcept
 {
 	hashing::process(t_hash, hashing::object, m_value);

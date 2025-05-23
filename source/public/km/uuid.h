@@ -168,7 +168,7 @@ public:
 	//! \brief Compute the hash for this UUID object.
 	//! \note This function is constexpr iff processing std::uint64_t with Hash is constexpr.
 	//! \param t_hash The hash object to use.
-	template<typename Hash, std::enable_if_t<hashing::traits::is_hash_v<Hash>>* = nullptr>
+	template<typename Hash, std::enable_if_t<hashing::is_hash_v<Hash>>* = nullptr>
 	constexpr void hash(Hash& t_hash) const noexcept;
 
 	constexpr uuid& operator=(uuid) noexcept;

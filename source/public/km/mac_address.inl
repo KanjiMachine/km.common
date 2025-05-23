@@ -218,7 +218,7 @@ inline void mac_address::swap(mac_address& t_other) noexcept
 	swap(m_octets, t_other.m_octets);
 }
 
-template<typename Hash, std::enable_if_t<hashing::traits::is_hash_v<Hash>>*>
+template<typename Hash, std::enable_if_t<hashing::is_hash_v<Hash>>*>
 constexpr void mac_address::hash(Hash& t_hash) const noexcept
 {
 	hashing::process(t_hash, hashing::objects, span(m_octets));

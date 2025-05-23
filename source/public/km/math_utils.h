@@ -12,7 +12,7 @@
 namespace km
 {
 
-namespace traits
+inline namespace traits
 {
 
 //! \brief Trait class that determines if a type is an integral type that is not bool.
@@ -53,7 +53,7 @@ constexpr bool is_non_bool_unsigned_v = is_non_bool_unsigned<T>::value;
 //! \param t_a The first operand.
 //! \param t_b The second operand.
 //! \return The sum of the two numbers, clamped to prevent overflow/underflow.
-template<typename T, std::enable_if_t<traits::is_non_bool_integral_v<T>>* = nullptr>
+template<typename T, std::enable_if_t<is_non_bool_integral_v<T>>* = nullptr>
 constexpr T sum_no_overflow(T t_a, T t_b);
 
 //! \brief Compute the difference between two integral numbers, clamping the result in case of overflow/underflow.
@@ -62,21 +62,21 @@ constexpr T sum_no_overflow(T t_a, T t_b);
 //! \param t_a The first operand.
 //! \param t_b The second operand.
 //! \return The difference between the two numbers, clamped to prevent overflow/underflow.
-template<typename T, std::enable_if_t<traits::is_non_bool_integral_v<T>>* = nullptr>
+template<typename T, std::enable_if_t<is_non_bool_integral_v<T>>* = nullptr>
 constexpr T diff_no_overflow(T t_a, T t_b);
 
 //! \brief Compute the division between two integral numbers, rounding the result down.
 //! \param t_a The first operand.
 //! \param t_b The second operand; it must be > 0.
 //! \return t_a / t_b, rounded down.
-template<typename T, std::enable_if_t<traits::is_non_bool_integral_v<T>>* = nullptr>
+template<typename T, std::enable_if_t<is_non_bool_integral_v<T>>* = nullptr>
 constexpr T div_floor(T t_a, T t_b);
 
 //! \brief Compute the division between two integral numbers, rounding the result up.
 //! \param t_a The first operand.
 //! \param t_b The second operand; it must be > 0.
 //! \return t_a / t_b, rounded up.
-template<typename T, std::enable_if_t<traits::is_non_bool_integral_v<T>>* = nullptr>
+template<typename T, std::enable_if_t<is_non_bool_integral_v<T>>* = nullptr>
 constexpr T div_ceil(T t_a, T t_b);
 
 //! \brief Performs an euclidean division. It behaves differently than the builtin operator / with a negative dividend.
@@ -98,7 +98,7 @@ constexpr T euclidean_mod(T t_a, T t_b) noexcept;
 //! \param t_value The value whose bits will be rotated.
 //! \param t_count The rotation length.
 //! \return t_value with its bits rotated to the left by t_count positions.
-template<typename T, std::enable_if_t<traits::is_non_bool_unsigned_v<T>>* = nullptr>
+template<typename T, std::enable_if_t<is_non_bool_unsigned_v<T>>* = nullptr>
 constexpr T rotl(T t_value, unsigned int t_count) noexcept;
 
 //! \brief Compute the sum of all the elements in a C-style array.

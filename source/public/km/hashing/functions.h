@@ -35,7 +35,7 @@ inline constexpr objects_tag objects;
 //! \param t_bytes The data to hash.
 //! \param ...t_hash_args Arguments forwarded to the Hash class's constructor.
 //! \return The digest of the input data.
-template<typename Hash, typename ...Args, std::enable_if_t<traits::is_hash_v<Hash>>* = nullptr>
+template<typename Hash, typename ...Args, std::enable_if_t<is_hash_v<Hash>>* = nullptr>
 constexpr typename Hash::digest_type compute(span<std::byte const> t_bytes, Args&& ...t_hash_args) noexcept;
 
 //! \brief Compute the hash digest of an object using a specific Hash implementation.
@@ -44,7 +44,7 @@ constexpr typename Hash::digest_type compute(span<std::byte const> t_bytes, Args
 //! \param t_object The object to hash.
 //! \param ...t_hash_args Arguments forwarded to the Hash class's constructor.
 //! \return The digest of the input object.
-template<typename Hash, typename T, typename ...Args, std::enable_if_t<traits::is_hashable_v<T, Hash>>* = nullptr>
+template<typename Hash, typename T, typename ...Args, std::enable_if_t<is_hashable_v<T, Hash>>* = nullptr>
 constexpr typename Hash::digest_type compute(object_tag, T const& t_object, Args&& ...t_hash_args) noexcept;
 
 //! \brief Compute the hash digest of a span of objects using a specific Hash implementation.
@@ -53,28 +53,28 @@ constexpr typename Hash::digest_type compute(object_tag, T const& t_object, Args
 //! \param t_objects Span of objects to hash.
 //! \param ...t_hash_args Arguments forwarded to the Hash class's constructor.
 //! \return The digest of the input objects.
-template<typename Hash, typename T, typename ...Args, std::enable_if_t<traits::is_hashable_v<T, Hash>>* = nullptr>
+template<typename Hash, typename T, typename ...Args, std::enable_if_t<is_hashable_v<T, Hash>>* = nullptr>
 constexpr typename Hash::digest_type compute(objects_tag, span<T const> t_objects, Args&& ...t_hash_args) noexcept;
 
 //! \brief Feed a sequence of bytes to an Hash object.
 //! \note This function is constexpr if Hash has constexpr process method.
 //! \param t_hash The Hash object.
 //! \param t_bytes The data to hash.
-template<typename Hash, std::enable_if_t<traits::is_hash_v<Hash>>* = nullptr>
+template<typename Hash, std::enable_if_t<is_hash_v<Hash>>* = nullptr>
 constexpr void process(Hash& t_hash, span<std::byte const> t_bytes) noexcept;
 
 //! \brief Feed an object to an Hash object.
 //! \note This function is constexpr iff processing T with Hash is constexpr.
 //! \param t_hash The Hash object.
 //! \param t_object The object to hash.
-template<typename Hash, typename T, std::enable_if_t<traits::is_hashable_v<T, Hash>>* = nullptr>
+template<typename Hash, typename T, std::enable_if_t<is_hashable_v<T, Hash>>* = nullptr>
 constexpr void process(Hash& t_hash, object_tag, T const& t_object) noexcept;
 
 //! \brief Feed a span of objects to an Hash object.
 //! \note This function is constexpr iff processing T with Hash is constexpr.
 //! \param t_hash The Hash object.
 //! \param t_objects Span of objects to hash.
-template<typename Hash, typename T, std::enable_if_t<traits::is_hashable_v<T, Hash>>* = nullptr>
+template<typename Hash, typename T, std::enable_if_t<is_hashable_v<T, Hash>>* = nullptr>
 constexpr void process(Hash& t_hash, objects_tag, span<T const> t_objects) noexcept;
 
 }

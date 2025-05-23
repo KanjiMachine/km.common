@@ -15,7 +15,7 @@
 namespace km
 {
 
-template<typename T, std::enable_if_t<traits::is_char_type_v<T>>*>
+template<typename T, std::enable_if_t<is_char_type_v<T>>*>
 constexpr int strcmp(T const* t_left, T const* t_right) noexcept
 {
 	while (*t_left || *t_right)
@@ -33,7 +33,7 @@ constexpr int strcmp(T const* t_left, T const* t_right) noexcept
 	return 0;
 }
 
-template<typename T, std::enable_if_t<traits::is_char_type_v<T>>*>
+template<typename T, std::enable_if_t<is_char_type_v<T>>*>
 constexpr int strncmp(T const* t_left, T const* t_right, std::size_t t_max_length) noexcept
 {
 	while (t_max_length && (*t_left || *t_right))
@@ -87,7 +87,7 @@ constexpr int strncasecmp(char const* t_left, char const* t_right, std::size_t t
 	return 0;
 }
 
-template<typename T, std::enable_if_t<traits::is_char_type_v<T>>*>
+template<typename T, std::enable_if_t<is_char_type_v<T>>*>
 constexpr std::size_t strlen(T const* t_string) noexcept
 {
 	T const* end = t_string;
@@ -98,7 +98,7 @@ constexpr std::size_t strlen(T const* t_string) noexcept
 	return end - t_string;
 }
 
-template<typename T, std::enable_if_t<traits::is_char_type_v<T>>*>
+template<typename T, std::enable_if_t<is_char_type_v<T>>*>
 constexpr std::size_t strnlen(T const* t_string, std::size_t t_max_length) noexcept
 {
 	T const* end = t_string;

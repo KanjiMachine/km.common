@@ -15,10 +15,11 @@
 #include "../traits.h"
 
 //! \brief Namespace with trait types and constants related to hash classes and hashable types.
-namespace km::hashing::traits
+namespace km::hashing
 {
 
-using namespace km::traits;
+inline namespace traits
+{
 
 //! \brief Trait class that determines whether or not a type is an Hash implementation.
 //! \details Hash classes must define the following public members:
@@ -86,9 +87,7 @@ struct has_native_hash <
 	T,
 	Hash,
 	std::enable_if_t<
-		std::is_void_v<
-			decltype(std::declval<Hash&>().process(std::declval<span<T const>>()))
-		>
+		std::is_void_v<decltype(std::declval<Hash&>().process(std::declval<span<T const>>()))>
 	>
 > : std::true_type {};
 
@@ -111,7 +110,7 @@ struct is_hashable : std::conjunction<
 		has_native_hash<T, Hash>
 	>,
 	// To avoid ambiguities, only one of the following traits must be true.
-	traits::at_most_one<
+	at_most_one<
 		has_member_hash<T, Hash>,
 		has_non_member_hash<T, Hash>,
 		has_native_hash<T, Hash>
@@ -123,5 +122,7 @@ struct is_hashable : std::conjunction<
 //! \tparam Hash The Hash implementation to use.
 template<typename T, typename Hash>
 constexpr bool is_hashable_v = is_hashable<T, Hash>::value;
+
+}
 
 }

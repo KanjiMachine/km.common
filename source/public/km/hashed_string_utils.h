@@ -28,28 +28,28 @@ std::basic_ostream<T, Traits>& operator<<(std::basic_ostream<T, Traits>&, basic_
 //! \tparam HashAlgorithm The hash algorithm to use.
 //! \param t_string The source C-string string.
 //! \return An hashed string equivalent to t_string.
-template<typename HashAlgorithm, typename T, std::enable_if_t<hashing::traits::is_hash_v<HashAlgorithm>>* = nullptr>
+template<typename HashAlgorithm, typename T, std::enable_if_t<hashing::is_hash_v<HashAlgorithm>>* = nullptr>
 basic_hashed_string<T, HashAlgorithm> to_hashed_string(T* t_string);
 
 //! \brief Create an hashed string view for a C-style string using the given hash algorithm.
 //! \tparam HashAlgorithm The hash algorithm to use.
 //! \param t_string The C-style string to create the view for.
 //! \return An hashed string view over t_string.
-template<typename HashAlgorithm, typename T, std::enable_if_t<hashing::traits::is_hash_v<HashAlgorithm>>* = nullptr>
+template<typename HashAlgorithm, typename T, std::enable_if_t<hashing::is_hash_v<HashAlgorithm>>* = nullptr>
 constexpr basic_hashed_string_view<T, HashAlgorithm> to_hashed_string_view(T* t_string) noexcept;
 
 //! \brief Create an hashed string from an STL string.
 //! \tparam HashAlgorithm The hash algorithm to use.
 //! \param t_string The source string.
 //! \return An hashed string equivalent to t_string.
-template<typename HashAlgorithm, typename T, typename Traits, typename Allocator, std::enable_if_t<hashing::traits::is_hash_v<HashAlgorithm>>* = nullptr>
+template<typename HashAlgorithm, typename T, typename Traits, typename Allocator, std::enable_if_t<hashing::is_hash_v<HashAlgorithm>>* = nullptr>
 basic_hashed_string<T, HashAlgorithm> to_hashed_string(std::basic_string<T, Traits, Allocator> const& t_string);
 
 //! \brief Create an hashed string view for an STL string.
 //! \tparam HashAlgorithm The hash algorithm to use.
 //! \param t_string The string to create the view for.
 //! \return An hashed string view over t_string.
-template<typename HashAlgorithm, typename T, typename Traits, typename Allocator, std::enable_if_t<hashing::traits::is_hash_v<HashAlgorithm>>* = nullptr>
+template<typename HashAlgorithm, typename T, typename Traits, typename Allocator, std::enable_if_t<hashing::is_hash_v<HashAlgorithm>>* = nullptr>
 constexpr basic_hashed_string_view<T, HashAlgorithm> to_hashed_string_view(std::basic_string<T, Traits, Allocator> const& t_string) noexcept;
 
 //! \brief Create an STL string from an hashed string.

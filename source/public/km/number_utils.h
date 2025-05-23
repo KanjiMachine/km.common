@@ -17,7 +17,7 @@
 namespace km
 {
 
-namespace traits
+inline namespace traits
 {
 
 //! \brief Trait class that determines if the type is convertible with the number <-> string functions.
@@ -87,21 +87,21 @@ enum class number_to_string_format
 //! \tparam T The numeric type.
 //! \tparam Format The number's string format.
 //! \return The minimum string length.
-template<typename T, number_to_string_format Format, std::enable_if_t<traits::is_number_type_convertible_to_string_v<T>>* = nullptr>
+template<typename T, number_to_string_format Format, std::enable_if_t<is_number_type_convertible_to_string_v<T>>* = nullptr>
 constexpr std::size_t get_number_to_string_minimum_string_length();
 
 //! \brief Compute the minimum string length required to store any possible representation (using any format) of a number of a specific type.
 //! \note This information is usually used for determining the buffer size when using string_to_number().
 //! \tparam T The numeric type.
 //! \return The minimum string length.
-template<typename T, std::enable_if_t<traits::is_number_type_convertible_to_string_v<T>>* = nullptr>
+template<typename T, std::enable_if_t<is_number_type_convertible_to_string_v<T>>* = nullptr>
 constexpr std::size_t get_string_to_number_minimum_string_length();
 
 //! \brief Get the amount of bytes required to store the binary representation of a specific numeric type.
 //! \details This function can be used to determine the minimum buffer size for 'number_to_bytes()' and 'bytes_to_number()'.
 //! \tparam T The numeric type to check.
 //! \return The minimum buffer size required to store the binary representation of a number of type T, expressed in bytes.
-template<typename T, std::enable_if_t<traits::is_number_type_convertible_to_bytes_v<T>>* = nullptr>
+template<typename T, std::enable_if_t<is_number_type_convertible_to_bytes_v<T>>* = nullptr>
 constexpr std::size_t get_number_bytes_length() noexcept;
 
 //! \brief Convert a number to string.
@@ -111,7 +111,7 @@ constexpr std::size_t get_number_bytes_length() noexcept;
 //! \param t_out Pointer to the output string buffer.
 //! \param t_end Pointer to the end of the output string buffer.
 //! \return A valid pointer to one past the last character written if the value was converted successfully; nullptr otherwise.
-template<number_to_string_format Format, typename T, std::enable_if_t<traits::is_number_type_convertible_to_string_v<T>>* = nullptr>
+template<number_to_string_format Format, typename T, std::enable_if_t<is_number_type_convertible_to_string_v<T>>* = nullptr>
 char* number_to_string(T t_value, char* t_out, char* t_end);
 
 //! \brief Parse a string into a number.
@@ -121,7 +121,7 @@ char* number_to_string(T t_value, char* t_out, char* t_end);
 //! \param t_in Pointer to the input string buffer.
 //! \param t_end Pointer to the end of the input string buffer.
 //! \return A valid pointer to one past the last character read if the value was parsed successfully; nullptr otherwise.
-template<typename T, std::enable_if_t<traits::is_number_type_convertible_to_string_v<T>>* = nullptr>
+template<typename T, std::enable_if_t<is_number_type_convertible_to_string_v<T>>* = nullptr>
 char const* string_to_number(T& t_value, char const* t_in, char const* t_end);
 
 //! \brief Convert a number into a sequence of bytes.
@@ -132,7 +132,7 @@ char const* string_to_number(T& t_value, char const* t_in, char const* t_end);
 //! \param t_out Pointer to the output byte buffer.
 //! \param t_end Pointer to the end of the output byte buffer.
 //! \return A valid pointer to one past the last byte written if the value was converted successfully; nullptr otherwise.
-template<endian Endian, typename T, std::enable_if_t<traits::is_number_type_convertible_to_bytes_v<T>>* = nullptr>
+template<endian Endian, typename T, std::enable_if_t<is_number_type_convertible_to_bytes_v<T>>* = nullptr>
 std::byte* number_to_bytes(T t_value, std::byte* t_out, std::byte* t_end) noexcept;
 
 //! \brief Convert a number into a sequence of bytes.
@@ -143,7 +143,7 @@ std::byte* number_to_bytes(T t_value, std::byte* t_out, std::byte* t_end) noexce
 //! \param t_end Pointer to the end of the output byte buffer.
 //! \param t_endian The endian-ness of the output binary data.
 //! \return A valid pointer to one past the last byte written if the value was converted successfully; nullptr otherwise.
-template<typename T, std::enable_if_t<traits::is_number_type_convertible_to_bytes_v<T>>* = nullptr>
+template<typename T, std::enable_if_t<is_number_type_convertible_to_bytes_v<T>>* = nullptr>
 std::byte* number_to_bytes(T t_value, std::byte* t_out, std::byte* t_end, endian t_endian) noexcept;
 
 //! \brief Parse a sequence of bytes into a number.
@@ -154,7 +154,7 @@ std::byte* number_to_bytes(T t_value, std::byte* t_out, std::byte* t_end, endian
 //! \param t_in Pointer to the input byte buffer.
 //! \param t_end Pointer to the end of the input byte buffer.
 //! \return A valid pointer to one past the last byte read if the value was parsed successfully; nullptr otherwise.
-template<endian Endian, typename T, std::enable_if_t<traits::is_number_type_convertible_to_bytes_v<T>>* = nullptr>
+template<endian Endian, typename T, std::enable_if_t<is_number_type_convertible_to_bytes_v<T>>* = nullptr>
 std::byte const* bytes_to_number(T& t_value, std::byte const* t_in, std::byte const* t_end) noexcept;
 
 //! \brief Parse a sequence of bytes into a number.
@@ -165,7 +165,7 @@ std::byte const* bytes_to_number(T& t_value, std::byte const* t_in, std::byte co
 //! \param t_end Pointer to the end of the input byte buffer.
 //! \param t_endian The endian-ness of the input binary data.
 //! \return A valid pointer to one past the last byte read if the value was parsed successfully; nullptr otherwise.
-template<typename T, std::enable_if_t<traits::is_number_type_convertible_to_bytes_v<T>>* = nullptr>
+template<typename T, std::enable_if_t<is_number_type_convertible_to_bytes_v<T>>* = nullptr>
 std::byte const* bytes_to_number(T& t_value, std::byte const* t_in, std::byte const* t_end, endian t_endian) noexcept;
 
 }

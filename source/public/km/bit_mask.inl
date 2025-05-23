@@ -119,7 +119,7 @@ void bit_mask<Enum>::swap(bit_mask& t_value) noexcept
 }
 
 template<typename Enum>
-template<typename Hash, std::enable_if_t<hashing::traits::is_hash_v<Hash>>*>
+template<typename Hash, std::enable_if_t<hashing::is_hash_v<Hash>>*>
 constexpr void bit_mask<Enum>::hash(Hash& t_hash) const noexcept
 {
 	hashing::process(t_hash, hashing::object, m_value);
