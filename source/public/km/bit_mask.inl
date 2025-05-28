@@ -8,11 +8,11 @@
 
 #include "bit_mask.h"
 
-// C++
-#include <utility>
-
 #include "constexpr_utils.h"
 #include "macro_utils.h"
+
+// C++
+#include <utility>
 
 #define KM_DEFINE_BIT_MASK_TYPE_(T_BIT_MASK_TYPE, T_ENUM_TYPE, T_FRIEND_DECL) \
 	using T_BIT_MASK_TYPE = ::km::bit_mask<KM_UNPACK T_ENUM_TYPE>; \
@@ -36,6 +36,12 @@ constexpr bit_mask<Enum>::bit_mask() noexcept :
 }
 
 template<typename Enum>
+constexpr bit_mask<Enum>::bit_mask(bit_mask&& t_other) noexcept :
+	m_value{ km::exchange(t_other.m_value, value_type{}) }
+{
+}
+
+template<typename Enum>
 constexpr bit_mask<Enum>::bit_mask(enum_type t_value) noexcept :
 	bit_mask{ static_cast<value_type>(t_value) }
 {
@@ -44,12 +50,6 @@ constexpr bit_mask<Enum>::bit_mask(enum_type t_value) noexcept :
 template<typename Enum>
 constexpr bit_mask<Enum>::bit_mask(value_type t_value) noexcept :
 	m_value{ t_value }
-{
-}
-
-template<typename Enum>
-constexpr bit_mask<Enum>::bit_mask(bit_mask&& t_other) noexcept :
-	m_value{ km::exchange(t_other.m_value, value_type{}) }
 {
 }
 
@@ -86,6 +86,13 @@ constexpr bit_mask<Enum>& bit_mask<Enum>::remove(bit_mask t_value) noexcept
 }
 
 template<typename Enum>
+constexpr bit_mask<Enum>& bit_mask<Enum>::flip(bit_mask t_value) noexcept
+{
+	m_value ^= t_value.m_value;
+	return *this;
+}
+
+template<typename Enum>
 constexpr bit_mask<Enum>& bit_mask<Enum>::toggle(bit_mask t_value, bool t_enabled) noexcept
 {
 	m_value &= static_cast<value_type>(~t_value.m_value);
@@ -109,6 +116,12 @@ template<typename Enum>
 constexpr bit_mask<Enum> bit_mask<Enum>::without(bit_mask t_value) const noexcept
 {
 	return *this & ~t_value;
+}
+
+template<typename Enum>
+constexpr bit_mask<Enum> bit_mask<Enum>::with_flipped(bit_mask t_value) const noexcept
+{
+	return *this ^ t_value;
 }
 
 template<typename Enum>

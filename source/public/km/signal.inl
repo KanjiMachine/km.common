@@ -1,373 +1,567 @@
 //!
 //! \file   km/signal.inl
 //! \author KanjiMachine
-//! \brief  Synchronous, one-to-many and self-contained notification mechanism.
+//! \brief  Synchronous, one-to-many notification tool.
 //!
 
 #pragma once
 
 #include "signal.h"
 
-// C++
-#include <functional>
-#include <memory>
-
 #include "constexpr_utils.h"
+#include "macro_utils.h"
 #include "scope.h"
+
+// C++
+#include <algorithm>
+#include <memory>
 
 namespace km
 {
 
-namespace detail_signal
+namespace _signal
 {
 
 //! \brief Interface for signal handler functionoids.
-//! \tparam ...Args The signal's arguments types.
+//! \tparam ...Args The signal arguments types.
 template<typename ...Args>
 class handler
 {
 public:
 	virtual ~handler() {}
 
+	//! \brief Execute this handler.
+	//! \param ...t_args The handler's arguments.
 	virtual void execute(Args... t_args) = 0;
 };
 
-//! \brief Signal handler functionoid based on a generic callable.
-//! \details The callable is stored inside the object.
-//! \tparam Callable Type of the callable being wrapped.
-//! \tparam ...Args The signal's arguments types.
-template<typename Callable, typename ...Args>
-class callable_handler : public handler<Args...>
+//! \brief Signal handler functionoid that stores a simple callable.
+//! \details The callable can be stored either by value or by lvalue reference.
+//! \tparam F The callable's type.
+//! \tparam ...Args The signal arguments types.
+template<typename F, typename ...Args>
+class simple_handler : public handler<Args...>
 {
+	KM_NO_COPY_NO_MOVE(simple_handler)
+
 public:
-	callable_handler(Callable&& t_callable) :
-		m_callable{ std::move(t_callable) }
-	{
-	}
+	explicit simple_handler(F&& t_callable) :
+		m_callable{ std::forward<F>(t_callable) }
+	{}
 
 	// handler
 	virtual void execute(Args... t_args) override
 	{
-		m_callable(std::forward<Args>(t_args)...);
+		invoke_greedy(m_callable, std::forward<Args>(t_args)...);
 	}
 	// ~handler
 
 private:
-	Callable m_callable;
+	F m_callable;
 };
 
-//! \brief Signal handler functionoid based on a generic callable.
-//! \details A reference to the callable is stored inside the object.
-//! \tparam Callable Type of the callable being wrapped.
-//! \tparam ...Args The signal's arguments types.
-template<typename Callable, typename ...Args>
-class callable_ref_handler : public handler<Args...>
+//! \brief Signal handler functionoid that stores a member callable and a reference to the context
+//! object (this) that is passed down to the callable upon invocation.
+//! \details The callable can be stored either by value or by lvalue reference.
+//! \tparam O The object's type.
+//! \tparam F The callable's type.
+//! \tparam ...Args The signal arguments types.
+template<typename O, typename F, typename ...Args>
+class object_handler : public handler<Args...>
 {
+	KM_NO_COPY_NO_MOVE(object_handler)
+
 public:
-	callable_ref_handler(Callable& t_callable) :
-		m_callable{ t_callable }
+	explicit object_handler(O& t_this, F&& t_callable) :
+		m_this{ t_this },
+		m_callable{ std::forward<F>(t_callable) }
 	{
 	}
 
 	// handler
 	virtual void execute(Args... t_args) override
 	{
-		m_callable(std::forward<Args>(t_args)...);
+		invoke_greedy(m_callable, m_this, std::forward<Args>(t_args)...);
 	}
 	// ~handler
 
 private:
-	Callable& m_callable;
+	O& m_this;
+	F m_callable;
 };
 
-//! \brief Signal handler functionoid based on a member function and an object.
-//! \details A reference to the object is stored inside the object, together with the member function to invoke.
-//! \tparam Object Type of the object being wrapped.
-//! \tparam ...Args The signal's arguments types.
-template<typename Object, typename ...Args>
-class object_member_handler : public handler<Args...>
+//! \brief Enum that describes the type of connection and specifies the meaning of the 'object'
+//! field.
+//! \details We could have used 'std::variant'; however, this way we have more control over the
+//! memory layout of the 'signal::_connection' struct and it allows better optimization of the
+//! struct's size.
+enum class connection_type : std::uint32_t
 {
-public:
-	using member_function_type = typename signal<Args...>::template member_function_type<Object>;
-
-public:
-	object_member_handler(Object& t_object, member_function_type t_member_function) :
-		m_object{ t_object },
-		m_member_function{ t_member_function }
-	{
-	}
-
-	// handler
-	virtual void execute(Args... t_args) override
-	{
-		std::invoke(m_member_function, m_object, std::forward<Args>(t_args)...);
-	}
-	// ~handler
-
-private:
-	Object& m_object;
-	member_function_type m_member_function;
+	//! \brief The connection is invalid; no object is stored.
+	invalid,
+	//! \brief The connection is valid; a (potentially nullptr) arbitrary object is connected.
+	object,
+	//! \brief The connection is valid; a (potentially nullptr) signal receiver is connected.
+	signal_receiver
 };
 
 }
 
-//! \brief Struct describing a connection to this signal.
+//! \brief Information about a connection to this signal.
 template<typename ...Args>
-struct signal<Args...>::connection_info
+struct signal<Args...>::_connection
 {
-	using handler_type = detail_signal::handler<Args...>;
-
 	//! \brief The connection's ID.
 	signal_connection id;
-
+	//! \brief What kind of connection it is.
+	_signal::connection_type type;
 	//! \brief The object associated to the connection.
+	//! \details The meaning of this field varies slightly depending on 'type'.
 	void const* object;
-
 	//! \brief The handler functionoid.
-	std::unique_ptr<handler_type> handler;
+	std::unique_ptr<_signal::handler<Args...>> handler;
 };
+
+//! \brief Signal internal state.
+template<typename ...Args>
+struct signal<Args...>::_state
+{
+	//! \brief List of signal connections.
+	std::vector<_connection> connections;
+	//! \brief Index of the first free connection.
+	//! \details All the connections whose index is < free_list_head are valid connections.
+	//! \details All the connections whose index is >= free_list_head are invalid connections that
+	//! can be recycled.
+	std::uint32_t free_list_head = 0;
+	//! \brief Disabled counter for this signal.
+	//! \details The signal is disabled if 'disabled_counter > 0'.
+	std::uint32_t disabled_counter = 0;
+	//! \brief Whether the signal is currently being executed or not.
+	bool is_executing = false;
+	//! \brief Whether cleanup is necessary at the end of the current signal execution.
+	bool needs_cleanup = false;
+};
+
+template<typename ...Args>
+signal<Args...>::sink_type::sink_type() noexcept :
+	m_signal{}
+{
+}
+
+template<typename ...Args>
+signal<Args...>::sink_type::sink_type(signal& t_signal) noexcept :
+	m_signal{ t_signal.m_state.get() }
+{}
+
+//! \brief "Recycling" constructor.
+//! \details This constructor is used to re-create a sink to disconnect signals when a signal
+//! handler is destroyed. It MUST NOT be used of any other purpose.
+//! \param t_signal Type-erased pointer to the signal state object.
+template<typename ...Args>
+signal<Args...>::sink_type::sink_type(void* t_signal) noexcept :
+	m_signal{ static_cast<_state*>(t_signal) }
+{}
+
+template<typename ...Args>
+template<typename F, std::enable_if_t<is_invocable_greedy_v<F, Args...>>*>
+signal_connection signal<Args...>::sink_type::connect(F&& t_callable)
+{
+	return _connect<_signal::simple_handler<F, Args...>>(
+		static_cast<void const*>(nullptr), std::forward<F>(t_callable));
+}
+
+template<typename ...Args>
+template<typename O, typename F, std::enable_if_t<is_invocable_greedy_v<F, Args...>>*>
+signal_connection signal<Args...>::sink_type::connect(O& t_object, F&& t_callable)
+{
+	return _connect<_signal::simple_handler<F, Args...>>(
+		std::addressof(t_object), std::forward<F>(t_callable));
+}
+
+template<typename ...Args>
+template<typename O, typename F, std::enable_if_t<is_invocable_greedy_v<F, O&&, Args...>>*>
+signal_connection signal<Args...>::sink_type::connect(O& t_object, F&& t_member_callable)
+{
+	return _connect<_signal::object_handler<O, F, Args...>>(
+		std::addressof(t_object), t_object, std::forward<F>(t_member_callable));
+}
+
+//! \brief Emplace a new connection.
+//! \tparam Handler The handler's type.
+//! \param t_object Pointer to the object to associate to the connection.
+//! \param ...t_handler_args Arguments to forward to the handler's constructor.
+//! \return The new connection's ID.
+template<typename ...Args>
+template<typename HandlerType, typename O, typename ...HandlerArgs>
+signal_connection signal<Args...>::sink_type::_connect(
+	O* t_object, HandlerArgs&&... t_handler_args)
+{
+	if (!m_signal)
+	{
+		return signal_connection::invalid();
+	}
+	_connection* new_connection;
+	if (m_signal->free_list_head == m_signal->connections.size())
+	{
+		// Allocate a new connection.
+		new_connection = &m_signal->connections.emplace_back();
+		new_connection->id = signal_connection(
+			static_cast<signal_connection::value_type>(new_connection - &m_signal->connections.front()));
+	}
+	else
+	{
+		// Re-use an invalid connection.
+		new_connection = &m_signal->connections[m_signal->free_list_head];
+	}
+	++m_signal->free_list_head;
+	if constexpr (std::is_base_of_v<signal_receiver, std::remove_cv_t<O>>)
+	{
+		// Connections for signal receivers are slightly different than connections for arbitrary
+		// objects. We store a pointer to the signal receiver base class instead of the actual object.
+		// See '_disconnect()'.
+		new_connection->type = _signal::connection_type::signal_receiver;
+		auto const receiver = static_cast<signal_receiver const*>(t_object);
+		new_connection->object = receiver;
+		if (receiver)
+		{
+			receiver->register_signal(
+				m_signal,
+				[](signal_receiver& t_receiver, void* t_signal)
+				{
+					sink_type{ t_signal }.disconnect_object(t_receiver);
+				}
+			);
+		}
+	}
+	else
+	{
+		new_connection->type = _signal::connection_type::object;
+		new_connection->object = t_object;
+	}
+	new_connection->handler =
+		std::make_unique<HandlerType>(std::forward<HandlerArgs>(t_handler_args)...);
+	return new_connection->id;
+}
+
+template<typename ...Args>
+void signal<Args...>::sink_type::disconnect(signal_connection t_connection)
+{
+	return _disconnect(
+		[t_connection](_connection const& t_info)
+		{
+			return t_info.id == t_connection;
+		}
+	);
+}
+
+template<typename ...Args>
+template<typename O>
+void signal<Args...>::sink_type::disconnect_object(O& t_object)
+{
+	if constexpr (std::is_base_of_v<signal_receiver, std::remove_cv_t<O>>)
+	{
+		// Connections for signal receivers are slightly different than connections for arbitrary
+		// objects. We store a pointer to the signal receiver base class instead of the actual object.
+		// See '_connect()'.
+		return _disconnect(
+			[
+				receiver = std::addressof(static_cast<signal_receiver const&>(t_object))
+			](_connection const& t_info)
+			{
+				return (t_info.type == _signal::connection_type::signal_receiver) &&
+					(t_info.object == receiver);
+			}
+		);
+	}
+	else
+	{
+		return _disconnect(
+			[
+				object = std::addressof(t_object)
+			](_connection const& t_info)
+			{
+				return (t_info.type == _signal::connection_type::object) && (t_info.object == object);
+			}
+		);
+	}
+}
+
+template<typename ...Args>
+void signal<Args...>::sink_type::disconnect_all()
+{
+	return _disconnect([](_connection const&) { return true; });
+}
+
+//! \brief Invalidate connections according to some criteria.
+//! \param t_filter The filter function that determines which connections will be invalidated.
+template<typename ...Args>
+template<typename F>
+void signal<Args...>::sink_type::_disconnect(F&& t_filter)
+{
+	static_assert(std::is_invocable_v<F, _connection const&>, "Wrong signature for 't_filter'.");
+	if (!m_signal)
+	{
+		return;
+	}
+	auto const begin = m_signal->connections.begin();
+	auto const end = begin + m_signal->free_list_head;
+	if (m_signal->is_executing)
+	{
+		// Invalidate connections. The rest will be done when the signal completes execution.
+		std::for_each(
+			begin, end,
+			[&](_connection& t_info)
+			{
+				if (t_filter(t_info))
+				{
+					_invalidate_object(t_info);
+					m_signal->needs_cleanup = true;
+					return true;
+				}
+				return false;
+			}
+		);
+	}
+	else
+	{
+		// Invalidate connections and destroy their handlers.
+		std::for_each(
+			begin, end,
+			[&](_connection& t_info)
+			{
+				if (t_filter(t_info))
+				{
+					_invalidate_object(t_info);
+					t_info.handler.reset();
+				}
+			}
+		);
+		// Move invalid connections to the end.
+		auto const new_end = std::partition(
+			begin, end,
+			[&](_connection const& t_info)
+			{
+				return t_info.type != _signal::connection_type::invalid;
+			}
+		);
+		m_signal->free_list_head = static_cast<std::size_t>(new_end - begin);
+	}
+}
+
+//! \brief Invalidate a connection's object information.
+//! \details The connection handler is not affected.
+//! \param t_info The connection to invalidate.
+template<typename ...Args>
+void signal<Args...>::sink_type::_invalidate_object(_connection& t_info)
+{
+	if (t_info.type == _signal::connection_type::signal_receiver)
+	{
+		// Unregister the signal receiver for this connection.
+		static_cast<signal_receiver const*>(t_info.object)->unregister_signal(m_signal);
+	}
+	t_info.type = _signal::connection_type::invalid;
+	t_info.object = nullptr;
+}
+
+template<typename ...Args>
+signal<Args...>::blocker_type::blocker_type() noexcept :
+	m_signal{}
+{
+}
+
+template<typename ...Args>
+signal<Args...>::blocker_type::blocker_type(signal& t_signal) noexcept :
+	m_signal{ t_signal.m_state.get() }
+{
+	_disable();
+}
+
+template<typename ...Args>
+signal<Args...>::blocker_type::blocker_type(blocker_type const& t_other) noexcept :
+	m_signal{ t_other.m_signal }
+{
+	_disable();
+}
+
+template<typename ...Args>
+signal<Args...>::blocker_type::blocker_type(blocker_type&& t_other) noexcept :
+	m_signal{ km::exchange(t_other.m_signal, nullptr) }
+{
+}
+
+template<typename ...Args>
+signal<Args...>::blocker_type::~blocker_type()
+{
+	_enable();
+}
+
+template<typename ...Args>
+auto signal<Args...>::blocker_type::operator=(blocker_type const& t_other) noexcept -> blocker_type&
+{
+	if (this != &t_other)
+	{
+		_enable();
+		m_signal = t_other.m_signal;
+		_disable();
+	}
+	return *this;
+}
+
+template<typename ...Args>
+auto signal<Args...>::blocker_type::operator=(blocker_type&& t_other) noexcept -> blocker_type&
+{
+	if (this != &t_other)
+	{
+		_enable();
+		m_signal = km::exchange(t_other.m_signal, nullptr);
+	}
+	return *this;
+}
+
+//! \brief Disable the associated signal.
+template<typename ...Args>
+void signal<Args...>::blocker_type::_disable() noexcept
+{
+	if (m_signal)
+	{
+		++m_signal->disabled_count;
+	}
+}
+
+//! \brief Enable the associated signal.
+template<typename ...Args>
+void signal<Args...>::blocker_type::_enable() noexcept
+{
+	if (m_signal && (m_signal->disabled_count > 0))
+	{
+		--m_signal->disabled_count;
+	}
+}
 
 template<typename ...Args>
 signal<Args...>::signal() :
-	m_connections{},
-	m_free_ids{},
-	m_last_id_value{},
-	m_is_enabled{ true },
-	m_is_executing{},
-	m_needs_cleanup{}
+	m_state{ std::make_unique<_state>() }
 {
+	m_state->is_executing = false;
+	m_state->needs_cleanup = false;
 }
 
 template<typename ...Args>
-signal<Args...>::~signal() = default;
-
-template<typename ...Args>
-template<typename Callable, std::enable_if_t<std::is_invocable_v<Callable, Args...>>*>
-signal_connection signal<Args...>::connect(Callable&& t_callable)
+signal<Args...>::~signal()
 {
-	if constexpr (std::is_lvalue_reference_v<Callable&&>)
+	if (m_state)
 	{
-		return emplace_connection<detail_signal::callable_ref_handler<Callable, Args...>>(&t_callable, t_callable);
-	}
-	else
-	{
-		return emplace_connection<detail_signal::callable_handler<Callable, Args...>>(static_cast<void*>(nullptr), std::move(t_callable));
+		sink().disconnect_all();
 	}
 }
 
 template<typename ...Args>
-template<typename Object, typename Callable, std::enable_if_t<std::is_invocable_v<Callable, Args...>>*>
-signal_connection signal<Args...>::connect(Object& t_object, Callable&& t_callable)
+auto signal<Args...>::sink() noexcept -> sink_type
 {
-	if constexpr (std::is_lvalue_reference_v<Callable&&>)
-	{
-		return emplace_connection<detail_signal::callable_ref_handler<Callable, Args...>>(&t_object, t_callable);
-	}
-	else
-	{
-		return emplace_connection<detail_signal::callable_handler<Callable, Args...>>(&t_object, std::move(t_callable));
-	}
+	return sink_type(*this);
 }
 
 template<typename ...Args>
-template<typename Object>
-signal_connection signal<Args...>::connect(Object& t_object, member_function_type<Object> t_member_function)
+bool signal<Args...>::is_enabled() const noexcept
 {
-	return emplace_connection<detail_signal::object_member_handler<Object, Args...>>(&t_object, t_object, t_member_function);
-}
-
-template<typename ...Args>
-void signal<Args...>::disconnect(signal_connection t_connection)
-{
-	// Find the connection starting from the end. Most of the time, connections are removed in reverse order.
-	auto const it = std::find_if(
-		m_connections.rbegin(),
-		m_connections.rend(),
-		[t_connection](connection_info const& t_info)
-		{
-			return t_info.id == t_connection;
-		});
-
-	if (it != m_connections.rend())
-	{
-		// This ID can be reused for a new connection.
-		m_free_ids.push_back(it->id);
-		if (!m_is_executing)
-		{
-			// Remove the connection.
-			m_connections.erase(std::next(it).base());
-		}
-		else
-		{
-			// Invalidate the connection.
-			it->id = signal_connection::invalid();
-			it->object = nullptr;
-			m_needs_cleanup = true;
-		}
-	}
-}
-
-template<typename ...Args>
-template<typename Object>
-void signal<Args...>::disconnect_object(Object& t_object)
-{
-	if (!m_is_executing)
-	{
-		// Remove the connections.
-		auto const filter =
-			[this, &t_object](connection_info const& t_connection)
-			{
-				if (t_connection.object != &t_object)
-				{
-					return false;
-				}
-
-				// This ID can be reused for a new connection.
-				m_free_ids.push_back(t_connection.id);
-				return true;
-			};
-
-		auto const new_end = std::remove_if(m_connections.begin(), m_connections.end(), filter);
-		m_connections.erase(new_end, m_connections.end());
-	}
-	else
-	{
-		// Invalidate the connections.
-		for (connection_info& connection : m_connections)
-		{
-			if (connection.object == &t_object)
-			{
-				m_free_ids.push_back(connection.id);
-				connection.id = signal_connection::invalid();
-				connection.object = nullptr;
-				m_needs_cleanup = true;
-			}
-		}
-	}
-}
-
-template<typename ...Args>
-void signal<Args...>::disconnect_all()
-{
-	if (!m_is_executing)
-	{
-		// Remove all the connections.
-		m_connections.clear();
-	}
-	else
-	{
-		// Invalidate all the connections.
-		if (!m_connections.empty())
-		{
-			for (connection_info& connection : m_connections)
-			{
-				connection.id = signal_connection::invalid();
-				connection.object = nullptr;
-			}
-			m_needs_cleanup = true;
-		}
-	}
-
-	// We can re-start assigning IDs from the beginning.
-	m_free_ids.clear();
-	m_last_id_value = {};
+	return (m_state->disabled_counter == 0);
 }
 
 template<typename ...Args>
 bool signal<Args...>::enable(bool t_enable) noexcept
 {
-	// Can't use exchange() here because it's a bit field.
-	bool was_enabled = m_is_enabled;
-	m_is_enabled = t_enable;
-	return was_enabled;
+	return t_enable ? enable() : (disable(), false);
 }
 
 template<typename ...Args>
-void signal<Args...>::enable() noexcept
+bool signal<Args...>::enable() noexcept
 {
-	m_is_enabled = true;
+	if (m_state->disabled_counter == 0)
+	{
+		return true;
+	}
+	return --m_state->disabled_counter == 0;
 }
 
 template<typename ...Args>
 void signal<Args...>::disable() noexcept
 {
-	m_is_enabled = false;
+	++m_state->disabled_counter;
 }
 
 template<typename ...Args>
-template<typename ...ActualArgs, std::enable_if_t<std::is_invocable_v<void(Args...), ActualArgs...>>*>
-void signal<Args...>::operator()(ActualArgs&& ...t_args)
+template<typename ...ActualArgs, std::enable_if_t<
+	std::is_invocable_v<void(Args...), ActualArgs...>
+>*>
+void signal<Args...>::activate(ActualArgs&& ...t_args)
 {
-	// Prevent the signal from being triggered recursively.
-	if (m_is_enabled && !m_is_executing)
+	if (!is_enabled() || m_state->is_executing)
 	{
-		m_is_executing = true;
-		auto const signal_execution = scope_exit{ [this]{ m_is_executing = false; } };
-
-		// Don't use iterators because adding connections can invalidate them.
-		// For the same reason, we store the connections count before iterating, in order to ignore connections added while the signal is executing.
-		std::size_t const connections_count = m_connections.size();
-		for (std::size_t i = 0; i < connections_count; ++i)
-		{
-			m_connections[i].handler->execute(std::forward<ActualArgs>(t_args)...);
-		}
-
-		if (m_needs_cleanup)
-		{
-			// Remove the (invalid) connections that have been disconnected while the signal was executing.
-			auto const filter = [this](connection_info const& t_connection) { return !t_connection.id.is_valid(); };
-			auto const new_end = std::remove_if(m_connections.begin(), m_connections.end(), filter);
-			m_connections.erase(new_end, m_connections.end());
-			m_needs_cleanup = false;
-		}
+		return;
+	}
+	m_state->is_executing = true;
+	scope_exit const revert_after_signal_execution{ [this] { m_state->is_executing = false; } };
+	// Don't use iterators because adding connections can invalidate them.
+	// For the same reason, we store the connections count before iterating, in order to ignore
+	// connections added while the signal is executing.
+	std::size_t const connections_count = m_state->free_list_head;
+	for (std::size_t i = 0; i < connections_count; ++i)
+	{
+		m_state->connections[i].handler->execute(std::forward<ActualArgs>(t_args)...);
+	}
+	if (m_state->needs_cleanup)
+	{
+		// Destroy the signal handlers of all the connections that have been invalidated during the
+		// signal's execution.
+		auto const begin = m_state->connections.begin();
+		auto const end = begin + m_state->free_list_head;
+		std::for_each(
+			begin, end,
+			[this](_connection& t_info)
+			{
+				if (t_info.type == _signal::connection_type::invalid)
+				{
+					t_info.handler.reset();
+				}
+			}
+		);
+		// Move invalid connections to the end.
+		auto const new_end = std::partition(
+			begin, end,
+			[this](_connection const& t_info)
+			{
+				return t_info.type != _signal::connection_type::invalid;
+			}
+		);
+		m_state->free_list_head = static_cast<std::size_t>(new_end - begin);
+		m_state->needs_cleanup = false;
 	}
 }
 
 template<typename ...Args>
-template<typename Handler, typename Object, typename ...HandlerArgs>
-signal_connection signal<Args...>::emplace_connection(Object* t_object, HandlerArgs&&... t_handler_args)
+void signal<Args...>::reset()
 {
-	signal_connection new_id;
-	if (m_free_ids.empty())
+	if (!m_state)
 	{
-		// Allocate a new ID.
-		new_id = signal_connection{ ++m_last_id_value };
+		// Bring back the signal to an usable state.
+		m_state = std::make_unique<_state>();
 	}
-	else
+	else if (!m_state->is_executing)
 	{
-		// Get one from the free ID list.
-		new_id = m_free_ids.back();
-		m_free_ids.pop_back();
+		sink().disconnect_all();
+		m_state->disabled_counter = 0;
 	}
-
-	void const* object;
-	if constexpr (std::is_base_of_v<signal_receiver, std::remove_cv_t<Object>>)
-	{
-		// The object is a signal receiver.
-		auto const receiver = static_cast<signal_receiver const*>(t_object);
-		object = receiver;
-		receiver->register_signal(*this);
-	}
-	else
-	{
-		// The object is a generic object.
-		object = t_object;
-	}
-
-	m_connections.push_back({
-		new_id,
-		object,
-		std::make_unique<Handler>(std::forward<HandlerArgs>(t_handler_args)...)
-	});
-	return new_id;
 }
 
-struct signal_receiver::signal_info
+//! \brief Information about a signal connected to this receiver.
+struct signal_receiver::_info
 {
-	using disconnect_function = void(*)(signal_receiver&, void*);
-
+	//! \brief Opaque signal handle.
 	void* signal;
+	//! \brief Function that will disconnect the receiver from the signal.
 	disconnect_function disconnect;
+	//! \brief How many connections exist between the owning receiver and the signal.
+	std::size_t count;
 };
 
 inline signal_receiver::signal_receiver() :
@@ -377,59 +571,72 @@ inline signal_receiver::signal_receiver() :
 
 inline signal_receiver::~signal_receiver()
 {
-	for (auto [signal, disconnect] : m_signals)
+	while (!m_signals.empty())
 	{
+		auto const& [signal, disconnect, count] = m_signals.front();
 		disconnect(*this, signal);
+		// Repeat until no connections with signal are left.
 	}
 }
 
-template<typename ...Args>
-void signal_receiver::register_signal(signal<Args...>& t_signal) const
+//! \brief Add a signal to the list of signals to disconnect from this object on destruction.
+//!	\details Registering the same signal multiple times will increase the connection counter of the
+//! existing connection info.
+//! \param t_signal Opaque handle for the signal to register.
+//! \param t_disconnect Signal disconnection function.
+inline void signal_receiver::register_signal(void* t_signal, disconnect_function t_disconnect) const
 {
-	// Register the signal only once.
-	void* const signal_to_register = &t_signal;
-	auto const end = m_signals.cend();
-	auto const it = std::lower_bound(
-		m_signals.cbegin(),
-		end,
-		signal_to_register,
-		[](signal_info const& t_info, void* t_value)
+	auto const it = std::find_if(
+		m_signals.begin(),
+		m_signals.end(),
+		[t_signal](_info const& t_info)
 		{
-			return t_info.signal < t_value;
-		});
-
-	if ((it == end) || (it->signal != signal_to_register))
+			return t_info.signal == t_signal;
+		}
+	);
+	if (it == m_signals.end())
 	{
-		// Register the signal.
-		signal_info new_info{
-			signal_to_register,
-			[](signal_receiver& t_receiver, void* t_signal)
-			{
-				static_cast<signal<Args...>*>(t_signal)->disconnect_object(t_receiver);
-			}
-		};
-		if (it == end)
-		{
-			m_signals.push_back(std::move(new_info));
-		}
-		else
-		{
-			m_signals.insert(it, std::move(new_info));
-		}
+		_info& new_info = m_signals.emplace_back();
+		new_info.signal = t_signal;
+		new_info.disconnect = t_disconnect;
+		new_info.count = 1;
+	}
+	else
+	{
+		_info& new_info = *it;
+		++new_info.count;
 	}
 }
 
-template<typename ...Args>
-signal_blocker<Args...>::signal_blocker(signal<Args...>& t_signal) :
-	m_signal{ t_signal },
-	m_was_enabled{ t_signal.enable(false) }
+//! \brief Remove a previously registered signal.
+//!	\details If the signal was registered multiple times, then the connection counter will be
+//! decreased. The connection info is removed when the counter reaches 0.
+//! \param t_signal Opaque handle for the signal to unregister.
+inline void signal_receiver::unregister_signal(void* t_signal) const
 {
-}
-
-template<typename ...Args>
-signal_blocker<Args...>::~signal_blocker()
-{
-	m_signal.enable(m_was_enabled);
+	auto const it = std::find_if(
+		m_signals.begin(),
+		m_signals.end(),
+		[t_signal](_info const& t_info)
+		{
+			return t_info.signal == t_signal;
+		}
+	);
+	if (it != m_signals.end())
+	{
+		_info& info= *it;
+		if (--info.count == 0)
+		{
+			// Delete the info.
+			_info& last_info = m_signals.back();
+			if (&info != &last_info)
+			{
+				using std::swap;
+				swap(info, last_info);
+			}
+			m_signals.pop_back();
+		}
+	}
 }
 
 }

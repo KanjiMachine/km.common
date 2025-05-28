@@ -8,10 +8,10 @@
 
 #include "id.h"
 
+#include "constexpr_utils.h"
+
 // C++
 #include <utility>
-
-#include "constexpr_utils.h"
 
 namespace km
 {
@@ -35,7 +35,7 @@ constexpr id<TagType, TagValue, ValueType, InvalidValue>::id(id&& t_other) noexc
 }
 
 template<typename TagType, TagType TagValue, typename ValueType, ValueType InvalidValue>
-constexpr id<TagType, TagValue, ValueType, InvalidValue> id<TagType, TagValue, ValueType, InvalidValue>::invalid() noexcept
+constexpr auto id<TagType, TagValue, ValueType, InvalidValue>::invalid() noexcept -> id
 {
 	return {};
 }
@@ -47,7 +47,8 @@ constexpr bool id<TagType, TagValue, ValueType, InvalidValue>::is_valid() const 
 }
 
 template<typename TagType, TagType TagValue, typename ValueType, ValueType InvalidValue>
-constexpr typename id<TagType, TagValue, ValueType, InvalidValue>::value_type id<TagType, TagValue, ValueType, InvalidValue>::get_value() const noexcept
+constexpr auto id<TagType, TagValue, ValueType, InvalidValue>::get_value() const noexcept
+	-> value_type
 {
 	return m_value;
 }
@@ -67,7 +68,7 @@ constexpr void id<TagType, TagValue, ValueType, InvalidValue>::hash(Hash& t_hash
 }
 
 template<typename TagType, TagType TagValue, typename ValueType, ValueType InvalidValue>
-constexpr id<TagType, TagValue, ValueType, InvalidValue>& id<TagType, TagValue, ValueType, InvalidValue>::operator=(id t_other) noexcept
+constexpr auto id<TagType, TagValue, ValueType, InvalidValue>::operator=(id t_other) noexcept -> id&
 {
 	m_value = t_other.m_value;
 	return *this;
@@ -110,7 +111,9 @@ constexpr bool id<TagType, TagValue, ValueType, InvalidValue>::operator>=(id t_o
 }
 
 template<typename TagType, TagType TagValue, typename ValueType, ValueType InvalidValue>
-void swap(id<TagType, TagValue, ValueType, InvalidValue>& t_left, id<TagType, TagValue, ValueType, InvalidValue>& t_right) noexcept
+void swap(
+	id<TagType, TagValue, ValueType, InvalidValue>& t_left,
+	id<TagType, TagValue, ValueType, InvalidValue>& t_right) noexcept
 {
 	t_left.swap(t_right);
 }

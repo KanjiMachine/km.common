@@ -6,26 +6,35 @@
 
 #pragma once
 
+#include "hashing/fnv1a.h"
+#include "hashing/functions.h"
+
 // C++
 #include <cstddef>
 #include <cstdint>
 #include <functional>
 
-#include "hashing/fnv1a.h"
-#include "hashing/functions.h"
-
 namespace km
 {
 
 //! \brief Template for identifier types.
-//! \details This template is useful when you need unique types to act as identifiers in order to better express intent and avoid misuse and mixing.
+//! \details This template is useful when you need unique types to act as identifiers in order to
+//! better express intent and avoid misuse and mixing.
 //! A tag type/value pair is used to define unique identifier types.
-//! The value stored in the identifier should be a simple arithmethic type, as identifiers are usually meant to act as indices in a map or similar.
+//! The value stored in the identifier should be a simple arithmethic type, as identifiers are
+//! usually meant to act as indices in some data structure.
 //! \tparam TagType The tag type to use for this identifier; it's usually a custom enum type.
-//! \tparam TagValue The tag value to use for this identifier; together with TTagType, it defines the identifier type uniquely.
+//! \tparam TagValue The tag value to use for this identifier; together with 'TagType', it defines
+//! the identifier type uniquely.
 //! \tparam ValueType The type of the value stored inside the identifier.
-//! \tparam InvalidValue The special value that corresponds to an invalid identifier; no valid identifier can hold this value.
-template<typename TagType, TagType TagValue, typename ValueType = std::uintptr_t, ValueType InvalidValue = ValueType{}>
+//! \tparam InvalidValue The special value that corresponds to an invalid identifier; no valid
+//! identifier can hold this value.
+template<
+	typename TagType,
+	TagType TagValue,
+	typename ValueType = std::uintptr_t,
+	ValueType InvalidValue = ValueType{}
+>
 class id
 {
 public:
@@ -72,6 +81,8 @@ public:
 	constexpr bool operator>(id t_other) const noexcept;
 	constexpr bool operator>=(id t_other) const noexcept;
 
+	explicit operator bool() const noexcept { return is_valid(); }
+
 private:
 	value_type m_value;
 };
@@ -80,12 +91,17 @@ private:
 //! \param t_left The first identifier object.
 //! \param t_right The second identifier object.
 template<typename TagType, TagType TagValue, typename ValueType, ValueType InvalidValue>
-void swap(id<TagType, TagValue, ValueType, InvalidValue>& t_left, id<TagType, TagValue, ValueType, InvalidValue>& t_right) noexcept;
+void swap(
+	id<TagType, TagValue, ValueType, InvalidValue>& t_left,
+	id<TagType, TagValue, ValueType, InvalidValue>& t_right) noexcept;
 
 }
 
 // The specialization of std::hash for km::id is based on FNV-1a.
 template<typename TagType, TagType TagValue, typename ValueType, ValueType InvalidValue>
-struct std::hash<km::id<TagType, TagValue, ValueType, InvalidValue>> : km::hasher<km::id<TagType, TagValue, ValueType, InvalidValue>, km::hashing::fnv1a<std::size_t>> {};
+struct std::hash<km::id<TagType, TagValue, ValueType, InvalidValue>> : km::hasher<
+	km::id<TagType, TagValue, ValueType, InvalidValue>,
+	km::hashing::fnv1a<std::size_t>
+> {};
 
 #include "id.inl"

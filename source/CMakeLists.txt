@@ -36,7 +36,6 @@ set(
 	"base64.inl"
 	"bit_mask.h"
 	"bit_mask.inl"
-	"class_utils.h"
 	"constexpr_utils.h"
 	"constexpr_utils.inl"
 	"endian.h"
@@ -51,6 +50,8 @@ set(
 	"hashed_string_utils.inl"
 	"id.h"
 	"id.inl"
+	"invoke_greedy.h"
+	"invoke_greedy.inl"
 	"mac_address.h"
 	"mac_address.inl"
 	"macro_utils.h"
@@ -118,6 +119,7 @@ list(TRANSFORM PUBLIC_SOURCES PREPEND "${PUBLIC_PREFIX}/")
 set(
 	OTHER_SOURCES
 	"km.common.natvis"
+	".editorconfig"
 )
 
 target_sources(
